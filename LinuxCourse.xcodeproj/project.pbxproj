@@ -223,7 +223,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.linuxcourse.LinuxCourse;
 				PRODUCT_NAME = "Linux Course";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -252,7 +252,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.linuxcourse.LinuxCourse;
 				PRODUCT_NAME = "Linux Course";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
