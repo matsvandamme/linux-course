@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "files-and-text.editing",
+  "title": "Editing with nano",
+  "level": "beginner",
+  "module": "files-and-text",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "GNU nano cheatsheet (nano-editor.org)",
+      "url": "https://www.nano-editor.org/dist/v7/cheatsheet.html"
+    },
+    {
+      "title": "The GNU nano text editor manual, 7.2 (nano.info, as installed in the container) — The Cutbuffer, The Mark, Search and Replace, --nonewlines",
+      "url": "https://www.nano-editor.org/dist/v7/nano.html"
+    },
+    {
+      "title": "nano(1), Ubuntu 24.04 (noble) — +line and the cutbuffer",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/nano.1.html"
+    },
+    {
+      "title": "LPIC-1 v5.0, objective 103.8 Basic file editing",
+      "url": "https://www.lpi.org/our-certifications/exam-101-objectives/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "fix-the-typos",
+      "title": "Fix the typos",
+      "prompt": "Open `~/lessons/editing/shopping.txt` in nano and fix its three spelling mistakes, so that it reads exactly:\n\n```text\nShopping list for Saturday\n- bread\n- milk\n- tomatoes\n- washing-up liquid\n- coffee\n```\n\nThen save the file.",
+      "hints": [
+        "Run `nano ~/lessons/editing/shopping.txt`, move with the arrow keys and type the missing letters.",
+        "The mistakes are in *Shoping*, *tomatos* and *cofee*.",
+        "Save with Control-S, then leave with Control-X. Or press Control-X, answer `Y`, and press Return to keep the file name."
+      ],
+      "setup": "exercises/fix-the-typos/setup.sh",
+      "solution": "exercises/fix-the-typos/solution.sh",
+      "check": "exercises/fix-the-typos/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "move-a-line",
+      "title": "Put the steps in order",
+      "prompt": "In `~/lessons/editing/make-tea.txt`, step 4 is in the wrong place. Use nano's cut and paste to move it so the steps run 1, 2, 3, 4, 5, then save the file.",
+      "hints": [
+        "Put the cursor anywhere on the line `4. Wait three minutes.` and cut it with Control-K.",
+        "Move the cursor to the start of the line for step 5: the pasted line goes in above it.",
+        "Press Control-U to paste, then Control-S to save."
+      ],
+      "setup": "exercises/move-a-line/setup.sh",
+      "solution": "exercises/move-a-line/solution.sh",
+      "check": "exercises/move-a-line/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "replace-everywhere",
+      "title": "From staging to production",
+      "prompt": "`~/lessons/editing/deploy.conf` still points at the staging environment. Use nano's replace function to change **every** `staging` in the file to `production`, then save it.",
+      "hints": [
+        "Open the file in nano and press Control-\\ (or Alt-R) to start replacing.",
+        "Type `staging` and press Return, then `production` and Return.",
+        "At *Replace this instance?* press `A` to replace all of them, then save with Control-S."
+      ],
+      "setup": "exercises/replace-everywhere/setup.sh",
+      "solution": "exercises/replace-everywhere/solution.sh",
+      "check": "exercises/replace-everywhere/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

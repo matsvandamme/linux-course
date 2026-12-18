@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "logs.analysis",
+  "title": "Analysing logs",
+  "level": "advanced",
+  "module": "logs",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "net",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "nginx documentation — ngx_http_log_module: log_format, the predefined combined format, buffering",
+      "url": "https://nginx.org/en/docs/http/ngx_http_log_module.html"
+    },
+    {
+      "title": "ssh(1), OpenSSH, Ubuntu 24.04 — running a remote command",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/ssh.1.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "top-paths",
+      "title": "The three busiest paths",
+      "prompt": "Find the **three most requested paths** in `~/lessons/analysis/access.log` and write them to `~/lessons/analysis/top-paths.txt`, most requested first, one per line. Each line may be just the path, or the count and the path as `uniq -c` prints them (for example `     30 /index.html`).",
+      "hints": [
+        "The path is field 7 of each line: start with `awk '{ print $7 }' access.log`.",
+        "Count with `sort | uniq -c`, then put the biggest counts first with `sort -rn`.",
+        "From `~/lessons/analysis`, run `awk '{ print $7 }' access.log | sort | uniq -c | sort -rn | head -3 > top-paths.txt`."
+      ],
+      "setup": "exercises/top-paths/setup.sh",
+      "solution": "exercises/top-paths/solution.sh",
+      "check": "exercises/top-paths/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "noisy-client",
+      "title": "Who's getting the errors?",
+      "prompt": "Which client IP address received the most responses with a **4xx** status code in `~/lessons/analysis/access.log`? Write just that address into `~/lessons/analysis/noisy-client.txt`.",
+      "hints": [
+        "First keep only the 4xx lines: the status code is field 9, so `awk '$9 ~ /^4/'` selects them.",
+        "Print field 1 of those lines, then count with `sort | uniq -c | sort -rn`.",
+        "Run `awk '$9 ~ /^4/ { print $1 }' access.log | sort | uniq -c | sort -rn | head -1`, then write the address it shows into the file with `echo`."
+      ],
+      "setup": "exercises/noisy-client/setup.sh",
+      "solution": "exercises/noisy-client/solution.sh",
+      "check": "exercises/noisy-client/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

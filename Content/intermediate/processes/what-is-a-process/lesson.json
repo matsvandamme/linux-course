@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "processes.what-is-a-process",
+  "title": "What is a process?",
+  "level": "intermediate",
+  "module": "processes",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "ps(1), procps-ng 4.0.4 — process selection, STANDARD FORMAT SPECIFIERS, PROCESS STATE CODES", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/ps.1.html" },
+    { "title": "pstree(1), psmisc", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/pstree.1.html" },
+    { "title": "proc_pid_status(5) and proc_pid_cmdline(5), Linux man-pages 6.7", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/proc_pid_status.5.html" },
+    { "title": "pid_namespaces(7) — getppid() returns 0 for a parent outside the namespace; orphans are reparented to the namespace's init", "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" },
+    { "title": "tini README — a minimal init that reaps zombies and forwards signals", "url": "https://github.com/krallin/tini" },
+    { "title": "LPIC-1 v5.0, objective 103.5 Create, monitor and kill processes", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "find-the-parent",
+      "title": "Who is the parent?",
+      "prompt": "This lesson started a small family of processes, among them one called `courier`. Find the PID of `courier`'s **parent** and write just that number into the file `~/lessons/what-is-a-process/parent-pid`.",
+      "hints": [
+        "`ps -ef` has a `PPID` column, and `ps -ef --forest` or `pstree -p` draw the tree.",
+        "Find the line for `courier` and read its PPID, not its PID.",
+        "Run `ps -o ppid= -p $(pgrep courier)` to print just the parent's PID, then `echo` that number `> ~/lessons/what-is-a-process/parent-pid`."
+      ],
+      "setup": "exercises/find-the-parent/setup.sh",
+      "solution": "exercises/find-the-parent/solution.sh",
+      "check": "exercises/find-the-parent/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "clear-the-zombie",
+      "title": "Lay the zombie to rest",
+      "prompt": "Somewhere among your processes is a zombie. Get rid of it, without stopping anything except the process responsible for it.",
+      "hints": [
+        "Zombies have `Z` in the `STAT` column of `ps aux` and are shown as `<defunct>`.",
+        "A zombie is already dead, so `kill` on its PID does nothing. Its parent is the one that never collected it: find the zombie's PPID.",
+        "Run `ps -ef --forest` to see the zombie's parent, `lazy-parent`, then `kill` that parent's PID. tini adopts the zombie and reaps it."
+      ],
+      "setup": "exercises/clear-the-zombie/setup.sh",
+      "solution": "exercises/clear-the-zombie/solution.sh",
+      "check": "exercises/clear-the-zombie/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

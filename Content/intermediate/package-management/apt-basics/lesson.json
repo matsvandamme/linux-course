@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "package-management.apt-basics",
+  "title": "apt basics",
+  "level": "intermediate",
+  "module": "package-management",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "apt(8), Ubuntu 24.04 (APT 2.8): update, upgrade, full-upgrade, install, remove, purge, autoremove, search, show", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html" },
+    { "title": "apt-get(8), Ubuntu 24.04: --no-install-recommends, -q", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt-get.8.html" },
+    { "title": "apt-cache(8), Ubuntu 24.04: search --names-only, show", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt-cache.8.html" },
+    { "title": "Ubuntu Server documentation — Package management", "url": "https://ubuntu.com/server/docs/how-to/software/package-management/" },
+    { "title": "Debian Policy Manual §7.2 — Depends, Recommends, Suggests", "url": "https://www.debian.org/doc/debian-policy/ch-relationships.html" },
+    { "title": "dpkg-query(1), Ubuntu 24.04: package states and --showformat", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg-query.1.html" },
+    { "title": "pam_env(8), Ubuntu 24.04: reading /etc/environment at login", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/pam_env.8.html" }
+  ],
+  "exercises": [
+    {
+      "id": "first-install",
+      "title": "Install and moo",
+      "prompt": "Install the package `cowsay` with `apt`. Then run `cowsay` with any message and save what it prints in `~/lessons/apt-basics/moo.txt`.",
+      "hints": [
+        "Installing needs administrator rights: `sudo apt install cowsay`.",
+        "If bash says `command not found` afterwards, the program is installed in a directory that isn't on your `PATH`. Look in `/usr/games`.",
+        "Run `/usr/games/cowsay Hello > ~/lessons/apt-basics/moo.txt`."
+      ],
+      "setup": "exercises/first-install/setup.sh",
+      "solution": "exercises/first-install/solution.sh",
+      "check": "exercises/first-install/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "no-recommends",
+      "title": "Only what's needed",
+      "prompt": "Install `fortune-mod` together with its dependencies, but **without** its recommended packages. When you're done, `fortune-mod` and `librecode0` must be installed and `fortunes-min` must not.",
+      "hints": [
+        "`apt show fortune-mod` lists what it depends on and what it recommends.",
+        "`apt install` has an option that skips Recommends for one command.",
+        "Run `sudo apt install --no-install-recommends fortune-mod`."
+      ],
+      "setup": "exercises/no-recommends/setup.sh",
+      "solution": "exercises/no-recommends/solution.sh",
+      "check": "exercises/no-recommends/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "purge-figlet",
+      "title": "Leave nothing behind",
+      "prompt": "`figlet` was removed with `apt remove`, so `dpkg` still lists it as `rc` and its configuration file `/etc/emacs/site-start.d/50figlet.el` is still there. Get rid of it **completely**.",
+      "hints": [
+        "`remove` keeps configuration files on purpose. Another `apt` command deletes them as well.",
+        "That command works even on a package that's already removed.",
+        "Run `sudo apt purge figlet`."
+      ],
+      "setup": "exercises/purge-figlet/setup.sh",
+      "solution": "exercises/purge-figlet/solution.sh",
+      "check": "exercises/purge-figlet/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "storage.disk-usage",
+  "title": "Disk usage",
+  "level": "advanced",
+  "module": "storage",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "du(1), GNU coreutils 9.4 (Ubuntu 24.04): --apparent-size, -x, --max-depth",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/du.1.html"
+    },
+    {
+      "title": "sort(1): -h, --human-numeric-sort",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/sort.1.html"
+    },
+    {
+      "title": "truncate(1) and cp(1) --sparse=auto|always|never",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/cp.1.html"
+    },
+    {
+      "title": "find(1): -size n[cwbkMG], rounding up",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/find.1.html"
+    },
+    {
+      "title": "ncdu(1), version 1.19 (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/ncdu.1.html"
+    },
+    {
+      "title": "lsof(8) — +L1 selects open files that have been unlinked",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/lsof.8.html"
+    },
+    {
+      "title": "LPIC-1 v5.0, objective 104.2 Maintain the integrity of filesystems (du, df)",
+      "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.2/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "space-hog",
+      "title": "Find the space hog",
+      "prompt": "Under `~/lessons/disk-usage/srv`, one file uses far more **disk space** than anything else. Find it and delete it, and leave every other file in place.",
+      "hints": [
+        "Start with `du -h -d 1 ~/lessons/disk-usage/srv | sort -h` and follow the biggest directory down.",
+        "`ls -l` shows apparent sizes and can mislead you here. `du -ah ~/lessons/disk-usage/srv | sort -h | tail` lists the biggest *allocated* items.",
+        "The last file in `du -ah ~/lessons/disk-usage/srv | sort -h | tail -n 3` that isn't a directory is the one to `rm`. Don't touch `backups/vm-disk.img`."
+      ],
+      "setup": "exercises/space-hog/setup.sh",
+      "solution": "exercises/space-hog/solution.sh",
+      "check": "exercises/space-hog/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "sparse-file",
+      "title": "A file that's mostly holes",
+      "prompt": "Create `~/lessons/disk-usage/thin.img` with an apparent size of exactly **512 MiB** that uses less than 1 MiB of real disk space.",
+      "hints": [
+        "Writing 512 MiB of zeros would allocate 512 MiB. You want to set the length without writing anything.",
+        "`truncate -s SIZE FILE` creates or resizes a file to SIZE. `M` means MiB.",
+        "Run `truncate -s 512M ~/lessons/disk-usage/thin.img`, then compare `ls -lh` and `du -h` on it."
+      ],
+      "setup": "exercises/sparse-file/setup.sh",
+      "solution": "exercises/sparse-file/solution.sh",
+      "check": "exercises/sparse-file/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "big-files",
+      "title": "Everything over 1 MiB",
+      "prompt": "Write the path of every regular file under `~/lessons/disk-usage/srv` whose apparent size is **larger than 1 MiB** into `~/lessons/disk-usage/big-files.txt`, one path per line.",
+      "hints": [
+        "`find` can filter by type and by size, and prints one path per line.",
+        "`-size +1M` means larger than 1 MiB. A file of exactly 1 MiB doesn't count.",
+        "Run `find ~/lessons/disk-usage/srv -type f -size +1M > ~/lessons/disk-usage/big-files.txt`."
+      ],
+      "setup": "exercises/big-files/setup.sh",
+      "solution": "exercises/big-files/solution.sh",
+      "check": "exercises/big-files/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

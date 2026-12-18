@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.account-files",
+  "title": "The account databases",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "passwd(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/passwd.5.html" },
+    { "title": "group(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/group.5.html" },
+    { "title": "shadow(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/shadow.5.html" },
+    { "title": "getent(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/getent.1.html" },
+    { "title": "nsswitch.conf(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/nsswitch.conf.5.html" },
+    { "title": "login.defs(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/login.defs.5.html" },
+    { "title": "Debian Policy Manual, 9.2.2 UID and GID classes", "url": "https://www.debian.org/doc/debian-policy/ch-opersys.html#uid-and-gid-classes" },
+    { "title": "usermod(8), Ubuntu 24.04 manual (-L, lock a password)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/usermod.8.html" }
+  ],
+  "exercises": [
+    {
+      "id": "primary-group",
+      "title": "Whose group is it?",
+      "prompt": "The account `dana` doesn't have a group of her own: her primary group is a shared one. Find its **name**, then create an empty file with that name inside `~/lessons/account-files/primary-group`.",
+      "hints": [
+        "Field 4 of dana's line in the passwd database is her primary GID, as a number.",
+        "`getent passwd dana` shows the number, and `id dana` shows the number together with its name.",
+        "If `id dana` prints `gid=4321(ops)`, run `touch ~/lessons/account-files/primary-group/ops`."
+      ],
+      "setup": "exercises/primary-group/setup.sh",
+      "solution": "exercises/primary-group/solution.sh",
+      "check": "exercises/primary-group/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "locked-account",
+      "title": "Spot the locked account",
+      "prompt": "The accounts `erin`, `frank` and `gina` all have passwords, but one of them has been **locked**. Find out which by reading the shadow database, then create an empty file with that account's name inside `~/lessons/account-files/locked`.",
+      "hints": [
+        "Ordinary users can't read `/etc/shadow`. Use `sudo`.",
+        "`sudo getent shadow erin frank gina` prints the three lines. Look at the first character of field 2.",
+        "The locked hash starts with `!`. If that's frank's, run `touch ~/lessons/account-files/locked/frank`."
+      ],
+      "setup": "exercises/locked-account/setup.sh",
+      "solution": "exercises/locked-account/solution.sh",
+      "check": "exercises/locked-account/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "uid-owner",
+      "title": "Who owns this UID?",
+      "prompt": "`~/lessons/account-files/question.txt` asks which account has a certain UID. Find the account, then create an empty file with its **name** inside `~/lessons/account-files/uid-owner`.",
+      "hints": [
+        "Read the question with `cat ~/lessons/account-files/question.txt`.",
+        "`getent passwd` accepts a number as well as a name.",
+        "If the UID is 4242, run `getent passwd 4242`; the first field is the name to use with `touch`."
+      ],
+      "setup": "exercises/uid-owner/setup.sh",
+      "solution": "exercises/uid-owner/solution.sh",
+      "check": "exercises/uid-owner/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

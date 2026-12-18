@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "building-and-debugging.make",
+  "title": "Build automation with make",
+  "level": "expert",
+  "module": "building-and-debugging",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "make(1), Ubuntu 24.04 (GNU Make 4.3, read inside the container): -f, -n, -B, -p, -r, -j",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/make.1.html"
+    },
+    {
+      "title": "gcc(1), Ubuntu 24.04: -M, -MM, -MMD, -MP (dependency output); checked by running them in the container",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/gcc-13.1.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "fix-the-makefile",
+      "title": "Repair a broken Makefile",
+      "prompt": "The project in `~/lessons/make/broken` has a `Makefile` with several mistakes. Fix **only the Makefile** so that `make` builds `app`, changing `greet.h` rebuilds both object files, and `make clean` removes `app` and the objects even though a file named `clean` exists in the folder.",
+      "hints": [
+        "Run `make` and fix the first error. Then run it again: each fix reveals the next problem. Use `cat -A Makefile` to see tabs (`^I`) and spaces.",
+        "Recipe lines need a tab; the link command names an object file that doesn't exist; the objects don't list `greet.h` as a prerequisite; and `clean` needs `.PHONY`.",
+        "Use a tab before `$(CC) -o app main.o greet.o`, write `main.o: main.c greet.h` and `greet.o: greet.c greet.h`, and add the line `.PHONY: clean`."
+      ],
+      "setup": "exercises/fix-the-makefile/setup.sh",
+      "solution": "exercises/fix-the-makefile/solution.sh",
+      "check": "exercises/fix-the-makefile/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "write-a-makefile",
+      "title": "Write a Makefile for a four-file program",
+      "prompt": "`~/lessons/make/calc` holds a program in four `.c` files and three headers, but no build file. Write `~/lessons/make/calc/Makefile` so that plain `make` builds the program `calc` from one object file per source (in the same folder), a second `make` does nothing, and touching any header or source rebuilds exactly the objects that depend on it, plus `calc`. Use `CC` and `CFLAGS` variables, and provide a `clean` target.",
+      "hints": [
+        "The default target is the first one in the file. Make it `calc`, with all the `.o` files as prerequisites. A pattern rule `%.o: %.c` compiles every source.",
+        "`ops.h` includes `types.h`, so `main.o` depends on `types.h` too, indirectly. You can list the headers by hand, or let gcc write the dependencies with `-MMD -MP` and pull them in with `-include $(OBJS:.o=.d)`.",
+        "Use `OBJS = main.o ops.o util.o greeting.o`, `calc: $(OBJS)`, the recipe `$(CC) $(CFLAGS) -o $@ $^`, the pattern rule with `$(CC) $(CFLAGS) -MMD -MP -c -o $@ $<`, then `-include $(OBJS:.o=.d)` and `.PHONY: clean`."
+      ],
+      "setup": "exercises/write-a-makefile/setup.sh",
+      "solution": "exercises/write-a-makefile/solution.sh",
+      "check": "exercises/write-a-makefile/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

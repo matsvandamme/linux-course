@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "hardware.how-hardware-talks",
+  "title": "How Linux talks to hardware",
+  "level": "advanced",
+  "module": "hardware",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "LPIC-1 Exam 101 objectives, 101.1 Determine and configure hardware settings", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" },
+    { "title": "Linux kernel documentation — Driver Binding (driver-api/driver-model/binding)", "url": "https://www.kernel.org/doc/html/latest/driver-api/driver-model/binding.html" },
+    { "title": "lspci(8), pciutils", "url": "https://man7.org/linux/man-pages/man8/lspci.8.html" },
+    { "title": "lsusb(8) and lshw(1), Ubuntu 24.04 manual pages", "url": "https://manpages.ubuntu.com/manpages/noble/man1/lshw.1.html" },
+    { "title": "Virtual I/O Device (VIRTIO) Version 1.2, §1 Introduction, §4.1.2 PCI Device Discovery, §5 Device Types", "url": "https://docs.oasis-open.org/virtio/virtio/v1.2/csd01/virtio-v1.2-csd01.html" },
+    { "title": "The PCI ID Repository (pci.ids)", "url": "https://pci-ids.ucw.cz/" },
+    { "title": "Linux kernel documentation — USB/IP protocol (vhci_hcd)", "url": "https://www.kernel.org/doc/html/latest/usb/usbip_protocol.html" },
+    { "title": "Docker docs — Virtual Machine Manager for Docker Desktop on Mac", "url": "https://docs.docker.com/desktop/features/vmm/" },
+    { "title": "Brian Ward, How Linux Works, 3rd ed., ch. 1 “The Big Picture” and ch. 3 “Devices”", "url": "https://nostarch.com/howlinuxworks3" }
+  ],
+  "exercises": [
+    {
+      "id": "network-vendor",
+      "title": "Who made the network card?",
+      "prompt": "Find the PCI **vendor ID** of this machine's Ethernet controller and write it (four hexadecimal digits) into the file `~/lessons/how-hardware-talks/net-vendor`.",
+      "hints": [
+        "`lspci -nn` shows each device's class and its `[vendor:device]` pair as numbers.",
+        "Find the line that says *Ethernet controller*. You can also filter by class: `lspci -nn -d ::0200`.",
+        "The vendor ID is the part before the colon in the last pair of brackets, for example `echo 1af4 > ~/lessons/how-hardware-talks/net-vendor` if the pair is `[1af4:1041]`."
+      ],
+      "setup": "exercises/network-vendor/setup.sh",
+      "solution": "exercises/network-vendor/solution.sh",
+      "check": "exercises/network-vendor/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "disk-bus-address",
+      "title": "Follow the disk to its bus",
+      "prompt": "The VM's main disk is called `vda`. Find the **PCI bus address** of the controller it's attached to (it looks like `0000:00:0X.0`) and write it into `~/lessons/how-hardware-talks/disk-bus`.",
+      "hints": [
+        "`lshw` can print each device's bus address. It needs root to see everything, so run it with `sudo`.",
+        "Run `sudo lshw -businfo`. Disks appear right below the controller they're attached to.",
+        "Find the line with `vda` in the *Device* column; the `pci@…` line just above it is the controller. Write the part after `pci@` into the file with `echo`."
+      ],
+      "setup": "exercises/disk-bus-address/setup.sh",
+      "solution": "exercises/disk-bus-address/solution.sh",
+      "check": "exercises/disk-bus-address/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

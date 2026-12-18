@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "processes.job-control",
+  "title": "Job control",
+  "level": "intermediate",
+  "module": "processes",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "bash(1), GNU Bash 5.2 — JOB CONTROL, SIGNALS (SIGHUP resent to jobs, disown, huponexit), builtins jobs, fg, bg, disown", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/bash.1.html" },
+    { "title": "nohup(1), GNU coreutils 9.4", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/nohup.1.html" },
+    { "title": "signal(7), Linux man-pages 6.7 — SIGTSTP, SIGTTIN, SIGTTOU, SIGHUP, SIGCONT", "url": "https://manpages.ubuntu.com/manpages/noble/en/man7/signal.7.html" },
+    { "title": "proc_pid_status(5), Linux man-pages 6.7 — SigIgn", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/proc_pid_status.5.html" },
+    { "title": "ps(1), procps-ng 4.0.4 — PROCESS STATE CODES (T, +)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/ps.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.5 Create, monitor and kill processes (&, bg, fg, jobs, nohup)", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "suspend-a-job",
+      "title": "Hit pause",
+      "prompt": "Run `~/lessons/job-control/ticker` in the foreground of your terminal. Once it's ticking, **suspend** it, and leave it suspended.",
+      "hints": [
+        "Start it without `&`, so it runs in the foreground and prints a tick every second.",
+        "One key combination stops the foreground job without ending it.",
+        "Press Control-Z while it's ticking. `jobs` should then show it as `Stopped`."
+      ],
+      "setup": "exercises/suspend-a-job/setup.sh",
+      "solution": "exercises/suspend-a-job/solution.sh",
+      "check": "exercises/suspend-a-job/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "background-it",
+      "title": "Free your prompt",
+      "prompt": "Start `~/lessons/job-control/fetcher` in the foreground, as if you forgot the `&`. It takes ten minutes. Without restarting it, move it to the **background** so it keeps running while you get your prompt back.",
+      "hints": [
+        "First stop the foreground job, so the shell takes over again.",
+        "After Control-Z, one builtin lets the stopped job continue in the background.",
+        "Press Control-Z, then run `bg`. `jobs` should show `fetcher` as `Running`."
+      ],
+      "setup": "exercises/background-it/setup.sh",
+      "solution": "exercises/background-it/solution.sh",
+      "check": "exercises/background-it/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "survive-the-hangup",
+      "title": "Outlive the terminal",
+      "prompt": "Start `~/lessons/job-control/keeper` in the background with `nohup`, so that it ignores the hang-up signal and would keep running after your terminal closes.",
+      "hints": [
+        "`nohup` runs a command with SIGHUP ignored. You still need `&` to put it in the background.",
+        "If keeper is already running without `nohup`, stop it first with `kill %1` or `pkill -x keeper`.",
+        "Run `nohup ~/lessons/job-control/keeper &`. Its output, if any, goes to `nohup.out`."
+      ],
+      "setup": "exercises/survive-the-hangup/setup.sh",
+      "solution": "exercises/survive-the-hangup/solution.sh",
+      "check": "exercises/survive-the-hangup/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.managing-users",
+  "title": "Managing users",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "useradd(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/useradd.8.html" },
+    { "title": "adduser(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/adduser.8.html" },
+    { "title": "adduser.conf(5), Ubuntu 24.04 manual (USERS_GROUP, DIR_MODE)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/adduser.conf.5.html" },
+    { "title": "usermod(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/usermod.8.html" },
+    { "title": "userdel(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/userdel.8.html" },
+    { "title": "deluser(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/deluser.8.html" },
+    { "title": "passwd(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/passwd.1.html" },
+    { "title": "chpasswd(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/chpasswd.8.html" },
+    { "title": "login.defs(5), Ubuntu 24.04 manual (HOME_MODE, USERGROUPS_ENAB)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/login.defs.5.html" },
+    { "title": "Ubuntu Server documentation: User management", "url": "https://documentation.ubuntu.com/server/how-to/security/user-management/" }
+  ],
+  "exercises": [
+    {
+      "id": "create-alice",
+      "title": "Create a complete account",
+      "prompt": "Create an ordinary user account `alice` with:\n\n- the login shell `/bin/bash`;\n- the comment (full name) `Alice Liddell`;\n- a home directory `/home/alice` that's filled from `/etc/skel`.\n\nYou don't need to give her a password.",
+      "hints": [
+        "Either tool works: `useradd` with the right options, or `adduser`, which answers most of this by default.",
+        "With `useradd` you need `-m` for the home directory, `-s` for the shell and `-c` for the comment. Quote the name, because it contains a space.",
+        "Run `sudo useradd -m -s /bin/bash -c \"Alice Liddell\" alice`."
+      ],
+      "setup": "exercises/create-alice/setup.sh",
+      "solution": "exercises/create-alice/solution.sh",
+      "check": "exercises/create-alice/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "retire-bob",
+      "title": "Retire an account",
+      "prompt": "`bob` has moved on, but his files must stay. Without deleting the account, make sure he can't log in any more: **lock his password** and set his login shell to `/usr/sbin/nologin`.",
+      "hints": [
+        "Both changes are options of `usermod`.",
+        "`-L` locks the password and `-s` sets the shell. One `usermod` command can do both.",
+        "Run `sudo usermod -L -s /usr/sbin/nologin bob`."
+      ],
+      "setup": "exercises/retire-bob/setup.sh",
+      "solution": "exercises/retire-bob/solution.sh",
+      "check": "exercises/retire-bob/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "remove-carol",
+      "title": "Remove an account completely",
+      "prompt": "Delete the account `carol` **together with** her home directory `/home/carol`.",
+      "hints": [
+        "On its own, `userdel` leaves the home directory behind.",
+        "`userdel` has an option to remove the home directory and mail spool too; `deluser` has `--remove-home`.",
+        "Run `sudo userdel -r carol`. The message about a missing mail spool is harmless."
+      ],
+      "setup": "exercises/remove-carol/setup.sh",
+      "solution": "exercises/remove-carol/solution.sh",
+      "check": "exercises/remove-carol/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "systemd.targets",
+  "title": "Targets and dependencies",
+  "level": "advanced",
+  "module": "systemd",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "systemd", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "systemd.unit(5): Wants=, Requires=, BindsTo=, Before=/After= (orthogonal to requirement dependencies), default dependencies", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html" },
+    { "title": "systemd.target(5)", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.target.html" },
+    { "title": "systemd.special(7): default.target, multi-user.target, graphical.target, synchronisation points", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html" },
+    { "title": "systemctl(1): list-dependencies, get-default, set-default, isolate, rescue", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" },
+    { "title": "runlevel(8): mapping between runlevels and systemd targets", "url": "https://www.freedesktop.org/software/systemd/man/latest/runlevel.html" },
+    { "title": "systemd-analyze(1): time, critical-chain, blame", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html" },
+    { "title": "bootup(7): system bootup process", "url": "https://www.freedesktop.org/software/systemd/man/latest/bootup.html" }
+  ],
+  "exercises": [
+    {
+      "id": "require-and-order",
+      "title": "Requirement and ordering",
+      "prompt": "`sd-app.service` can't work without `sd-db.service`. Change the configuration so that starting `sd-app` also starts `sd-db`, `sd-app` starts only **after** `sd-db` is up, and stopping `sd-db` stops `sd-app` too. Leave `sd-app` running.",
+      "hints": [
+        "You need two settings in `sd-app`'s `[Unit]` section: one requirement dependency and one ordering dependency.",
+        "The strong requirement is `Requires=`; the ordering is `After=`. A drop-in (`sudo systemctl edit sd-app`) or an edit of `/etc/systemd/system/sd-app.service` both work.",
+        "Add `Requires=sd-db.service` and `After=sd-db.service` under `[Unit]`, run `sudo systemctl daemon-reload`, then `sudo systemctl start sd-app`."
+      ],
+      "setup": "exercises/require-and-order/setup.sh",
+      "solution": "exercises/require-and-order/solution.sh",
+      "check": "exercises/require-and-order/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "group-target",
+      "title": "Your own target",
+      "prompt": "Create `/etc/systemd/system/sd-stack.target` so that `sudo systemctl start sd-stack.target` starts **both** `sd-db.service` and `sd-app.service`.",
+      "hints": [
+        "A target file only needs a `[Unit]` section.",
+        "Which dependency makes starting one unit start others? Use the weak, robust one.",
+        "Write `[Unit]`, `Description=Demo stack` and `Wants=sd-db.service sd-app.service`, then `sudo systemctl daemon-reload` and `sudo systemctl start sd-stack.target`."
+      ],
+      "setup": "exercises/group-target/setup.sh",
+      "solution": "exercises/group-target/solution.sh",
+      "check": "exercises/group-target/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "default-target",
+      "title": "Boot without graphics",
+      "prompt": "This is a server. Make it boot into the non-graphical **multi-user** target by default (the old runlevel 3).",
+      "hints": [
+        "`systemctl get-default` shows the current default target.",
+        "`set-default` changes the `default.target` symlink in `/etc/systemd/system`.",
+        "Run `sudo systemctl set-default multi-user.target`."
+      ],
+      "setup": "exercises/default-target/setup.sh",
+      "solution": "exercises/default-target/solution.sh",
+      "check": "exercises/default-target/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

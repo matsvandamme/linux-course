@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "kernel-and-boot.kernel-and-userspace",
+  "title": "Kernel and user space",
+  "level": "expert",
+  "module": "kernel-and-boot",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "syscalls(2), Linux man-pages — the system call as the interface between applications and the kernel; library wrappers",
+      "url": "https://man7.org/linux/man-pages/man2/syscalls.2.html"
+    },
+    {
+      "title": "uname(2), Linux man-pages — struct utsname fields",
+      "url": "https://man7.org/linux/man-pages/man2/uname.2.html"
+    },
+    {
+      "title": "vdso(7), Linux man-pages — why the vDSO exists, AT_SYSINFO_EHDR, vsyscall",
+      "url": "https://man7.org/linux/man-pages/man7/vdso.7.html"
+    },
+    {
+      "title": "strace(1) — -e trace=, -o, -f, -c, -p",
+      "url": "https://man7.org/linux/man-pages/man1/strace.1.html"
+    },
+    {
+      "title": "Booting AArch64 Linux, Linux kernel documentation — exception levels EL0 to EL3; kernel entered at EL2 or EL1",
+      "url": "https://docs.kernel.org/arch/arm64/booting.html"
+    },
+    {
+      "title": "Gustavo Duarte, CPU Rings, Privilege, and Protection — x86 rings, Linux uses ring 0 and ring 3",
+      "url": "https://manybutfinite.com/post/cpu-rings-privilege-and-protection/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "kernel-fields",
+      "title": "Read the kernel's fields",
+      "prompt": "Create `~/lessons/kernel-and-userspace/kernel.txt` with three lines, one `key=value` pair each:\n\n```text\nrelease=...\nmachine=...\nbuilder=...\n```\n\n`release` is the running kernel's release, `machine` is the CPU architecture, and `builder` is the `user@host` that built this kernel, the first thing in parentheses after the release in `/proc/version`.",
+      "hints": [
+        "`uname -r` prints the release and `uname -m` the machine; `cat /proc/version` shows the builder.",
+        "In `/proc/version`, the text right after `Linux version RELEASE` is the builder, in parentheses, written as `user@host`. Write it without the parentheses.",
+        "For example: `echo \"release=$(uname -r)\" > ~/lessons/kernel-and-userspace/kernel.txt`, then add the other two lines with `>>`."
+      ],
+      "setup": "exercises/kernel-fields/setup.sh",
+      "solution": "exercises/kernel-fields/solution.sh",
+      "check": "exercises/kernel-fields/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "missing-config",
+      "title": "Catch a program at the door",
+      "prompt": "The program `~/lessons/kernel-and-userspace/kb-lookup` looks for a configuration file in `/etc`, doesn't find it, and quietly uses defaults. Use `strace` to find out which file it tries to open. Write that file's full path into `~/lessons/kernel-and-userspace/missing.txt`.",
+      "hints": [
+        "Run the program under strace and show only the call that opens files: `strace -e trace=openat ./kb-lookup`.",
+        "Most `openat` lines succeed and return a number. The one you want ends in `ENOENT` and has a path in `/etc` starting with `kb-`.",
+        "Copy the path from that line, for example `echo /etc/kb-1234.conf > ~/lessons/kernel-and-userspace/missing.txt`, using the digits strace shows."
+      ],
+      "setup": "exercises/missing-config/setup.sh",
+      "solution": "exercises/missing-config/solution.sh",
+      "check": "exercises/missing-config/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

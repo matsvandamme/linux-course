@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.switching-users",
+  "title": "Switching users",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "su(1), util-linux, Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/su.1.html" },
+    { "title": "sudo(8), Ubuntu 24.04 manual (-u, -i, -s, --preserve-env)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sudo.8.html" },
+    { "title": "sudoers(5), Ubuntu 24.04 manual (env_reset)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sudoers.5.html" },
+    { "title": "bash(1), Ubuntu 24.04 manual, INVOCATION (login and non-login shells)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "pam_rootok(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/pam_rootok.8.html" },
+    { "title": "nologin(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/nologin.8.html" },
+    { "title": "Ubuntu Server documentation: User management (the root account and sudo)", "url": "https://documentation.ubuntu.com/server/how-to/security/user-management/" }
+  ],
+  "exercises": [
+    {
+      "id": "file-as-alice",
+      "title": "Work as alice",
+      "prompt": "Switch to the user `alice` with `su` (her password is `wonderland`) and, as her, create an empty file `from-alice.txt` in her home directory. Then `exit` back to your own shell.",
+      "hints": [
+        "`su - alice` asks for alice's password, not yours.",
+        "After `su - alice` you're already in `/home/alice`, so `touch from-alice.txt` is enough.",
+        "Run `su - alice`, type `wonderland`, then `touch ~/from-alice.txt` and `exit`."
+      ],
+      "setup": "exercises/file-as-alice/setup.sh",
+      "solution": "exercises/file-as-alice/solution.sh",
+      "check": "exercises/file-as-alice/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "login-shell",
+      "title": "A real login",
+      "prompt": "`bob`'s `~/.profile` has been set up to leave a marker file whenever it runs. Start a **login shell** as `bob` (his password is `builder`), then `exit` again.",
+      "hints": [
+        "Only login shells read `~/.profile`. A plain `su bob` doesn't.",
+        "Use the login form of `su`, or the login option of `sudo`.",
+        "Run `su - bob` and type `builder`, or `sudo -iu bob`. Then `exit`."
+      ],
+      "setup": "exercises/login-shell/setup.sh",
+      "solution": "exercises/login-shell/solution.sh",
+      "check": "exercises/login-shell/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "service-account",
+      "title": "Act as a service account",
+      "prompt": "The web server's files in `/srv/switch-users/site` belong to `www-data`, an account with no password and a `nologin` shell. Create an empty file `index.html` there **as `www-data`**, so that the file belongs to that account.",
+      "hints": [
+        "`su www-data` can't work: there's no password, and the shell refuses logins.",
+        "`sudo -u` runs a single command as another user without needing their password or shell.",
+        "Run `sudo -u www-data touch /srv/switch-users/site/index.html`."
+      ],
+      "setup": "exercises/service-account/setup.sh",
+      "solution": "exercises/service-account/solution.sh",
+      "check": "exercises/service-account/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

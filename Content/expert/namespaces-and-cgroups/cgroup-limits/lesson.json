@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "namespaces-and-cgroups.cgroup-limits",
+  "title": "Limits in action",
+  "level": "expert",
+  "module": "namespaces-and-cgroups",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "limits", "capabilities": [] },
+  "sources": [
+    { "title": "Linux kernel documentation: Control Group v2 (pids.max, pids.events, memory.max, memory.events, cpu.max, cpu.stat)", "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html" },
+    { "title": "cgroups(7)", "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html" },
+    { "title": "Docker docs: Resource constraints (--memory, --cpus; what happens at an out-of-memory error)", "url": "https://docs.docker.com/engine/containers/resource_constraints/" },
+    { "title": "Docker docs: docker container run (--pids-limit)", "url": "https://docs.docker.com/reference/cli/docker/container/run/" },
+    { "title": "fork(2): EAGAIN when the cgroup's pids limit is reached", "url": "https://man7.org/linux/man-pages/man2/fork.2.html" }
+  ],
+  "exercises": [
+    {
+      "id": "hit-pids-limit",
+      "title": "Hit the process limit",
+      "prompt": "Make `fork()` fail by reaching `pids.max`, safely and with a bounded loop. Then write the value of the `max` counter from `/sys/fs/cgroup/pids.events` into `~/lessons/cgroup-limits/pids-max-events.txt`.",
+      "hints": [
+        "The container may hold 64 processes. Start more than that, each of them just sleeping, and clean up afterwards.",
+        "A bounded loop in `perl` or `bash` that starts about 100 background `sleep 30` jobs will do. Kill them afterwards with `kill $(jobs -p)` (for bash) or `pkill sleep`.",
+        "Afterwards run `cat /sys/fs/cgroup/pids.events`: the number after `max` is the count. Write only that number into the file."
+      ],
+      "setup": "exercises/hit-pids-limit/setup.sh",
+      "solution": "exercises/hit-pids-limit/solution.sh",
+      "check": "exercises/hit-pids-limit/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "oom-kill",
+      "title": "Get OOM-killed",
+      "prompt": "Make the kernel's OOM killer kill one of your own processes by using more than the container's `memory.max`. Then write the `oom_kill` count from `/sys/fs/cgroup/memory.events` into `~/lessons/cgroup-limits/oom-kill.txt`.",
+      "hints": [
+        "A program has to *touch* memory for it to count. Allocating and filling a string a few times bigger than 256 MiB does that.",
+        "`python3 -c 'x = b\"x\" * (1 << 30)'` fills one gibibyte. The shell reports the death as exit status 137 (128 + signal 9).",
+        "Afterwards `cat /sys/fs/cgroup/memory.events` shows `oom_kill`. Write the number after it into the file."
+      ],
+      "setup": "exercises/oom-kill/setup.sh",
+      "solution": "exercises/oom-kill/solution.sh",
+      "check": "exercises/oom-kill/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "get-throttled",
+      "title": "Get throttled",
+      "prompt": "Burn CPU for a few seconds so that the kernel throttles the container's cgroup. Then write the `nr_throttled` value from `/sys/fs/cgroup/cpu.stat` into `~/lessons/cgroup-limits/nr-throttled.txt`.",
+      "hints": [
+        "The container may use half a CPU. One process that does nothing but loop already wants a whole CPU.",
+        "`timeout 5 sh -c 'while :; do :; done'` loops for five seconds and then stops it.",
+        "`grep nr_throttled /sys/fs/cgroup/cpu.stat` prints the counter. Write just the number into the file."
+      ],
+      "setup": "exercises/get-throttled/setup.sh",
+      "solution": "exercises/get-throttled/solution.sh",
+      "check": "exercises/get-throttled/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

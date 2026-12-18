@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "security-internals.lsm",
+  "title": "Linux security modules",
+  "level": "expert",
+  "module": "security-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "Linux kernel: Linux Security Modules (admin guide): major and minor modules, CONFIG_LSM, lsm= and /sys/kernel/security/lsm",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/LSM/index.html"
+    },
+    {
+      "title": "Linux kernel: AppArmor (admin guide): profile-based confinement, unconfined tasks, enabling",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/LSM/apparmor.html"
+    },
+    {
+      "title": "Linux kernel: Landlock, unprivileged access control (user-space API): ruleset, rules, ABI versions, no_new_privs",
+      "url": "https://docs.kernel.org/userspace-api/landlock.html"
+    },
+    {
+      "title": "landlock(7): access rights, handled rights, the three system calls",
+      "url": "https://man7.org/linux/man-pages/man7/landlock.7.html"
+    },
+    {
+      "title": "SELinux Notebook (SELinuxProject): Mandatory Access Control: DAC checks first, then the security server",
+      "url": "https://github.com/SELinuxProject/selinux-notebook/blob/main/src/mac.md"
+    },
+    {
+      "title": "SELinux Notebook: Security Context (user:role:type[:range], ps -Z and ls -Z examples)",
+      "url": "https://github.com/SELinuxProject/selinux-notebook/blob/main/src/security_context.md"
+    },
+    {
+      "title": "SELinux Notebook: Type Enforcement (domains, types, unconfined_t)",
+      "url": "https://github.com/SELinuxProject/selinux-notebook/blob/main/src/type_enforcement.md"
+    },
+    {
+      "title": "SELinux Notebook: Multi-Level and Multi-Category Security (sensitivity, categories, ranges)",
+      "url": "https://github.com/SELinuxProject/selinux-notebook/blob/main/src/mls_mcs.md"
+    },
+    {
+      "title": "Docker docs: AppArmor security profiles for Docker (docker-default, --security-opt apparmor=)",
+      "url": "https://docs.docker.com/engine/security/apparmor/"
+    },
+    {
+      "title": "Linux kernel: no_new_privs (required by Landlock for unprivileged processes)",
+      "url": "https://www.kernel.org/doc/html/latest/userspace-api/no_new_privs.html"
+    },
+    {
+      "title": "apparmor.d(5): execute modes ix, Px and Cx (read inside the course container)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/apparmor.d.5.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "built-in-lsms",
+      "title": "Which security modules are in this kernel?",
+      "prompt": "The kernel's build configuration is readable as `/proc/config.gz`. Write into `~/lessons/lsm/built-in.txt`, one name per line, **which of these Linux security modules are built into this kernel**: `apparmor`, `selinux`, `smack`, `tomoyo`, `landlock`, `yama`, `safesetid`, `loadpin`, `lockdown`, `bpf`, `ipe`.",
+      "hints": [
+        "`zcat /proc/config.gz` prints the configuration. A built-in feature appears as `CONFIG_…=y`; one that is off is written `# CONFIG_… is not set`.",
+        "Each module has its own switch, such as `CONFIG_SECURITY_LANDLOCK`. For `bpf` it is `CONFIG_BPF_LSM` and for `lockdown` `CONFIG_SECURITY_LOCKDOWN_LSM`. The `CONFIG_LSM` line lists names the kernel *tries* to start, which isn't the same as what was compiled in.",
+        "Run `zcat /proc/config.gz | grep -E 'SECURITY_|BPF_LSM'`, keep the modules whose line ends in `=y`, and write their names, one per line."
+      ],
+      "setup": "exercises/built-in-lsms/setup.sh",
+      "solution": "exercises/built-in-lsms/solution.sh",
+      "check": "exercises/built-in-lsms/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "read-a-context",
+      "title": "Read SELinux contexts",
+      "prompt": "`~/lessons/lsm/contexts.txt` holds what `ps -eZ` and `ls -Z` printed on an SELinux system. Split the **process's** security context and the **file's** context into their fields, and write `~/lessons/lsm/answers.txt` with these five lines (the values are yours to fill in):\n\n```text\nuser=\nrole=\ntype=\nlevel=\nfile-type=\n```\n\nThe first four are the fields of the process's context; `file-type` is the type of the file.",
+      "hints": [
+        "A context has the form `user:role:type:level`, separated by colons. The level may itself contain colons (categories after the sensitivity).",
+        "Everything after the third colon is the level, for example `s0` or `s0-s0:c0.c1023`.",
+        "Take the first column of each line in `contexts.txt`. For a context `a:b:c:d:e`, write `user=a`, `role=b`, `type=c` and `level=d:e`. The file's type is the third field of its context."
+      ],
+      "setup": "exercises/read-a-context/setup.sh",
+      "solution": "exercises/read-a-context/solution.sh",
+      "check": "exercises/read-a-context/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "landlock-sandbox",
+      "title": "Sandbox a program with Landlock",
+      "prompt": "In `~/lessons/lsm/landlock`, `restrict.c` has a function `restrict_writes_to(dir)` with two `TODO` masks. Complete them so that, after the call, the process can still **read** everything but may **create, write to and delete** files and directories only below `dir`; anywhere else those operations must fail with `EACCES`. Build with `gcc -Wall -o sandbox main.c restrict.c` and run `./sandbox \"$PWD/in\" \"$PWD/out\"` to see each attempt and its errno.",
+      "hints": [
+        "Landlock denies every *handled* access right that no rule allows, and leaves unhandled rights alone. So handle only the write-type rights; reading stays unrestricted.",
+        "The rights to list are in `/usr/include/linux/landlock.h` and `man 7 landlock`: `LANDLOCK_ACCESS_FS_WRITE_FILE`, `…_REMOVE_FILE`, `…_REMOVE_DIR`, `…_MAKE_REG` and `…_MAKE_DIR` are enough for this test.",
+        "Set `handled` to those five constants joined with `|`, and set `allowed` to the same value, so the rule gives them all back beneath `dir`."
+      ],
+      "setup": "exercises/landlock-sandbox/setup.sh",
+      "solution": "exercises/landlock-sandbox/solution.sh",
+      "check": "exercises/landlock-sandbox/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

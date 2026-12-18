@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "text-processing.structured-data",
+  "title": "Structured data: CSV, columns and JSON",
+  "level": "intermediate",
+  "module": "text-processing",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — sort, cut, paste, join and comm invocation", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "join(1) for Ubuntu 24.04 (noble): inputs must be sorted on the join fields", "url": "https://manpages.ubuntu.com/manpages/noble/man1/join.1.html" },
+    { "title": "comm(1) for Ubuntu 24.04 (noble): three-column output", "url": "https://manpages.ubuntu.com/manpages/noble/man1/comm.1.html" },
+    { "title": "column(1), util-linux 2.39", "url": "https://man7.org/linux/man-pages/man1/column.1.html" },
+    { "title": "The GNU Awk User's Guide — Defining Fields by Content (FPAT)", "url": "https://www.gnu.org/software/gawk/manual/html_node/Splitting-By-Content.html" },
+    { "title": "RFC 4180, Common Format and MIME Type for CSV Files", "url": "https://www.rfc-editor.org/rfc/rfc4180" },
+    { "title": "jq 1.7 Manual", "url": "https://jqlang.org/manual/v1.7/" }
+  ],
+  "exercises": [
+    {
+      "id": "join-orders",
+      "title": "Orders with names",
+      "prompt": "`~/lessons/structured-data/customers.csv` has lines `id,name`, and `orders.csv` has lines `id,item`; neither is sorted. Write `~/lessons/structured-data/joined.csv` with one line `id,name,item` for every order whose customer is in `customers.csv`. Leave out orders without a customer. The order of the lines doesn't matter.",
+      "hints": [
+        "`join -t,` pairs lines on their first field, but only if both files are sorted on it.",
+        "Sort each file into a new file first (or use `<(sort file)`), then join the sorted versions.",
+        "Run `join -t, <(sort customers.csv) <(sort orders.csv) > joined.csv` inside `~/lessons/structured-data`."
+      ],
+      "setup": "exercises/join-orders/setup.sh",
+      "solution": "exercises/join-orders/solution.sh",
+      "check": "exercises/join-orders/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "missing-users",
+      "title": "Who never logged in?",
+      "prompt": "`~/lessons/structured-data/expected.txt` lists the users who should have logged in this week, and `logins.txt` lists every login, unsorted and with repeats. Write the users from `expected.txt` who **never** logged in to `~/lessons/structured-data/missing.txt`, one per line, sorted alphabetically.",
+      "hints": [
+        "`comm` compares two sorted lists; its first column holds the lines that are only in the first file.",
+        "Sort both lists on the way in with `<(sort -u file)`, and suppress columns 2 and 3.",
+        "Run `comm -23 <(sort -u expected.txt) <(sort -u logins.txt) > missing.txt` inside `~/lessons/structured-data`."
+      ],
+      "setup": "exercises/missing-users/setup.sh",
+      "solution": "exercises/missing-users/solution.sh",
+      "check": "exercises/missing-users/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "select-servers",
+      "title": "Production web servers",
+      "prompt": "`~/lessons/structured-data/inventory.json` is an array of server objects. Use `jq` to write the `name` of every server whose `role` is `\"web\"` **and** whose `env` is `\"prod\"` to `~/lessons/structured-data/prod-web.txt`: one name per line, without quotes, in the order of the file.",
+      "hints": [
+        "`.[]` walks through the array, and `select(…)` keeps only the objects for which the condition is true.",
+        "Combine the conditions with `and`, end the filter with `| .name`, and add `-r` for names without quotes.",
+        "Run `jq -r '.[] | select(.role == \"web\" and .env == \"prod\") | .name' inventory.json > prod-web.txt` inside `~/lessons/structured-data`."
+      ],
+      "setup": "exercises/select-servers/setup.sh",
+      "solution": "exercises/select-servers/solution.sh",
+      "check": "exercises/select-servers/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "processes.signals",
+  "title": "Signals",
+  "level": "intermediate",
+  "module": "processes",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "signal(7), Linux man-pages 6.7 — dispositions, default actions, standard signals; SIGKILL and SIGSTOP cannot be caught, blocked, or ignored",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man7/signal.7.html"
+    },
+    {
+      "title": "kill(1), procps-ng 4.0.4",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/kill.1.html"
+    },
+    {
+      "title": "kill(2) — permission to send a signal (CAP_KILL or matching user IDs)",
+      "url": "https://man7.org/linux/man-pages/man2/kill.2.html"
+    },
+    {
+      "title": "pgrep(1) and pkill(1), procps-ng 4.0.4 — matching options and the 15-character name limit",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/pgrep.1.html"
+    },
+    {
+      "title": "killall(1), psmisc",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/killall.1.html"
+    },
+    {
+      "title": "bash(1), GNU Bash 5.2 — SIGNALS, trap, and exit status 128+n",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/bash.1.html"
+    },
+    {
+      "title": "proc_pid_status(5), Linux man-pages 6.7 — SigIgn and the other signal masks",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/proc_pid_status.5.html"
+    },
+    {
+      "title": "pid_namespaces(7) — signals to a namespace's init process",
+      "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html"
+    },
+    {
+      "title": "Docker documentation — Runtime privilege and Linux capabilities (default set keeps KILL; drops SYS_NICE, SYS_RESOURCE, SYS_PTRACE)",
+      "url": "https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "stop-the-runaway",
+      "title": "Stop the runaway",
+      "prompt": "Three `cruncher` processes are running, and one of them has run away: it's using a whole CPU. Find it and stop it **so that it can save its work first**. Leave the other two alone.",
+      "hints": [
+        "`top` sorts by CPU usage by default (press `P` to be sure). The runaway is the `cruncher` at the top.",
+        "A process can only clean up if it gets a signal it can catch. Which one does `kill` send by default?",
+        "Note the runaway's PID in `top` and run `kill <PID>` without any signal option, which sends SIGTERM."
+      ],
+      "setup": "exercises/stop-the-runaway/setup.sh",
+      "solution": "exercises/stop-the-runaway/solution.sh",
+      "check": "exercises/stop-the-runaway/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "kill-the-stubborn",
+      "title": "The stubborn one",
+      "prompt": "A process called `stubborn` refuses to stop. Make it go away.",
+      "hints": [
+        "Try `pkill -x stubborn` first, then check with `pgrep -x stubborn`. Still there?",
+        "Look at the `SigIgn` line of `/proc/<pid>/status`: it ignores the polite signals. Which signal can't be ignored?",
+        "Run `pkill -KILL -x stubborn` (or `kill -9` with its PID)."
+      ],
+      "setup": "exercises/kill-the-stubborn/setup.sh",
+      "solution": "exercises/kill-the-stubborn/solution.sh",
+      "check": "exercises/kill-the-stubborn/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "reload-with-hup",
+      "title": "Reload without restarting",
+      "prompt": "The daemon `greeter` reads its greeting from `~/lessons/signals/greeter.conf` and logs what it loaded in `greeter.log`. Change the greeting to `Good evening`, then make the **running** `greeter` pick up the change without restarting it: it must keep its PID.",
+      "hints": [
+        "Edit the `greeting=` line with `nano` or `sed`. greeter won't notice by itself.",
+        "Like many daemons, greeter rereads its configuration when it receives the hang-up signal.",
+        "Run `pkill -HUP -x greeter`, then `tail ~/lessons/signals/greeter.log` to see it reload."
+      ],
+      "setup": "exercises/reload-with-hup/setup.sh",
+      "solution": "exercises/reload-with-hup/solution.sh",
+      "check": "exercises/reload-with-hup/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

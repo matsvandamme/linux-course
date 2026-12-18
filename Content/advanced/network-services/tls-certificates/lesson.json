@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "network-services.tls-certificates",
+  "title": "TLS certificates with OpenSSL",
+  "level": "advanced",
+  "module": "network-services",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "openssl-genpkey(1ssl), OpenSSL 3.0 (-algorithm, -pkeyopt rsa_keygen_bits, -quiet)",
+      "url": "https://docs.openssl.org/3.0/man1/openssl-genpkey/"
+    },
+    {
+      "title": "openssl-req(1ssl), OpenSSL 3.0 (-new, -x509, -key, -subj, -days)",
+      "url": "https://docs.openssl.org/3.0/man1/openssl-req/"
+    },
+    {
+      "title": "openssl-x509(1ssl), OpenSSL 3.0 (-req, -CA, -CAkey, -CAcreateserial, -extfile, -days, extensions not copied by default)",
+      "url": "https://docs.openssl.org/3.0/man1/openssl-x509/"
+    },
+    {
+      "title": "openssl-verify(1ssl), OpenSSL 3.0 (-CAfile, -untrusted)",
+      "url": "https://docs.openssl.org/3.0/man1/openssl-verify/"
+    },
+    {
+      "title": "openssl-s_client(1ssl), OpenSSL 3.0 (-connect, -servername, -CAfile)",
+      "url": "https://docs.openssl.org/3.0/man1/openssl-s_client/"
+    },
+    {
+      "title": "x509v3_config(5ssl), OpenSSL 3.0 (basicConstraints, keyUsage, extendedKeyUsage, subjectAltName)",
+      "url": "https://docs.openssl.org/3.0/man5/x509v3_config/"
+    },
+    {
+      "title": "RFC 5280 Internet X.509 Public Key Infrastructure Certificate and CRL Profile (4.1 certificate fields)",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.html"
+    },
+    {
+      "title": "RFC 9525 Service Identity in TLS (identity only in subjectAltName, no CN-ID)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9525.html"
+    },
+    {
+      "title": "nginx ngx_http_ssl_module (listen ssl, ssl_certificate and chain order, ssl_certificate_key)",
+      "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html"
+    },
+    {
+      "title": "curl(1) manual page in the course image (--cacert, --resolve)",
+      "url": "https://curl.se/docs/manpage.html"
+    },
+    {
+      "title": "RFC 8555 Automatic Certificate Management Environment (ACME)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8555.html"
+    },
+    {
+      "title": "Let's Encrypt: Challenge Types (HTTP-01, DNS-01)",
+      "url": "https://letsencrypt.org/docs/challenge-types/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "private-ca",
+      "title": "Your own root CA",
+      "prompt": "In `~/lessons/tls-certificates`, create a private certificate authority: a private key `ca.key` and a self-signed root certificate `ca.crt` whose subject has the common name **Lab Root CA**.",
+      "hints": [
+        "Two steps: make a key with `openssl genpkey`, then a self-signed certificate with `openssl req -x509`.",
+        "`-subj \"/CN=Lab Root CA\"` sets the subject without questions; `-days 3650` makes it last ten years.",
+        "In the lesson folder run `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out ca.key` and `openssl req -x509 -new -key ca.key -subj \"/CN=Lab Root CA\" -days 3650 -out ca.crt`."
+      ],
+      "setup": "exercises/private-ca/setup.sh",
+      "solution": "exercises/private-ca/solution.sh",
+      "check": "exercises/private-ca/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "server-cert",
+      "title": "A server certificate",
+      "prompt": "Still in `~/lessons/tls-certificates`, create a key `server.key` and a certificate `server.crt` for the web server, **signed by your CA**. Its subjectAltName must contain both `DNS:www.lab.test` and `DNS:localhost`, and it must not be a CA itself. `openssl verify -CAfile ca.crt server.crt` should print `server.crt: OK`.",
+      "hints": [
+        "Make the key, then a CSR with `openssl req -new -key server.key -subj \"/CN=www.lab.test\" -out server.csr`.",
+        "Write the extensions to a file, `server.ext`, with `basicConstraints = CA:FALSE` and `subjectAltName = DNS:www.lab.test, DNS:localhost`.",
+        "Sign with `openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -extfile server.ext -out server.crt`."
+      ],
+      "setup": "exercises/server-cert/setup.sh",
+      "solution": "exercises/server-cert/solution.sh",
+      "check": "exercises/server-cert/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "https-site",
+      "title": "HTTPS with your certificate",
+      "prompt": "Make nginx serve **HTTPS on port 8443** with `server.crt` and `server.key` from `~/lessons/tls-certificates`, in a server block at `/etc/nginx/sites-available/ns-tls`. This must then succeed:\n\n`curl --cacert ~/lessons/tls-certificates/ca.crt --resolve www.lab.test:8443:127.0.0.1 https://www.lab.test:8443/`",
+      "hints": [
+        "The server block needs `listen 8443 ssl;` plus `ssl_certificate` and `ssl_certificate_key` with the full paths to your files.",
+        "Give it a `root`, for example `/var/www/html` with `index index.html index.nginx-debian.html;`, so there's a page to show.",
+        "Enable it with `sudo ln -s /etc/nginx/sites-available/ns-tls /etc/nginx/sites-enabled/`, then `sudo nginx -t` and reload (or start) nginx."
+      ],
+      "setup": "exercises/https-site/setup.sh",
+      "solution": "exercises/https-site/solution.sh",
+      "check": "exercises/https-site/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

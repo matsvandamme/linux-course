@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "permissions.permission-bits",
+  "title": "Reading permission bits",
+  "level": "beginner",
+  "module": "permissions",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — File permissions: Structure of File Mode Bits", "url": "https://www.gnu.org/software/coreutils/manual/html_node/Mode-Structure.html" },
+    { "title": "path_resolution(7) — Permissions (owner, then group, then other) and search permission", "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html" },
+    { "title": "LPIC-1 Learning Materials, 104.5 Manage file permissions and ownership", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.5/104.5_01/" }
+  ],
+  "exercises": [
+    {
+      "id": "who-can-read",
+      "title": "Who can read what?",
+      "prompt": "`~/lessons/permission-bits/memos` holds five memos with different owners, groups and permissions. Work out which ones **you** can read. For each readable memo, create an empty file with the same name in `~/lessons/permission-bits/readable`. Try to predict before you test with `cat`, and don't change the memos' permissions.",
+      "hints": [
+        "`stat -c '%A %U %G %n' ~/lessons/permission-bits/memos/*` shows each memo's bits, owner and group. You're `learner`, in the group `learner`.",
+        "For each memo, pick your class first: owner if you own it, else group if it's your group, else other. Then look only at that class's `r`.",
+        "Two memos are readable. Check your answers with `cat`, then for example run `touch ~/lessons/permission-bits/readable/memo3.txt`."
+      ],
+      "setup": "exercises/who-can-read/setup.sh",
+      "solution": "exercises/who-can-read/solution.sh",
+      "check": "exercises/who-can-read/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "list-only",
+      "title": "Look but don't touch",
+      "prompt": "`~/lessons/permission-bits/catalogue` belongs to root and has the mode `drwxr--r--`. It contains one file. Find out its name, then create an empty file with **the same name** in `~/lessons/permission-bits/found`.",
+      "hints": [
+        "You're in the \"other\" class for `catalogue`, so you have `r--`: you may read the list of names.",
+        "`ls ~/lessons/permission-bits/catalogue` works. Opening the file inside doesn't, and you don't need to.",
+        "If `ls` shows `amber-123.txt`, run `touch ~/lessons/permission-bits/found/amber-123.txt`."
+      ],
+      "setup": "exercises/list-only/setup.sh",
+      "solution": "exercises/list-only/solution.sh",
+      "check": "exercises/list-only/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "enter-only",
+      "title": "Into the vault",
+      "prompt": "`~/lessons/permission-bits/vault` belongs to root and has the mode `drwx--x--x`. Inside it is a file called `note.txt` with a password. Read the password, then create an empty file in `~/lessons/permission-bits` named `word-` followed by it, for example `word-banana42`.",
+      "hints": [
+        "You have only `x` on `vault`, so `ls` fails. That doesn't stop you from opening a file whose name you know.",
+        "Read the note directly with `cat ~/lessons/permission-bits/vault/note.txt`.",
+        "If the note says `The password is: lantern17`, run `touch ~/lessons/permission-bits/word-lantern17`."
+      ],
+      "setup": "exercises/enter-only/setup.sh",
+      "solution": "exercises/enter-only/solution.sh",
+      "check": "exercises/enter-only/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

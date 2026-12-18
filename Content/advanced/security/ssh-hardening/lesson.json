@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "security.ssh-hardening",
+  "title": "Hardening SSH",
+  "level": "advanced",
+  "module": "security",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "sshd_config(5) — first obtained value wins, Include, AllowUsers, MaxAuthTries, PermitRootLogin, StrictModes (OpenSSH 9.6, Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sshd_config.5.html" },
+    { "title": "sshd(8) — -t, -T, -C, -f and SIGHUP reload", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sshd.8.html" },
+    { "title": "ssh-keygen(1)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ssh-keygen.1.html" },
+    { "title": "ssh_config(5) — BatchMode, IdentitiesOnly, PreferredAuthentications", "url": "https://manpages.ubuntu.com/manpages/noble/man5/ssh_config.5.html" },
+    { "title": "Ubuntu Server documentation — OpenSSH server", "url": "https://documentation.ubuntu.com/server/how-to/security/openssh-server/" }
+  ],
+  "exercises": [
+    {
+      "id": "first-match-wins",
+      "title": "A drop-in that wins",
+      "prompt": "Without editing `/etc/ssh/sshd_config` itself, add a drop-in under `/etc/ssh/sshd_config.d/` so that `sudo sshd -T` reports `permitrootlogin no`, `passwordauthentication no` and `maxauthtries 3`. The existing `50-cloud-init.conf` is in your way. `sudo sshd -t` must stay silent.",
+      "hints": [
+        "Files in `sshd_config.d` are read in lexical order, and for these keywords the first value read wins.",
+        "Give your file a name that sorts before `50-cloud-init.conf`, such as `10-sec-hardening.conf`, or fix the cloud-init file.",
+        "Put `PermitRootLogin no`, `PasswordAuthentication no` and `MaxAuthTries 3` in `/etc/ssh/sshd_config.d/10-sec-hardening.conf`, then run `sudo sshd -T | grep -E 'permitroot|passwordauth|maxauth'`."
+      ],
+      "setup": "exercises/first-match-wins/setup.sh",
+      "solution": "exercises/first-match-wins/solution.sh",
+      "check": "exercises/first-match-wins/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "key-only-login",
+      "title": "Key-only login for sec-ops",
+      "prompt": "Create a key pair at `~/lessons/ssh-hardening/sec-ops_key`, install its public key for the account `sec-ops`, and run `sshd`. Logging in as `sec-ops@localhost` with that key must work, and the running server must no longer offer password logins.",
+      "hints": [
+        "`ssh-keygen -t ed25519 -f ~/lessons/ssh-hardening/sec-ops_key -N ''` creates the pair.",
+        "The public key goes into `/home/sec-ops/.ssh/authorized_keys`, owned by sec-ops, with `.ssh` at mode 700 and the file at 600. `sudo install -o sec-ops -g sec-ops -m 600 …` does it in one go.",
+        "Start the server with `sudo mkdir -p /run/sshd && sudo /usr/sbin/sshd` (or reload it with `sudo kill -HUP $(cat /run/sshd.pid)`), then try `ssh -i ~/lessons/ssh-hardening/sec-ops_key sec-ops@localhost`."
+      ],
+      "setup": "exercises/key-only-login/setup.sh",
+      "solution": "exercises/key-only-login/solution.sh",
+      "check": "exercises/key-only-login/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "allow-users",
+      "title": "Only sec-ops may log in",
+      "prompt": "The account `sec-guest` still has a working key, `~/lessons/ssh-hardening/sec-guest_key`. Without touching its `authorized_keys`, configure `AllowUsers` so that only `sec-ops` may log in, and make the **running** `sshd` apply it without stopping the server.",
+      "hints": [
+        "Try it first: `ssh -i ~/lessons/ssh-hardening/sec-guest_key sec-guest@localhost` gets in.",
+        "Add `AllowUsers sec-ops` in a drop-in, then check it with `sudo sshd -T | grep allowusers`.",
+        "A running sshd rereads its files on SIGHUP: `sudo sshd -t && sudo kill -HUP $(cat /run/sshd.pid)`."
+      ],
+      "setup": "exercises/allow-users/setup.sh",
+      "solution": "exercises/allow-users/solution.sh",
+      "check": "exercises/allow-users/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

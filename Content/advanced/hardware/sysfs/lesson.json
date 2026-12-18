@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "hardware.sysfs",
+  "title": "Devices in /sys",
+  "level": "advanced",
+  "module": "hardware",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Linux kernel documentation — sysfs, the filesystem for exporting kernel objects (filesystems/sysfs)", "url": "https://www.kernel.org/doc/html/latest/filesystems/sysfs.html" },
+    { "title": "Linux kernel documentation — Rules on how to access information in sysfs (admin-guide/sysfs-rules)", "url": "https://www.kernel.org/doc/html/latest/admin-guide/sysfs-rules.html" },
+    { "title": "Linux kernel documentation — Driver Binding (driver-api/driver-model/binding)", "url": "https://www.kernel.org/doc/html/latest/driver-api/driver-model/binding.html" },
+    { "title": "Linux kernel source — SECTOR_SHIFT, 512-byte sectors (include/linux/blk_types.h)", "url": "https://github.com/torvalds/linux/blob/master/include/linux/blk_types.h" },
+    { "title": "udevadm(8), systemd", "url": "https://man7.org/linux/man-pages/man8/udevadm.8.html" },
+    { "title": "sysfs(5), Linux man-pages", "url": "https://man7.org/linux/man-pages/man5/sysfs.5.html" },
+    { "title": "Brian Ward, How Linux Works, 3rd ed., ch. 3 “Devices” (3.2 The sysfs Device Path)", "url": "https://nostarch.com/howlinuxworks3" }
+  ],
+  "exercises": [
+    {
+      "id": "disk-size",
+      "title": "Size a disk from /sys",
+      "prompt": "Using `/sys`, work out the size of the disk `vda` **in bytes** and write that number into `~/lessons/sysfs/vda-bytes`.",
+      "hints": [
+        "Each block device has a `size` attribute: `cat /sys/block/vda/size`.",
+        "The `size` file doesn't count bytes. It counts 512-byte sectors, whatever the disk's real sector size.",
+        "Let the shell multiply: `echo $(( $(cat /sys/block/vda/size) * 512 )) > ~/lessons/sysfs/vda-bytes`. Compare with `lsblk -b`."
+      ],
+      "setup": "exercises/disk-size/setup.sh",
+      "solution": "exercises/disk-size/solution.sh",
+      "check": "exercises/disk-size/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "disk-parent",
+      "title": "Who is vda's parent?",
+      "prompt": "In the device tree, the disk `vda` is a child of another device. Write the **name** of its direct parent device (the last part of its path, not the full path) into `~/lessons/sysfs/vda-parent`.",
+      "hints": [
+        "A device's `device` link points at its parent in `/sys/devices`.",
+        "Run `readlink -f /sys/block/vda/device` and look at the last part of the path.",
+        "`basename \"$(readlink -f /sys/block/vda/device)\" > ~/lessons/sysfs/vda-parent` writes just the name."
+      ],
+      "setup": "exercises/disk-parent/setup.sh",
+      "solution": "exercises/disk-parent/solution.sh",
+      "check": "exercises/disk-parent/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

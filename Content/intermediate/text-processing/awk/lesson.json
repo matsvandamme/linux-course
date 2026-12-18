@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "text-processing.awk",
+  "title": "Programming with awk",
+  "level": "intermediate",
+  "module": "text-processing",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "The GNU Awk User's Guide — Records, Fields, Patterns and Actions, Arrays, Printf, Built-in Variables", "url": "https://www.gnu.org/software/gawk/manual/gawk.html" },
+    { "title": "gawk(1) for Ubuntu 24.04 (noble): gensub, length, multibyte awareness", "url": "https://manpages.ubuntu.com/manpages/noble/man1/gawk.1.html" },
+    { "title": "mawk(1) for Ubuntu 24.04 (noble), mawk 1.3.4 20240123", "url": "https://manpages.ubuntu.com/manpages/noble/man1/mawk.1.html" },
+    { "title": "POSIX.1-2017 awk utility", "url": "https://pubs.opengroup.org/onlinepubs/9699919799/utilities/awk.html" },
+    { "title": "Ubuntu package mawk (Priority: required) in noble", "url": "https://packages.ubuntu.com/noble/mawk" }
+  ],
+  "exercises": [
+    {
+      "id": "large-transfers",
+      "title": "Find the large transfers",
+      "prompt": "Each line of `~/lessons/awk/transfers.txt` is a date, a time, a user, a file name and a size in bytes, separated by spaces. For every transfer **larger than 50000 bytes**, write the user and the file name, separated by one space, to `~/lessons/awk/large.txt`, one transfer per line in the original order.",
+      "hints": [
+        "The size is the fifth field, `$5`, and a comparison works as a pattern.",
+        "`print $3, $4` prints the user and the file with one space between them.",
+        "Run `awk '$5 > 50000 { print $3, $4 }' transfers.txt > large.txt` inside `~/lessons/awk`."
+      ],
+      "setup": "exercises/large-transfers/setup.sh",
+      "solution": "exercises/large-transfers/solution.sh",
+      "check": "exercises/large-transfers/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "user-report",
+      "title": "Totals per user",
+      "prompt": "`~/lessons/awk/uploads.csv` has a header line, then one upload per line as `date,user,file,bytes`. Write `~/lessons/awk/report.txt` with **one line per user**: the user name and the total bytes that user uploaded, formatted with `printf \"%-10s %8d\\n\"`, and the lines sorted by user name.",
+      "hints": [
+        "Use `-F,` to split on commas and `NR > 1` to skip the header line.",
+        "An array indexed by user collects the totals: `total[$2] += $4`. Print them in an `END` block with `printf`, then pipe through `sort`.",
+        "Run `awk -F, 'NR > 1 { total[$2] += $4 } END { for (u in total) printf \"%-10s %8d\\n\", u, total[u] }' uploads.csv | sort > report.txt` inside `~/lessons/awk`."
+      ],
+      "setup": "exercises/user-report/setup.sh",
+      "solution": "exercises/user-report/solution.sh",
+      "check": "exercises/user-report/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "security.updates-and-mac",
+  "title": "Updates and mandatory access control",
+  "level": "advanced",
+  "module": "security",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Ubuntu Server documentation — Automatic updates (unattended-upgrades, 20auto-upgrades, apt-daily timers)", "url": "https://ubuntu.com/server/docs/how-to/software/automatic-updates/" },
+    { "title": "unattended-upgrades README and packaged 50unattended-upgrades / 20auto-upgrades (version 2.9.1+nmu4ubuntu1, read from the .deb)", "url": "https://github.com/mvo5/unattended-upgrades" },
+    { "title": "apt.conf(5) — order of configuration fragments; apt-config(8)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/apt.conf.5.html" },
+    { "title": "Ubuntu Security Notices", "url": "https://ubuntu.com/security/notices" },
+    { "title": "apparmor(7) — enforce and complain modes", "url": "https://manpages.ubuntu.com/manpages/noble/man7/apparmor.7.html" },
+    { "title": "apparmor.d(5) — profile syntax, flags, file permissions", "url": "https://manpages.ubuntu.com/manpages/noble/man5/apparmor.d.5.html" },
+    { "title": "apparmor_parser(8) — -Q/--skip-kernel-load, -K/--skip-cache, -r", "url": "https://manpages.ubuntu.com/manpages/noble/man8/apparmor_parser.8.html" },
+    { "title": "Ubuntu Server documentation — AppArmor", "url": "https://ubuntu.com/server/docs/how-to/security/apparmor/" },
+    { "title": "Red Hat Enterprise Linux 9 — Using SELinux: Getting started (contexts, enforcing/permissive)", "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/getting-started-with-selinux_using-selinux" }
+  ],
+  "exercises": [
+    {
+      "id": "auto-upgrades",
+      "title": "Switch on automatic upgrades",
+      "prompt": "Configure APT so that `apt-config dump` shows `APT::Periodic::Update-Package-Lists \"1\"` and `APT::Periodic::Unattended-Upgrade \"1\"`, the standard `20auto-upgrades` settings, **and** make sure nothing switches the daily job off with `APT::Periodic::Enable \"0\"`.",
+      "hints": [
+        "Put the two lines from the lesson into `/etc/apt/apt.conf.d/20auto-upgrades` (with `sudo tee` or `sudo nano`).",
+        "`apt-config dump | grep Periodic` shows the merged result. Which file still sets `Enable \"0\"`, and is it read before or after yours?",
+        "`/etc/apt/apt.conf.d/docker-disable-periodic-update` is a container-image tweak: remove it with `sudo rm` (or set `Enable \"1\"` in a file that sorts after it)."
+      ],
+      "setup": "exercises/auto-upgrades/setup.sh",
+      "solution": "exercises/auto-upgrades/solution.sh",
+      "check": "exercises/auto-upgrades/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "fix-profile",
+      "title": "Repair a draft profile",
+      "prompt": "`/etc/apparmor.d/usr.local.bin.sec-report` is a draft AppArmor profile for `/usr/local/bin/sec-report`, and it doesn't compile. Fix its syntax error so that `apparmor_parser -Q -K` accepts it, and put the profile in **complain** mode, keeping its rules.",
+      "hints": [
+        "Run `apparmor_parser -Q -K /etc/apparmor.d/usr.local.bin.sec-report` and read the line number in the error.",
+        "Every rule ends with a comma. The mode goes on the profile line as `flags=(complain)`, just before the `{`.",
+        "Edit with `sudo nano /etc/apparmor.d/usr.local.bin.sec-report`: add the missing comma after `/etc/hostname r`, and change the header to `profile sec-report /usr/local/bin/sec-report flags=(complain) {`."
+      ],
+      "setup": "exercises/fix-profile/setup.sh",
+      "solution": "exercises/fix-profile/solution.sh",
+      "check": "exercises/fix-profile/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

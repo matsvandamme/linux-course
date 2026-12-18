@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-environment.startup-files",
+  "title": "Startup files",
+  "level": "intermediate",
+  "module": "shell-environment",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "GNU Bash Reference Manual — Bash Startup Files; Interactive Shells; The Shopt Builtin (login_shell)",
+      "url": "https://tiswww.case.edu/php/chet/bash/bashref.html"
+    },
+    {
+      "title": "bash(1), Ubuntu 24.04 — INVOCATION (with Debian's /etc/bash.bashrc and /etc/bash.bash_logout)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html"
+    },
+    {
+      "title": "Debian bash packaging: skel.profile, skel.bashrc, skel.bash_logout (identical to /etc/skel in Ubuntu 24.04)",
+      "url": "https://sources.debian.org/src/bash/5.2.37-2/debian/"
+    },
+    {
+      "title": "crontab(1), Ubuntu 24.04 — VISUAL and EDITOR",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/crontab.1.html"
+    },
+    {
+      "title": "strace(1), Ubuntu 24.04",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/strace.1.html"
+    },
+    {
+      "title": "LPIC-1 v5.0, objective 105.1 Customize and use the shell environment",
+      "url": "https://www.lpi.org/our-certifications/exam-102-objectives/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "editor-in-profile",
+      "title": "An editor for every login",
+      "prompt": "Make `EDITOR` an **exported** environment variable with the value `nano` in every new login shell, by adding a line to `~/.profile`. Test it with `bash -l`, then `printenv EDITOR`.",
+      "hints": [
+        "Environment variables belong in `~/.profile`, which login shells read once; everything started afterwards inherits them.",
+        "Open it with `nano ~/.profile` and add one line at the very end. Save with Control-O, Return, and leave with Control-X.",
+        "Add the line `export EDITOR=nano` at the end of `~/.profile`."
+      ],
+      "setup": "exercises/editor-in-profile/setup.sh",
+      "solution": "exercises/editor-in-profile/solution.sh",
+      "check": "exercises/editor-in-profile/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "bigger-history",
+      "title": "More history, everywhere",
+      "prompt": "Make bash keep **5000** commands in memory (`HISTSIZE=5000`) in every new interactive shell, login or not. Test it in a plain `bash` as well as in `bash -l`.",
+      "hints": [
+        "`HISTSIZE` is a plain shell variable, so it isn't inherited: each interactive shell must set it itself.",
+        "Ubuntu's `~/.bashrc` already has a line `HISTSIZE=1000`. Every interactive bash reads that file, login or not.",
+        "In `~/.bashrc`, change `HISTSIZE=1000` to `HISTSIZE=5000`. Then run `bash` and `echo $HISTSIZE`, and `exit` back."
+      ],
+      "setup": "exercises/bigger-history/setup.sh",
+      "solution": "exercises/bigger-history/solution.sh",
+      "check": "exercises/bigger-history/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

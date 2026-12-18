@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-basics.working-faster",
+  "title": "Working faster",
+  "level": "beginner",
+  "module": "shell-basics",
+  "prerequisites": [],
+  "estimatedMinutes": 12,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "GNU Readline User Interface — default key bindings and incremental search",
+      "url": "https://tiswww.case.edu/php/chet/readline/rluserman.html"
+    },
+    {
+      "title": "GNU Bash Reference Manual — Bash History Facilities; History Expansion; Programmable Completion",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html"
+    },
+    {
+      "title": "Debian/Ubuntu default ~/.bashrc: HISTCONTROL=ignoreboth, histappend, HISTSIZE/HISTFILESIZE",
+      "url": "https://sources.debian.org/data/main/b/bash/5.2.37-2/debian/skel.bashrc"
+    },
+    {
+      "title": "William Shotts, The Linux Command Line, 3rd ed., Part I “Advanced Keyboard Tricks”",
+      "url": "https://nostarch.com/linux-command-line-3e"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "tab-into-it",
+      "title": "Let Tab do the typing",
+      "prompt": "Inside `~/lessons/working-faster` there's a folder with a very long name that starts with `this-directory-has`. Make it your terminal's current directory, letting **Tab** complete the name for you.",
+      "hints": [
+        "Type `cd ~/lessons/working-faster/this` and press Tab. bash completes as far as the matching names agree, then stops.",
+        "Press Tab twice to list the choices. Two names start with `this-directory-`, so type `h` and press Tab again.",
+        "Press Return once the full name appears, then `pwd` to confirm."
+      ],
+      "setup": "exercises/tab-into-it/setup.sh",
+      "solution": "exercises/tab-into-it/solution.sh",
+      "check": "exercises/tab-into-it/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "run-it-again",
+      "title": "Run it again from history",
+      "prompt": "Run this command once: `touch ~/lessons/working-faster/stamps/stamp-$(date +%s%N)`. Then run it **again without retyping it**, using the Up arrow, `!!` or Control-R.",
+      "hints": [
+        "Each run creates a new file, because `$(date +%s%N)` puts the current time into the name.",
+        "Press the Up arrow to bring the last command back, then Return.",
+        "Or type `!!` and press Return: bash shows the recalled command, then runs it."
+      ],
+      "setup": "exercises/run-it-again/setup.sh",
+      "solution": "exercises/run-it-again/solution.sh",
+      "check": "exercises/run-it-again/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

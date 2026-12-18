@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "networking-fundamentals.addresses-and-routes",
+  "title": "Interfaces and routes",
+  "level": "advanced",
+  "module": "networking-fundamentals",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "ip(8), ip-address(8), ip-link(8) — iproute2, Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ip-address.8.html" },
+    { "title": "ip-route(8) — routing tables, ip route get", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ip-route.8.html" },
+    { "title": "ip-neighbour(8) — neighbour table and NUD states", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ip-neighbour.8.html" },
+    { "title": "ping(8) — iputils", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ping.8.html" },
+    { "title": "RFC 791 — Internet Protocol, Time to Live", "url": "https://www.rfc-editor.org/rfc/rfc791" },
+    { "title": "RFC 792 — Internet Control Message Protocol: echo and time exceeded", "url": "https://www.rfc-editor.org/rfc/rfc792" },
+    { "title": "Linux kernel documentation — net sysctls: fb_tunnels_only_for_init_net", "url": "https://www.kernel.org/doc/html/latest/admin-guide/sysctl/net.html" },
+    { "title": "Docker documentation — Networking overview (user-defined networks, IPv6)", "url": "https://docs.docker.com/engine/network/" }
+  ],
+  "exercises": [
+    {
+      "id": "my-address",
+      "title": "Your own address",
+      "prompt": "Write this container's IPv4 address on `eth0`, **with its prefix length** (like `10.1.2.3/24`), to `~/lessons/addresses-and-routes/my-address`.",
+      "hints": [
+        "`ip -br addr` lists every interface with its addresses on one line.",
+        "You want the `eth0` address, not `127.0.0.1` on `lo`, and the `/NN` after it belongs in the answer.",
+        "`ip -4 addr show dev eth0` shows it after `inet`. Write it with `echo ADDRESS/PREFIX > ~/lessons/addresses-and-routes/my-address`."
+      ],
+      "setup": "exercises/my-address/setup.sh",
+      "solution": "exercises/my-address/solution.sh",
+      "check": "exercises/my-address/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "default-gateway",
+      "title": "The default gateway",
+      "prompt": "Write the IP address of this container's **default gateway** to `~/lessons/addresses-and-routes/gateway`.",
+      "hints": [
+        "The routing table is shown by `ip route`.",
+        "The gateway is on the line that starts with `default`, right after the word `via`.",
+        "Run `ip route show default`, then `echo GATEWAY > ~/lessons/addresses-and-routes/gateway` with the address after `via`."
+      ],
+      "setup": "exercises/default-gateway/setup.sh",
+      "solution": "exercises/default-gateway/solution.sh",
+      "check": "exercises/default-gateway/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "peer-address",
+      "title": "Find the peer",
+      "prompt": "Ping the container called `peer`, and write the IP address it answers from to `~/lessons/addresses-and-routes/peer-ip`.",
+      "hints": [
+        "`ping -c 3 peer` sends three echo requests and stops.",
+        "The first line and every reply line show the peer's address. Afterwards, `ip neigh` lists it too.",
+        "Write it with `echo ADDRESS > ~/lessons/addresses-and-routes/peer-ip`."
+      ],
+      "setup": "exercises/peer-address/setup.sh",
+      "solution": "exercises/peer-address/solution.sh",
+      "check": "exercises/peer-address/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "building-and-debugging.compiling-c",
+  "title": "Compiling a C program",
+  "level": "expert",
+  "module": "building-and-debugging",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "gcc(1), Ubuntu 24.04 (GCC 13, read inside the container): -E, -S, -c, -v, -save-temps, -Wall, -Wextra, -Werror, -Og, -Os, -g",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/gcc-13.1.html"
+    },
+    {
+      "title": "GCC manual: Warning Options (same text as the man page)",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html"
+    },
+    {
+      "title": "GCC manual: Optimize Options (-O0, -O2, -Os, -Og)",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html"
+    },
+    {
+      "title": "nm(1), Ubuntu 24.04: symbol type letters (read inside the container)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/nm.1.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "four-stages",
+      "title": "Run the pipeline one stage at a time",
+      "prompt": "In `~/lessons/compiling-c/app` there is `app.c`. Create four files next to it, each with a **separate gcc command**: `app.i` (the preprocessed source), `app.s` (the assembly), `app.o` (the object file) and `app` (the linked program, built from `app.o`).",
+      "hints": [
+        "Each gcc option stops the pipeline after one stage: `-E` after the preprocessor, `-S` after the compiler proper, `-c` after the assembler. Without any of them, gcc runs the linker too.",
+        "`-o name` chooses the output file. For the last step give gcc the object file instead of the source: `gcc app.o -o app`.",
+        "Run `gcc -E app.c -o app.i`, then `gcc -S app.c -o app.s`, then `gcc -c app.c -o app.o`, then `gcc app.o -o app`."
+      ],
+      "setup": "exercises/four-stages/setup.sh",
+      "solution": "exercises/four-stages/solution.sh",
+      "check": "exercises/four-stages/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "fix-the-warnings",
+      "title": "Compile it without warnings",
+      "prompt": "`~/lessons/compiling-c/stats.c` prints the sum and the largest of the numbers given as arguments, but it compiles with a pile of warnings. Edit it so that `gcc -Wall -Wextra -Werror -O2 -o stats stats.c` succeeds, and the program still prints the right answers. Fix the code; don't hide the warnings.",
+      "hints": [
+        "Compile with `gcc -Wall -Wextra -Werror -O2 -o stats stats.c` and read the messages one by one. Each names the line and, in square brackets, the warning's flag.",
+        "The bugs are a variable that is never given a starting value, a loop that compares an `int` with a `size_t`, a `%d` used for a `long`, a function that forgets to return, and an unused variable and parameter.",
+        "Initialise `total` to 0, make the loop counter a `size_t`, print with `%ld`, add `return best;`, and delete the unused variable and parameter (also at the two call sites)."
+      ],
+      "setup": "exercises/fix-the-warnings/setup.sh",
+      "solution": "exercises/fix-the-warnings/solution.sh",
+      "check": "exercises/fix-the-warnings/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

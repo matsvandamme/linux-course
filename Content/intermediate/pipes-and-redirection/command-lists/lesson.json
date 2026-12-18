@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "pipes-and-redirection.command-lists",
+  "title": "Combining commands",
+  "level": "intermediate",
+  "module": "pipes-and-redirection",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — 3.2.4 Lists of Commands (;, &&, ||, precedence and left associativity)", "url": "https://www.gnu.org/software/bash/manual/html_node/Lists.html" },
+    { "title": "GNU Bash Reference Manual — 3.2.5.3 Grouping Commands ({ list; } and ( list ))", "url": "https://www.gnu.org/software/bash/manual/html_node/Command-Grouping.html" },
+    { "title": "GNU Bash Reference Manual — 3.2.3 Pipelines (! negation)", "url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" },
+    { "title": "GNU Bash Reference Manual — 3.7.5 Exit Status (126, 127, 128+N)", "url": "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
+    { "title": "bash(1) — Special Parameters ($$ in a subshell) and BASHPID", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "grep(1) — exit status 0, 1 and 2; -q", "url": "https://man7.org/linux/man-pages/man1/grep.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "deploy-chain",
+      "title": "Stop at the first failure",
+      "prompt": "`~/lessons/command-lists` holds three deployment steps: `build.sh`, `test.sh` and `ship.sh`. Write **one command list** that runs them in that order, each only if the previous one succeeded, and that appends the line `deploy failed` to `~/lessons/command-lists/deploy.log` if any step fails. Each step records itself in `progress.log`.",
+      "hints": [
+        "Run `./test.sh; echo $?` to see how the middle step ends.",
+        "Join the steps with `&&`. Then add one `||` at the end for the failure message, appended with `>>`.",
+        "In `~/lessons/command-lists`, run `./build.sh && ./test.sh && ./ship.sh || echo \"deploy failed\" >> deploy.log`."
+      ],
+      "setup": "exercises/deploy-chain/setup.sh",
+      "solution": "exercises/deploy-chain/solution.sh",
+      "check": "exercises/deploy-chain/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "grouped-report",
+      "title": "One redirection for four commands",
+      "prompt": "Create `~/lessons/command-lists/report.txt` containing exactly four lines: `== who ==`, the output of `whoami`, `== where ==` and the output of `hostname`. Group the four commands with `{ }` and redirect the group **once**.",
+      "hints": [
+        "Inside a group, separate the commands with `;`, and end the last one with `;` too.",
+        "Put `> report.txt` after the closing brace, not inside the group.",
+        "Run `{ echo \"== who ==\"; whoami; echo \"== where ==\"; hostname; } > ~/lessons/command-lists/report.txt`."
+      ],
+      "setup": "exercises/grouped-report/setup.sh",
+      "solution": "exercises/grouped-report/solution.sh",
+      "check": "exercises/grouped-report/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "subshell-archive",
+      "title": "Work elsewhere without moving",
+      "prompt": "Create the tar archive `~/lessons/command-lists/site.tar` from the **contents** of `~/lessons/command-lists/site`, so that the paths stored inside start at `index.html`, not at `site/` or `home/`. Do it from `~/lessons/command-lists` with a subshell, so your shell doesn't change directory.",
+      "hints": [
+        "`tar -cf archive.tar .` archives the current directory's contents with relative paths.",
+        "Run the `cd` and the `tar` together inside `( )`. The archive goes one level up: `../site.tar`.",
+        "In `~/lessons/command-lists`, run `(cd site && tar -cf ../site.tar .)`, then `pwd` to see you haven't moved."
+      ],
+      "setup": "exercises/subshell-archive/setup.sh",
+      "solution": "exercises/subshell-archive/solution.sh",
+      "check": "exercises/subshell-archive/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

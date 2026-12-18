@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "filesystem.hierarchy",
+  "title": "The directory tree",
+  "level": "beginner",
+  "module": "filesystem",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Filesystem Hierarchy Standard 3.0 — ch. 2 (static/variable, shareable), 3 (root filesystem), 4 (/usr), 5 (/var), 6.1 (Linux annex: /dev, /proc, /sys)", "url": "https://refspecs.linuxfoundation.org/FHS_3.0/fhs-3.0.txt" },
+    { "title": "Debian Wiki — UsrMerge: /bin, /sbin and /lib become symbolic links to /usr", "url": "https://wiki.debian.org/UsrMerge" },
+    { "title": "tmpfiles.d(5), systemd 255 (Ubuntu 24.04) — line types and age-based cleanup; Ubuntu's /usr/lib/tmpfiles.d/tmp.conf", "url": "https://manpages.ubuntu.com/manpages/noble/man5/tmpfiles.d.5.html" },
+    { "title": "proc_uptime(5) — Linux manual page", "url": "https://man7.org/linux/man-pages/man5/proc_uptime.5.html" },
+    { "title": "file(1), file 5.45 (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/file.1.html" },
+    { "title": "LPIC-1 v5.0, objective 104.7 Find system files and place files in the correct location", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "place-the-files",
+      "title": "Put each file where it belongs",
+      "prompt": "You're installing your own program, `weather`, by hand. Treat `~/lessons/hierarchy/myroot` as if it were `/`, and inside it create empty files where the FHS says each piece belongs:\n\n- the program, `weather`;\n- its system-wide configuration file, `weather.conf`;\n- its log file, `weather.log`.\n\nCreate any folders you need along the way.",
+      "hints": [
+        "Programs go in a `bin` folder, configuration in `etc`, and logs under `var`. Which `bin` is meant for software installed by hand rather than by the package manager?",
+        "Work inside `~/lessons/hierarchy/myroot`: `mkdir -p` creates nested folders, and `touch` creates the empty files.",
+        "Run `cd ~/lessons/hierarchy/myroot`, then `mkdir -p usr/local/bin etc var/log` and `touch usr/local/bin/weather etc/weather.conf var/log/weather.log`."
+      ],
+      "setup": "exercises/place-the-files/setup.sh",
+      "solution": "exercises/place-the-files/solution.sh",
+      "check": "exercises/place-the-files/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "visit-your-process",
+      "title": "Visit your own process",
+      "prompt": "Make your terminal's current directory the folder in `/proc` that belongs to the terminal's own shell. Then press **Check**.",
+      "hints": [
+        "Every process has a folder in `/proc` named after its process ID (PID).",
+        "In bash, `$$` expands to the shell's own PID. Try `echo $$` first.",
+        "Run `cd /proc/$$`, then `cat comm` to see the kernel's name for your shell."
+      ],
+      "setup": "exercises/visit-your-process/setup.sh",
+      "solution": "exercises/visit-your-process/solution.sh",
+      "check": "exercises/visit-your-process/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

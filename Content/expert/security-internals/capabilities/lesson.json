@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "security-internals.capabilities",
+  "title": "Capabilities",
+  "level": "expert",
+  "module": "security-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    {
+      "title": "capabilities(7): thread capability sets, file capabilities, the execve transformation formulas, root and capabilities, the bounding set",
+      "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html"
+    },
+    {
+      "title": "capsh(1): --print, --decode",
+      "url": "https://man7.org/linux/man-pages/man1/capsh.1.html"
+    },
+    {
+      "title": "setcap(8) and getcap(8) (libcap)",
+      "url": "https://man7.org/linux/man-pages/man8/setcap.8.html"
+    },
+    {
+      "title": "setpriv(1), util-linux: --inh-caps, --ambient-caps, --bounding-set",
+      "url": "https://man7.org/linux/man-pages/man1/setpriv.1.html"
+    },
+    {
+      "title": "proc_pid_status(5): the CapInh, CapPrm, CapEff, CapBnd and CapAmb fields",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    },
+    {
+      "title": "Docker: runtime privilege and Linux capabilities (the default set)",
+      "url": "https://docs.docker.com/engine/containers/run/"
+    },
+    {
+      "title": "GTFOBins, the Capabilities function of a program (what a dangerous file capability allows)",
+      "url": "https://gtfobins.org/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "decode-caps",
+      "title": "Decode a process's capability sets",
+      "prompt": "A process called `si-holder` is running with a small, randomly chosen set of capabilities. Find it, read its capability masks from `/proc/<pid>/status`, and decode them with `capsh --decode`.\n\nWrite the **effective** capabilities to `~/lessons/capabilities/effective.txt` and the **bounding** capabilities to `~/lessons/capabilities/bounding.txt`. Names can be separated by commas or by lines, with or without the `cap_` prefix.",
+      "hints": [
+        "`pgrep -x si-holder` prints its process ID. The masks are the `CapEff` and `CapBnd` lines of `/proc/<pid>/status`.",
+        "`capsh --decode=<hex mask>` turns a mask into names, for example `capsh --decode=0000000000002021`. The text after the `=` is the list.",
+        "Run `pid=$(pgrep -x si-holder)`, then `capsh --decode=$(awk '/CapEff/ {print $2}' /proc/$pid/status)` and do the same with `CapBnd`. Save the names after the `=` into the two files."
+      ],
+      "setup": "exercises/decode-caps/setup.sh",
+      "solution": "exercises/decode-caps/solution.sh",
+      "check": "exercises/decode-caps/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "file-capability",
+      "title": "Give a program exactly one capability",
+      "prompt": "`~/lessons/capabilities/tool/tool` (source: `tool.c` next to it) tries one operation that needs a privilege and fails for you. Find out which capability that operation needs and give the **program file** exactly that one capability, with the effective and permitted flags, so that it works for you as a normal user.",
+      "hints": [
+        "Run `./tool` and read the error. Then read `tool.c`: which system call fails? `man 7 capabilities` says which capability each privileged operation needs.",
+        "`sudo setcap cap_something=ep ./tool` sets the capability, and `getcap ./tool` shows it. Only one capability: no `+ep` on a long list.",
+        "Raw socket: `cap_net_raw`. `chown` to another user: `cap_chown`. `kill` on a process of another user: `cap_kill`. `chmod` on a file you don't own: `cap_fowner`. Use the one that matches `tool.c`."
+      ],
+      "setup": "exercises/file-capability/setup.sh",
+      "solution": "exercises/file-capability/solution.sh",
+      "check": "exercises/file-capability/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "stuck-binary",
+      "title": "A capability the container doesn't have",
+      "prompt": "`~/lessons/capabilities/stuck/reader` prints a file that only root may read. Somebody gave it a file capability, yet it won't even start. Work out why, and fix the **file capability** of `reader` (not the secret file's permissions) so that `reader` runs as you and prints the secret.",
+      "hints": [
+        "Run `./reader` and `getcap reader`. Compare the capability on the file with the bounding set in `/proc/self/status` (decode `CapBnd` with `capsh --decode`).",
+        "A file capability with the effective bit that the bounding set doesn't allow makes `execve` fail. Remove it with `sudo setcap -r reader`, then choose a capability that is in the set and bypasses file permission checks.",
+        "`cap_dac_read_search` isn't in Docker's default set; `cap_dac_override` is. Run `sudo setcap cap_dac_override=ep reader`."
+      ],
+      "setup": "exercises/stuck-binary/setup.sh",
+      "solution": "exercises/stuck-binary/solution.sh",
+      "check": "exercises/stuck-binary/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

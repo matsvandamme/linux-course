@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "hardware.drivers-and-modules",
+  "title": "Drivers, modules and firmware",
+  "level": "advanced",
+  "module": "hardware",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "lsmod(8), modinfo(8) and modprobe(8), kmod (Ubuntu 24.04 manual pages)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/modprobe.8.html" },
+    { "title": "modprobe.d(5), kmod — options, blacklist and install directives", "url": "https://manpages.ubuntu.com/manpages/noble/man5/modprobe.d.5.html" },
+    { "title": "init_module(2), Linux man-pages — CAP_SYS_MODULE and modules_disabled", "url": "https://man7.org/linux/man-pages/man2/init_module.2.html" },
+    { "title": "proc_modules(5), Linux man-pages", "url": "https://man7.org/linux/man-pages/man5/proc_modules.5.html" },
+    { "title": "Linux kernel ABI — /sys/module (Documentation/ABI/stable/sysfs-module and testing/sysfs-module)", "url": "https://www.kernel.org/doc/Documentation/ABI/stable/sysfs-module" },
+    { "title": "Linux kernel documentation — Tainted kernels (the O flag)", "url": "https://www.kernel.org/doc/html/latest/admin-guide/tainted-kernels.html" },
+    { "title": "Linux kernel documentation — Firmware search paths (driver-api/firmware/fw_search_path)", "url": "https://www.kernel.org/doc/html/latest/driver-api/firmware/fw_search_path.html" },
+    { "title": "Linux kernel documentation — Driver Binding (driver-api/driver-model/binding)", "url": "https://www.kernel.org/doc/html/latest/driver-api/driver-model/binding.html" },
+    { "title": "LPIC-1 Exam 101 objectives, 101.1 Determine and configure hardware settings", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" },
+    { "title": "Brian Ward, How Linux Works, 3rd ed., ch. 3 “Devices” and ch. 5 “How the Linux Kernel Boots”", "url": "https://nostarch.com/howlinuxworks3" }
+  ],
+  "exercises": [
+    {
+      "id": "disk-driver",
+      "title": "Which driver runs the disk?",
+      "prompt": "Find the name of the driver bound to the device that `vda` is attached to (its direct parent) and write it into `~/lessons/drivers-and-modules/disk-driver`.",
+      "hints": [
+        "Every bound device in `/sys` has a `driver` symlink, and `/sys/block/vda/device` is vda's parent.",
+        "Run `readlink /sys/block/vda/device/driver`. The last part of the path is the driver's name.",
+        "`basename \"$(readlink /sys/block/vda/device/driver)\" > ~/lessons/drivers-and-modules/disk-driver`"
+      ],
+      "setup": "exercises/disk-driver/setup.sh",
+      "solution": "exercises/disk-driver/solution.sh",
+      "check": "exercises/disk-driver/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "loaded-modules",
+      "title": "List the loaded modules",
+      "prompt": "Write the names of all **loadable modules currently loaded** into the kernel, one per line, into `~/lessons/drivers-and-modules/loaded.txt`. Names only, no sizes or headers.",
+      "hints": [
+        "`lsmod` lists loaded modules; it's a tidy view of `/proc/modules`.",
+        "The module name is the first column. `lsmod`'s first line is a header, not a module.",
+        "`lsmod | awk 'NR > 1 { print $1 }' > ~/lessons/drivers-and-modules/loaded.txt`, or `cut -d' ' -f1 /proc/modules` into the same file."
+      ],
+      "setup": "exercises/loaded-modules/setup.sh",
+      "solution": "exercises/loaded-modules/solution.sh",
+      "check": "exercises/loaded-modules/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

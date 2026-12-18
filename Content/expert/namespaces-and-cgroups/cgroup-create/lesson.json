@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "namespaces-and-cgroups.cgroup-create",
+  "title": "Creating cgroups",
+  "level": "expert",
+  "module": "namespaces-and-cgroups",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": { "lab": "sys-admin", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "Linux kernel documentation: Control Group v2 (organizing processes, controlling controllers, no internal process constraint, cgroup.kill, cgroup.events)", "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html" },
+    { "title": "cgroups(7)", "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html" },
+    { "title": "cgroup_namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/cgroup_namespaces.7.html" },
+    { "title": "mount(8): remount", "url": "https://man7.org/linux/man-pages/man8/mount.8.html" }
+  ],
+  "exercises": [
+    {
+      "id": "cpu-quota",
+      "title": "A throttled worker",
+      "prompt": "Read `~/lessons/cgroup-create/cpu-task.txt`. It names a cgroup and a `cpu.max`. Create that cgroup under `/sys/fs/cgroup`, give it that `cpu.max`, and put a **busy process** in it that keeps burning CPU, so that the kernel throttles the group. Then press **Check**.",
+      "hints": [
+        "You need a writable `/sys/fs/cgroup` (`sudo mount -o remount,rw /sys/fs/cgroup`) and the `cpu` controller enabled in the root's `cgroup.subtree_control`. That requires moving the container's processes into a leaf cgroup first.",
+        "Create the directory, then `echo \"QUOTA PERIOD\" | sudo tee /sys/fs/cgroup/NAME/cpu.max`. To put a process in the group, a root shell writes its own PID to `cgroup.procs` and then `exec`s the busy loop.",
+        "`(setsid sudo sh -c 'echo $$ > /sys/fs/cgroup/NAME/cgroup.procs; exec sh -c \"while :; do :; done\"' </dev/null >/dev/null 2>&1 &)` starts a detached busy loop that lives in the group."
+      ],
+      "setup": "exercises/cpu-quota/setup.sh",
+      "solution": "exercises/cpu-quota/solution.sh",
+      "check": "exercises/cpu-quota/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "pids-cap",
+      "title": "A cgroup with a process cap",
+      "prompt": "Read `~/lessons/cgroup-create/pids-task.txt`. It names a cgroup and a process limit. Create that cgroup under `/sys/fs/cgroup`, set `pids.max` to that limit, and then make a process inside it try to start more processes than it allows, so that `pids.events` shows refused forks. Keep the cgroup in place and press **Check**.",
+      "hints": [
+        "Use the same preparation as before: writable mount, a leaf cgroup for the container's processes, and the `pids` controller in `cgroup.subtree_control` (if you did the first exercise, it is already done).",
+        "Write the limit with `echo N | sudo tee /sys/fs/cgroup/NAME/pids.max`, and put a shell in the group with `echo $$ | sudo tee /sys/fs/cgroup/NAME/cgroup.procs` (your shell's PID).",
+        "Once your shell is in the group, start a few more `sleep 30 &` jobs than the limit allows. Then read `cat /sys/fs/cgroup/NAME/pids.events`: `max` should be above 0. Move your shell back with `echo $$ | sudo tee /sys/fs/cgroup/nc-init/cgroup.procs`."
+      ],
+      "setup": "exercises/pids-cap/setup.sh",
+      "solution": "exercises/pids-cap/solution.sh",
+      "check": "exercises/pids-cap/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

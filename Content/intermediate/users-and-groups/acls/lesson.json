@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.acls",
+  "title": "Access control lists",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "acl(5), Ubuntu 24.04 manual (entry types, mask, access check, default ACLs)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/acl.5.html" },
+    { "title": "setfacl(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/setfacl.1.html" },
+    { "title": "getfacl(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/getfacl.1.html" },
+    { "title": "cp(1), Ubuntu 24.04 manual (--preserve=mode includes ACLs)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/cp.1.html" },
+    { "title": "tar(1), Ubuntu 24.04 manual (--acls)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/tar.1.html" },
+    { "title": "rsync(1), Ubuntu 24.04 manual (-A, --acls)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/rsync.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "grant-bob-read",
+      "title": "One reader more",
+      "prompt": "`/srv/acls/report.txt` belongs to you and has mode `640`. Let `bob` **read** it, but not write to it, without changing its owner, its group or the permissions for everyone else.",
+      "hints": [
+        "A named-user ACL entry adds one user without touching the classic permissions.",
+        "`setfacl -m u:NAME:PERMS FILE` adds an entry. Read permission is `r`.",
+        "Run `setfacl -m u:bob:r /srv/acls/report.txt`, then `sudo -u bob cat /srv/acls/report.txt`."
+      ],
+      "setup": "exercises/grant-bob-read/setup.sh",
+      "solution": "exercises/grant-bob-read/solution.sh",
+      "check": "exercises/grant-bob-read/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "fix-mask",
+      "title": "The entry that doesn't work",
+      "prompt": "`/srv/acls/budget.csv` has an ACL entry giving `alice` read and write access, yet she can't save her changes. Find out why and fix it, so that alice can write to the file, without giving anyone else more access.",
+      "hints": [
+        "Run `getfacl /srv/acls/budget.csv` and look for `#effective`.",
+        "The mask limits alice's entry. Raise the mask, either with `setfacl -m m::…` or with `chmod` on the group bits.",
+        "Run `setfacl -m m::rw /srv/acls/budget.csv`."
+      ],
+      "setup": "exercises/fix-mask/setup.sh",
+      "solution": "exercises/fix-mask/solution.sh",
+      "check": "exercises/fix-mask/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "default-acl",
+      "title": "Access for files that don't exist yet",
+      "prompt": "Make sure that every **new** file created in `/srv/acls/team` automatically gives `alice` read and write access.",
+      "hints": [
+        "An ordinary ACL entry only covers the folder itself. New files copy the folder's *default* ACL.",
+        "`setfacl -d -m` sets default entries.",
+        "Run `setfacl -d -m u:alice:rw /srv/acls/team`, then create a file inside and look at it with `getfacl`."
+      ],
+      "setup": "exercises/default-acl/setup.sh",
+      "solution": "exercises/default-acl/solution.sh",
+      "check": "exercises/default-acl/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

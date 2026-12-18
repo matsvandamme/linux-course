@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "filesystem.finding-files",
+  "title": "Finding files",
+  "level": "beginner",
+  "module": "filesystem",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "find(1), GNU findutils 4.9.0 (Ubuntu 24.04) — tests (-name, -type, -size, -mtime), operators, -delete, -exec ; and +",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html"
+    },
+    {
+      "title": "plocate(1), plocate 1.1.19 (Ubuntu 24.04) — the updatedb index in /var/lib/plocate/plocate.db",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/plocate.1.html"
+    },
+    {
+      "title": "which(1), debianutils (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/which.debianutils.1.html"
+    },
+    {
+      "title": "GNU Bash Reference Manual — Command Search and Execution; Bash Builtins (type)",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html"
+    },
+    {
+      "title": "LPIC-1 v5.0, objectives 103.3 (find) and 104.7 Find system files and place files in the correct location",
+      "url": "https://www.lpi.org/our-certifications/exam-101-objectives/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "the-big-one",
+      "title": "Find the big one",
+      "prompt": "Somewhere under `~/lessons/finding-files/archive` there's exactly one file larger than 1 MiB. Find it and **copy** it into `~/lessons/finding-files/found`, keeping its name.",
+      "hints": [
+        "Clicking through every folder would take a while. `find` can test the size of every file for you.",
+        "`find ~/lessons/finding-files/archive -type f -size +1M` prints its path.",
+        "Copy it with `cp <the path find printed> ~/lessons/finding-files/found/`, or let find do it: add `-exec cp {} ~/lessons/finding-files/found/ \\;`."
+      ],
+      "setup": "exercises/the-big-one/setup.sh",
+      "solution": "exercises/the-big-one/solution.sh",
+      "check": "exercises/the-big-one/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "clear-old-logs",
+      "title": "Clear out old logs",
+      "prompt": "`~/lessons/finding-files/logs` and its subfolders hold log files of all ages. Delete every file ending in `.log` that was **last modified more than 30 days ago**. Keep the recent logs, and keep every file that isn't a `.log`, however old.",
+      "hints": [
+        "Combine two tests: one on the name, one on the modification time in days.",
+        "First list the candidates: `find ~/lessons/finding-files/logs -type f -name '*.log' -mtime +30`.",
+        "When the list looks right, run the same command again with `-delete` added at the end."
+      ],
+      "setup": "exercises/clear-old-logs/setup.sh",
+      "solution": "exercises/clear-old-logs/solution.sh",
+      "check": "exercises/clear-old-logs/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "echo-program",
+      "title": "Where is the echo program?",
+      "prompt": "Besides the `echo` built into bash, there's also an `echo` **program file**. Create a symbolic link `~/lessons/finding-files/echo-program` that points to that file.",
+      "hints": [
+        "`type -a echo` lists everything bash knows by that name: the builtin and the program files.",
+        "`which echo` prints the path of the program file, because `which` only searches `PATH`.",
+        "Run `ln -s /usr/bin/echo ~/lessons/finding-files/echo-program`."
+      ],
+      "setup": "exercises/echo-program/setup.sh",
+      "solution": "exercises/echo-program/solution.sh",
+      "check": "exercises/echo-program/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

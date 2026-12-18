@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "permissions.chown-and-sudo",
+  "title": "Ownership and sudo",
+  "level": "beginner",
+  "module": "permissions",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — chown invocation; chgrp invocation", "url": "https://www.gnu.org/software/coreutils/manual/html_node/chown-invocation.html" },
+    { "title": "chown(1), Ubuntu 24.04 (GNU coreutils 9.4)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/chown.1.html" },
+    { "title": "chown(2) — only a privileged process may change the owner; the owner may change the group to one of their groups", "url": "https://man7.org/linux/man-pages/man2/chown.2.html" },
+    { "title": "sudo(8), Ubuntu 24.04 (sudo 1.9.15): -l, -u, -i, credential caching", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sudo.8.html" },
+    { "title": "sudoers(5), Ubuntu 24.04: NOPASSWD, timestamp_timeout", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sudoers.5.html" },
+    { "title": "Ubuntu Server documentation — Security: user management (sudo group)", "url": "https://ubuntu.com/server/docs/how-to/security/user-management/" },
+    { "title": "LPIC-1 Learning Materials, 104.5 Manage file permissions and ownership", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.5/104.5_01/" }
+  ],
+  "exercises": [
+    {
+      "id": "read-as-root",
+      "title": "Read it as root",
+      "prompt": "`~/lessons/chown-and-sudo/secret.txt` belongs to root and only root may read it. Read it anyway with root's help, then create an empty file in `~/lessons/chown-and-sudo` named `code-` followed by the number inside, for example `code-123456`.",
+      "hints": [
+        "`cat ~/lessons/chown-and-sudo/secret.txt` fails: you're in the \"other\" class, which has no `r`.",
+        "Put `sudo` in front of the same command to run it as root.",
+        "If `sudo cat ~/lessons/chown-and-sudo/secret.txt` says `The code is 482913`, run `touch ~/lessons/chown-and-sudo/code-482913` (without sudo)."
+      ],
+      "setup": "exercises/read-as-root/setup.sh",
+      "solution": "exercises/read-as-root/solution.sh",
+      "check": "exercises/read-as-root/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "hand-to-root",
+      "title": "Hand the config to root",
+      "prompt": "Make both files in `~/lessons/chown-and-sudo/config`, `app.conf` and `app.key`, belong to the **user root** and the **group root**. Leave their permissions as they are.",
+      "hints": [
+        "`chown` sets the owner and the group in one go: `owner:group`.",
+        "Only root may change a file's owner, so you need `sudo`.",
+        "Run `sudo chown root:root ~/lessons/chown-and-sudo/config/app.conf ~/lessons/chown-and-sudo/config/app.key`."
+      ],
+      "setup": "exercises/hand-to-root/setup.sh",
+      "solution": "exercises/hand-to-root/solution.sh",
+      "check": "exercises/hand-to-root/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "web-group",
+      "title": "Share a site with the web server",
+      "prompt": "Give `~/lessons/chown-and-sudo/site`, and **everything inside it**, the group `www-data`, so that the web server can read it. You must stay the owner.",
+      "hints": [
+        "`chgrp` changes only the group, and `-R` makes it work through a whole tree.",
+        "You aren't a member of `www-data`, so plain `chgrp` says *Operation not permitted*. Ask for root's help.",
+        "Run `sudo chgrp -R www-data ~/lessons/chown-and-sudo/site`, then check with `stat -c '%U %G %n' ~/lessons/chown-and-sudo/site/*`."
+      ],
+      "setup": "exercises/web-group/setup.sh",
+      "solution": "exercises/web-group/solution.sh",
+      "check": "exercises/web-group/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

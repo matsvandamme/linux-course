@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "files-and-text.text-tools",
+  "title": "Counting, sorting and slicing",
+  "level": "beginner",
+  "module": "files-and-text",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual (coreutils 9.4, as installed in the container) — wc, sort, uniq, cut and tr invocation", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "sort(1), Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/sort.1.html" },
+    { "title": "uniq(1), Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/uniq.1.html" },
+    { "title": "GNU Bash Reference Manual — Pipelines; Redirecting Output", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "LPIC-1 v5.0, objective 103.2 Process text streams using filters", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "rank-the-scores",
+      "title": "Rank the quiz scores",
+      "prompt": "Each line of `~/lessons/text-tools/scores.txt` is a name and a score, separated by a colon, like `amira:142`. Sort the lines by score, **highest first**, comparing the scores as numbers, and save the result as `~/lessons/text-tools/ranked.txt`.",
+      "hints": [
+        "Tell `sort` that fields are separated by a colon with `-t :`, and sort on the second field with `-k 2,2`.",
+        "Add `-n` so 9 sorts below 100, and `-r` for highest first. `-o ranked.txt` saves the result.",
+        "Run `cd ~/lessons/text-tools`, then `sort -t : -k 2,2 -n -r -o ranked.txt scores.txt`."
+      ],
+      "setup": "exercises/rank-the-scores/setup.sh",
+      "solution": "exercises/rank-the-scores/solution.sh",
+      "check": "exercises/rank-the-scores/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "busiest-visitor",
+      "title": "The busiest visitor",
+      "prompt": "Each line of `~/lessons/text-tools/access.log` is one request to a web server, and the first field is the visitor's IP address. Find the address that made the **most** requests, then create an empty file in `~/lessons/text-tools` whose name is that address, for example `192.0.2.1`.",
+      "hints": [
+        "Fields in the log are separated by single spaces, so `cut -d ' ' -f 1` prints just the addresses.",
+        "`uniq -c` counts repeats, but only adjacent ones: sort the addresses first, then sort the counts with `sort -nr`.",
+        "Run `cut -d ' ' -f 1 ~/lessons/text-tools/access.log | sort | uniq -c | sort -nr`, then `touch` a file named after the address on the first line."
+      ],
+      "setup": "exercises/busiest-visitor/setup.sh",
+      "solution": "exercises/busiest-visitor/solution.sh",
+      "check": "exercises/busiest-visitor/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "extract-emails",
+      "title": "A clean mailing list",
+      "prompt": "`~/lessons/text-tools/users.csv` has four comma-separated fields: id, name, e-mail address and team. Save just the e-mail addresses, converted to **lower case**, one per line and in the same order as the file, in `~/lessons/text-tools/emails.txt`.",
+      "hints": [
+        "The e-mail address is field 3: `cut -d , -f 3` prints it.",
+        "Pipe `cut`'s output into `tr 'A-Z' 'a-z'` to convert capitals to small letters.",
+        "Run `cd ~/lessons/text-tools`, then `cut -d , -f 3 users.csv | tr 'A-Z' 'a-z' > emails.txt`."
+      ],
+      "setup": "exercises/extract-emails/setup.sh",
+      "solution": "exercises/extract-emails/solution.sh",
+      "check": "exercises/extract-emails/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

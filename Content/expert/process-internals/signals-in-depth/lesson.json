@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "process-internals.signals-in-depth",
+  "title": "Signals, zombies and orphans",
+  "level": "expert",
+  "module": "process-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "signal(7), Linux man-pages 6.7 — dispositions, fork/execve inheritance, masks, pending, queueing, SIGKILL/SIGSTOP",
+      "url": "https://man7.org/linux/man-pages/man7/signal.7.html"
+    },
+    {
+      "title": "sigaction(2) — handlers, SA_RESTART, SA_NOCLDWAIT, EINVAL for SIGKILL/SIGSTOP",
+      "url": "https://man7.org/linux/man-pages/man2/sigaction.2.html"
+    },
+    {
+      "title": "sigprocmask(2) — blocking signals",
+      "url": "https://man7.org/linux/man-pages/man2/sigprocmask.2.html"
+    },
+    {
+      "title": "proc_pid_status(5) — SigQ, SigPnd, ShdPnd, SigBlk, SigIgn, SigCgt",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    },
+    {
+      "title": "wait(2) — reaping, zombies, SIG_IGN for SIGCHLD, adoption by init or a subreaper",
+      "url": "https://man7.org/linux/man-pages/man2/wait.2.html"
+    },
+    {
+      "title": "prctl(2) — PR_SET_CHILD_SUBREAPER",
+      "url": "https://man7.org/linux/man-pages/man2/prctl.2.html"
+    },
+    {
+      "title": "GNU Bash Reference Manual — trap builtin and Signals (traps run after the foreground command completes)",
+      "url": "https://www.gnu.org/software/bash/manual/html_node/Signals.html"
+    },
+    {
+      "title": "Michael Kerrisk, The Linux Programming Interface (No Starch Press, 2010), ch. 20–22 Signals and ch. 26 Monitoring Child Processes",
+      "url": "https://man7.org/tlpi/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "decode-the-handlers",
+      "title": "Decode the handlers",
+      "prompt": "This lesson started a process called `pi-listener`. It catches some signals, ignores others and blocks a few more. Find out **which signals it catches** (has a handler for) and write their names, one per line, into `~/lessons/signals-in-depth/caught.txt`, for example:\n\n```text\nUSR1\nWINCH\n```\n\nDon't send it any signals: read its state instead.",
+      "hints": [
+        "`pgrep -x pi-listener` gives its PID; its masks are in `/proc/PID/status`.",
+        "Only the `SigCgt` line matters here. Bit *n*−1 of the mask stands for signal *n*, and `kill -l N` names signal N.",
+        "Use the loop from the lesson with `mask=` set to the `SigCgt` value, and redirect the loop's output: `... done > ~/lessons/signals-in-depth/caught.txt`."
+      ],
+      "setup": "exercises/decode-the-handlers/setup.sh",
+      "solution": "exercises/decode-the-handlers/solution.sh",
+      "check": "exercises/decode-the-handlers/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "reap-without-killing",
+      "title": "Reap without killing",
+      "prompt": "`pi-keeper` is a long-running service with a bug: several of its children have ended, but they're still zombies (`pi-worker <defunct>`). Clear **all** of its zombies while `pi-keeper` itself keeps running. Killing it isn't allowed: make it reap its children itself.",
+      "hints": [
+        "`ps -o pid,ppid,stat,comm -u learner` shows the zombies (state `Z`) and their parent. Then look at the parent's `SigCgt` line: which signal does it handle?",
+        "pi-keeper catches `SIGCHLD`, and its handler reaps only one child each time it runs. Standard signals don't queue, so it missed the others.",
+        "Send `kill -CHLD PID` to pi-keeper, check `ps`, and repeat once per remaining zombie, one signal at a time."
+      ],
+      "setup": "exercises/reap-without-killing/setup.sh",
+      "solution": "exercises/reap-without-killing/solution.sh",
+      "check": "exercises/reap-without-killing/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

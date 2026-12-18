@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "pipes-and-redirection.substitution-and-xargs",
+  "title": "Command substitution and xargs",
+  "level": "intermediate",
+  "module": "pipes-and-redirection",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — 3.5.4 Command Substitution; 3.5.7 Word Splitting; 3.5.8 Filename Expansion", "url": "https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html" },
+    { "title": "GNU Findutils manual — Multiple Files (xargs and the command-line length limit); Safe File Name Handling (-print0 and -0)", "url": "https://www.gnu.org/software/findutils/manual/find.html" },
+    { "title": "xargs(1) — GNU findutils 4.9: -0, -I, -n, -r, -t and exit status 123", "url": "https://man7.org/linux/man-pages/man1/xargs.1.html" },
+    { "title": "execve(2) — Limits on size of arguments and environment; E2BIG", "url": "https://man7.org/linux/man-pages/man2/execve.2.html" },
+    { "title": "find(1) — -print0 and -exec command {} +", "url": "https://man7.org/linux/man-pages/man1/find.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "dated-backup",
+      "title": "A folder named after today",
+      "prompt": "Create a directory in `~/lessons/substitution-and-xargs` named `backup-` followed by today's date as printed by `date +%F`, for example `backup-2026-01-31`. Let command substitution fill in the date.",
+      "hints": [
+        "Run `date +%F` on its own first to see the format.",
+        "`$(date +%F)` inside the name is replaced by that output before `mkdir` runs.",
+        "Run `mkdir ~/lessons/substitution-and-xargs/backup-$(date +%F)`."
+      ],
+      "setup": "exercises/dated-backup/setup.sh",
+      "solution": "exercises/dated-backup/solution.sh",
+      "check": "exercises/dated-backup/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "conf-copies",
+      "title": "A backup of every config",
+      "prompt": "In `~/lessons/substitution-and-xargs/conf`, make a copy of every `.conf` file with `.bak` added to its name, such as `app.conf.bak`, using `xargs -I`. One of the files has a space in its name; its copy must be called `web server.conf.bak`.",
+      "hints": [
+        "`ls *.conf` inside the folder prints one name per line when its output goes into a pipe.",
+        "`-I {}` runs the command once per line and puts the whole line wherever `{}` appears, spaces included.",
+        "In `~/lessons/substitution-and-xargs/conf`, run `ls *.conf | xargs -I {} cp {} {}.bak`."
+      ],
+      "setup": "exercises/conf-copies/setup.sh",
+      "solution": "exercises/conf-copies/solution.sh",
+      "check": "exercises/conf-copies/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "clean-tmp",
+      "title": "Delete awkward names safely",
+      "prompt": "`~/lessons/substitution-and-xargs/cache` and its subfolders contain `.tmp` files, some with spaces or a quote in their names, next to files you must keep. Delete **every** `.tmp` file under `cache`, and nothing else, with `find` and `xargs`.",
+      "hints": [
+        "Look first: `find cache -name '*.tmp'`. Notice the names with spaces, and the files called `old` and `draft`.",
+        "A plain `| xargs rm` splits names at spaces, so it could delete `old` or `draft`. Separate the names with null bytes instead.",
+        "In `~/lessons/substitution-and-xargs`, run `find cache -name '*.tmp' -print0 | xargs -0 rm`."
+      ],
+      "setup": "exercises/clean-tmp/setup.sh",
+      "solution": "exercises/clean-tmp/solution.sh",
+      "check": "exercises/clean-tmp/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

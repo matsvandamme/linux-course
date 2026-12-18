@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "permissions.ownership",
+  "title": "Users, groups and ownership",
+  "level": "beginner",
+  "module": "permissions",
+  "prerequisites": [],
+  "estimatedMinutes": 12,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — id, groups, ls and stat invocation; File permissions: Structure of File Mode Bits", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "path_resolution(7) — Permissions; CAP_DAC_OVERRIDE and CAP_DAC_READ_SEARCH", "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html" },
+    { "title": "capabilities(7) — CAP_CHOWN, CAP_DAC_OVERRIDE", "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html" },
+    { "title": "useradd(8), Ubuntu 24.04 (USERGROUPS_ENAB, user private groups)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/useradd.8.html" },
+    { "title": "LPIC-1 Learning Materials, 104.5 Manage file permissions and ownership", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.5/104.5_01/" }
+  ],
+  "exercises": [
+    {
+      "id": "meet-the-visitor",
+      "title": "Meet the visitor",
+      "prompt": "This system has a user called `visitor`. Find out its user ID, then create an empty file in `~/lessons/ownership` named `uid-` followed by that number, for example `uid-1234`.",
+      "hints": [
+        "`id` describes the current user, but it also accepts another user's name.",
+        "Run `id visitor` and read the number after `uid=`.",
+        "If `id visitor` starts with `uid=2345(visitor)`, run `touch ~/lessons/ownership/uid-2345`."
+      ],
+      "setup": "exercises/meet-the-visitor/setup.sh",
+      "solution": "exercises/meet-the-visitor/solution.sh",
+      "check": "exercises/meet-the-visitor/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "whose-file",
+      "title": "Whose file is this?",
+      "prompt": "Find out who owns `~/lessons/ownership/mystery.txt` and which group it belongs to. Then, inside `~/lessons/ownership/answer`, create two empty files: `owner-` followed by the owner's name, and `group-` followed by the group's name, for example `owner-alice` and `group-staff`.",
+      "hints": [
+        "`ls -l` shows the owner in the third column and the group in the fourth.",
+        "`stat -c '%U %G' ~/lessons/ownership/mystery.txt` prints just those two names.",
+        "If the owner is `mail` and the group is `tape`, run `touch ~/lessons/ownership/answer/owner-mail ~/lessons/ownership/answer/group-tape`."
+      ],
+      "setup": "exercises/whose-file/setup.sh",
+      "solution": "exercises/whose-file/solution.sh",
+      "check": "exercises/whose-file/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

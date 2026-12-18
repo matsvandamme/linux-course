@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "files-and-text.comparing-files",
+  "title": "Comparing and patching files",
+  "level": "beginner",
+  "module": "files-and-text",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU diffutils manual — Detailed Description of Unified Format", "url": "https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html" },
+    { "title": "GNU diffutils manual (diffutils 3.10, as installed in the container) — Normal format, Invoking cmp, Invoking patch, Exit status", "url": "https://www.gnu.org/software/diffutils/manual/diffutils.html" },
+    { "title": "patch(1), Ubuntu 24.04 (noble), GNU patch 2.7.6 — -pnum, -R, --dry-run, -i, -d, file name selection", "url": "https://manpages.ubuntu.com/manpages/noble/man1/patch.1.html" },
+    { "title": "cmp(1), Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/cmp.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.2 Process text streams using filters", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "first-different-byte",
+      "title": "Where do the images differ?",
+      "prompt": "`~/lessons/comparing-files/firmware-a.bin` and `firmware-b.bin` should be identical, but they aren't. Find the position of the **first** byte where they differ, then create an empty file in `~/lessons/comparing-files` named `byte-` followed by that number, for example `byte-123`.",
+      "hints": [
+        "These are binary files, so `diff` can only say *that* they differ, not where.",
+        "`cmp` compares two files byte by byte and stops at the first difference.",
+        "Run `cmp firmware-a.bin firmware-b.bin` in the lesson folder, then `touch byte-N` with the byte number it reports."
+      ],
+      "setup": "exercises/first-different-byte/setup.sh",
+      "solution": "exercises/first-different-byte/solution.sh",
+      "check": "exercises/first-different-byte/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "make-a-patch",
+      "title": "Make a patch",
+      "prompt": "`~/lessons/comparing-files/motd.orig` is the original message of the day and `motd` is the edited version. Create a patch in **unified** format that turns `motd.orig` into `motd`, and save it as `~/lessons/comparing-files/motd.patch`.",
+      "hints": [
+        "`diff -u` produces the unified format. Give it the old file first and the new file second.",
+        "diff prints the patch to the screen; `> motd.patch` saves it in a file instead.",
+        "Run `cd ~/lessons/comparing-files`, then `diff -u motd.orig motd > motd.patch`."
+      ],
+      "setup": "exercises/make-a-patch/setup.sh",
+      "solution": "exercises/make-a-patch/solution.sh",
+      "check": "exercises/make-a-patch/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "apply-a-patch",
+      "title": "Apply a colleague's patch",
+      "prompt": "A colleague sent `~/lessons/comparing-files/colleague.patch`, a git-style patch with `a/` and `b/` in front of every path. Apply it to the project in `~/lessons/comparing-files/shop`, so that both `config/settings.ini` and `templates/footer.html` are updated.",
+      "hints": [
+        "Look at the patch's `---` and `+++` lines: the paths start with `a/` and `b/`, which don't exist in the shop folder.",
+        "Work from inside `shop`, and use `-p1` to strip that first folder from each path. `--dry-run` lets you test first.",
+        "Run `cd ~/lessons/comparing-files/shop`, then `patch -p1 < ../colleague.patch`."
+      ],
+      "setup": "exercises/apply-a-patch/setup.sh",
+      "solution": "exercises/apply-a-patch/solution.sh",
+      "check": "exercises/apply-a-patch/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

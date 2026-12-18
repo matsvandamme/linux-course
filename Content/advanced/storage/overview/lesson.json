@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "storage.overview",
+  "title": "Disks and filesystems at a glance",
+  "level": "advanced",
+  "module": "storage",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "lsblk(8), util-linux 2.39 (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/lsblk.8.html" },
+    { "title": "findmnt(8), util-linux 2.39 (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/findmnt.8.html" },
+    { "title": "df(1), GNU coreutils 9.4 (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/df.1.html" },
+    { "title": "mke2fs(8): -m reserved-blocks-percentage, default 5%", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mke2fs.8.html" },
+    { "title": "Linux kernel documentation — Overlay Filesystem", "url": "https://docs.kernel.org/filesystems/overlayfs.html" },
+    { "title": "Linux kernel documentation — Linux allocated devices (major numbers)", "url": "https://docs.kernel.org/admin-guide/devices.html" },
+    { "title": "LPIC-1 v5.0, objective 104.1 Create partitions and filesystems; 104.2 Maintain the integrity of filesystems", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/" }
+  ],
+  "exercises": [
+    {
+      "id": "root-and-home",
+      "title": "Two filesystems, two types",
+      "prompt": "Create `~/lessons/overview/fstypes.txt` with exactly two lines: on the first, the filesystem type of `/`; on the second, the filesystem type of the filesystem that holds your home directory. Write only the type names, as `findmnt` prints them.",
+      "hints": [
+        "`findmnt` has an `FSTYPE` column, and `-o` selects columns.",
+        "`/` is a mount point, but your home directory might not be exactly one: `-T` finds the mount that contains any path. Add `-n` to drop the header.",
+        "Run `findmnt -n -o FSTYPE / > ~/lessons/overview/fstypes.txt`, then `findmnt -n -o FSTYPE -T ~ >> ~/lessons/overview/fstypes.txt`."
+      ],
+      "setup": "exercises/root-and-home/setup.sh",
+      "solution": "exercises/root-and-home/solution.sh",
+      "check": "exercises/root-and-home/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "which-mount",
+      "title": "Which mount serves this path?",
+      "prompt": "The file `~/lessons/overview/question.txt` names a path. Find the **mount point** of the filesystem that contains it, and write that mount point, and nothing else, into `~/lessons/overview/mountpoint.txt`.",
+      "hints": [
+        "Read the path with `cat ~/lessons/overview/question.txt`. It may or may not be a mount point itself.",
+        "`findmnt -T PATH` shows the mount that contains `PATH`; its `TARGET` column is the mount point.",
+        "Run `findmnt -n -o TARGET -T \"$(cat ~/lessons/overview/question.txt)\" > ~/lessons/overview/mountpoint.txt`."
+      ],
+      "setup": "exercises/which-mount/setup.sh",
+      "solution": "exercises/which-mount/solution.sh",
+      "check": "exercises/which-mount/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

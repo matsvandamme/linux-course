@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-environment.aliases-and-functions",
+  "title": "Aliases and functions",
+  "level": "intermediate",
+  "module": "shell-environment",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Aliases; Shell Functions; Bash Builtins (alias, unalias, type, declare)", "url": "https://tiswww.case.edu/php/chet/bash/bashref.html" },
+    { "title": "bash(1), Ubuntu 24.04 — ALIASES, FUNCTIONS, COMMAND EXECUTION", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "Debian/Ubuntu default ~/.bashrc (skel.bashrc): ll alias and ~/.bash_aliases", "url": "https://sources.debian.org/data/main/b/bash/5.2.37-2/debian/skel.bashrc" },
+    { "title": "LPIC-1 v5.0, objective 105.1 Customize and use the shell environment", "url": "https://www.lpi.org/our-certifications/exam-102-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "today-alias",
+      "title": "An alias that lasts",
+      "prompt": "Create an alias called `today` that runs `date +%F` (today's date as `YYYY-MM-DD`), and make it available in **every new shell** by putting it in `~/.bash_aliases`.",
+      "hints": [
+        "An alias typed at the prompt disappears when the shell exits. It has to live in a file that interactive shells read.",
+        "Ubuntu's `~/.bashrc` loads `~/.bash_aliases` if it exists. Create it with `nano ~/.bash_aliases`, then load it with `source ~/.bash_aliases`.",
+        "Put the line `alias today='date +%F'` in `~/.bash_aliases`."
+      ],
+      "setup": "exercises/today-alias/setup.sh",
+      "solution": "exercises/today-alias/solution.sh",
+      "check": "exercises/today-alias/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "mkcd-function",
+      "title": "A function that moves you",
+      "prompt": "Write a shell function called `mkcd` that creates a directory, together with any missing parent directories, and then moves your shell into it: `mkcd projects/demo` should leave you in `projects/demo`. It must also work for a name with a space. Keep it in `~/.bash_aliases` (or `~/.bashrc`) so every new shell has it.",
+      "hints": [
+        "An alias can't do this: the name is needed twice, once for `mkdir` and once for `cd`. A function gets it as `$1`.",
+        "Use `mkdir -p` for the parents, `&&` so that `cd` only runs if `mkdir` worked, and double quotes around `\"$1\"` so a space doesn't split the name.",
+        "Add `mkcd() { mkdir -p -- \"$1\" && cd -- \"$1\"; }` to `~/.bash_aliases`, then `source ~/.bash_aliases` and try it."
+      ],
+      "setup": "exercises/mkcd-function/setup.sh",
+      "solution": "exercises/mkcd-function/solution.sh",
+      "check": "exercises/mkcd-function/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "security.auditing-logins",
+  "title": "Auditing logins and privileges",
+  "level": "advanced",
+  "module": "security",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "last(1), lastb — wtmp and btmp (util-linux, Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/last.1.html" },
+    { "title": "lastlog(8) (shadow utils, Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/lastlog.8.html" },
+    { "title": "faillog(8) (shadow utils, Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/faillog.8.html" },
+    { "title": "pam_faillock(8) and faillock.conf(5)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/pam_faillock.8.html" },
+    { "title": "rsyslogd(8) and rsyslog.conf(5) — facilities and Ubuntu's 50-default.conf", "url": "https://manpages.ubuntu.com/manpages/noble/man8/rsyslogd.8.html" },
+    { "title": "sudoers(5) — logging: syslog facility authpriv, logfile, log_input, log_output", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sudoers.5.html" },
+    { "title": "usermod(8) — -L, -U, -e", "url": "https://manpages.ubuntu.com/manpages/noble/man8/usermod.8.html" },
+    { "title": "sshd(8) — login records (wtmp, lastlog) and authentication messages", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sshd.8.html" }
+  ],
+  "exercises": [
+    {
+      "id": "lock-the-breach",
+      "title": "Lock the breached account",
+      "prompt": "Someone ran a password-guessing attack against this machine's SSH server, and one guess worked. Find the account that was broken into, using `/var/log/auth.log`, `last` and `lastb`, and **lock** it (password locked or account expired). Don't lock or delete the other `sec-` accounts.",
+      "hints": [
+        "`sudo grep -E 'Failed password|Accepted' /var/log/auth.log` shows failures and successes together.",
+        "One address fails many times. Which account then has an `Accepted password` line from that same address?",
+        "Lock it with `sudo usermod -L -e 1 <account>`."
+      ],
+      "setup": "exercises/lock-the-breach/setup.sh",
+      "solution": "exercises/lock-the-breach/solution.sh",
+      "check": "exercises/lock-the-breach/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "sudo-trail",
+      "title": "Follow the sudo trail",
+      "prompt": "The account `sec-gus` was given full sudo rights \"for now\", and used them to leave something behind. Read sec-gus's sudo entries in `/var/log/auth.log`, remove what it left, and take away its sudo rights (the sudoers files must still pass `visudo -c`).",
+      "hints": [
+        "`sudo grep 'sudo: *sec-gus :' /var/log/auth.log` lists every command it ran as root.",
+        "A copy of a shell with mode 4755 is a root backdoor. The rule that granted sec-gus its rights is in `/etc/sudoers.d/`.",
+        "`sudo rm` the file named in the `chmod 4755` command, then `sudo rm /etc/sudoers.d/sec-gus` and check with `sudo -l -U sec-gus`."
+      ],
+      "setup": "exercises/sudo-trail/setup.sh",
+      "solution": "exercises/sudo-trail/solution.sh",
+      "check": "exercises/sudo-trail/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

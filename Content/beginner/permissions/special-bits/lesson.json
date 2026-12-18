@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "permissions.special-bits",
+  "title": "umask and special bits",
+  "level": "beginner",
+  "module": "permissions",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "umask(2) — permissions in the umask are turned off (0666 & ~022 = 0644)", "url": "https://man7.org/linux/man-pages/man2/umask.2.html" },
+    { "title": "GNU Bash Reference Manual — Bourne Shell Builtins: umask", "url": "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" },
+    { "title": "GNU Coreutils manual — Structure of File Mode Bits; Numeric Modes; Directories and the Set-User-ID and Set-Group-ID Bits", "url": "https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html" },
+    { "title": "chmod(2) — S_ISGID is turned off without error when the caller isn't in the file's group", "url": "https://man7.org/linux/man-pages/man2/chmod.2.html" },
+    { "title": "execve(2) — set-user-ID and set-group-ID programs; ignored on scripts", "url": "https://man7.org/linux/man-pages/man2/execve.2.html" },
+    { "title": "find(1), Ubuntu 24.04 (findutils): -perm -mode", "url": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html" },
+    { "title": "newgrp(1) and id(1): group membership of the current process", "url": "https://manpages.ubuntu.com/manpages/noble/man1/newgrp.1.html" },
+    { "title": "LPIC-1 Learning Materials, 104.5 Manage file permissions and ownership (umask, SUID, SGID, sticky bit)", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.5/104.5_01/" }
+  ],
+  "exercises": [
+    {
+      "id": "team-umask",
+      "title": "Follow the team's umask",
+      "prompt": "`~/lessons/special-bits/policy.txt` names the umask your team uses. Set it in your terminal, then, **without using chmod**, create an empty file `~/lessons/special-bits/report.txt` and a directory `~/lessons/special-bits/drafts`. Before you look, predict the modes they'll get.",
+      "hints": [
+        "Read the policy with `cat ~/lessons/special-bits/policy.txt`, then run `umask` followed by that value.",
+        "`touch` asks for `666` and `mkdir` for `777`; the umask switches its bits off. Check your prediction with `stat -c '%a %A %n'`.",
+        "For example, with umask `027`: run `umask 027`, then `touch ~/lessons/special-bits/report.txt` and `mkdir ~/lessons/special-bits/drafts`. Remove them first if they already exist."
+      ],
+      "setup": "exercises/team-umask/setup.sh",
+      "solution": "exercises/team-umask/solution.sh",
+      "check": "exercises/team-umask/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "find-setuid",
+      "title": "List the setuid programs",
+      "prompt": "Save the full path of every **setuid** file in `/usr/bin` to `~/lessons/special-bits/setuid.txt`, one per line.",
+      "hints": [
+        "`find` can select files by their mode bits, and `>` saves a command's output to a file.",
+        "`-perm -4000` matches files that have at least the setuid bit set.",
+        "Run `find /usr/bin -perm -4000 > ~/lessons/special-bits/setuid.txt`, then look at the file with `cat`."
+      ],
+      "setup": "exercises/find-setuid/setup.sh",
+      "solution": "exercises/find-setuid/solution.sh",
+      "check": "exercises/find-setuid/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "shared-folder",
+      "title": "A folder for the crew",
+      "prompt": "You've been added to a group called `crew`. Create a directory `~/lessons/special-bits/shared` with the group `crew` and the mode `rwxrws---` (2770), so that new files inside it automatically belong to `crew`. Then create an empty file `plan.txt` inside it.",
+      "hints": [
+        "Run `id`. If `crew` isn't listed, your terminal started before you were added: type `exit`, then press Return for a fresh one.",
+        "Three steps: `mkdir`, then `chgrp crew`, then `chmod 2770`. The `2` in front is the setgid bit.",
+        "Run `mkdir ~/lessons/special-bits/shared`, `chgrp crew ~/lessons/special-bits/shared` and `chmod 2770 ~/lessons/special-bits/shared`, then `touch ~/lessons/special-bits/shared/plan.txt`."
+      ],
+      "setup": "exercises/shared-folder/setup.sh",
+      "solution": "exercises/shared-folder/solution.sh",
+      "check": "exercises/shared-folder/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

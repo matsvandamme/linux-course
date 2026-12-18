@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "systemd.writing-units",
+  "title": "Writing a service",
+  "level": "advanced",
+  "module": "systemd",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "systemd", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "systemd.service(5): Type=, ExecStart= command lines, Restart=, RestartSec=", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" },
+    { "title": "systemd.exec(5): User=, WorkingDirectory=, Environment=, EnvironmentFile=", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html" },
+    { "title": "systemd.unit(5): drop-in directories, resetting list settings, [Install]", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html" },
+    { "title": "systemctl(1): daemon-reload, edit, cat, is-enabled (static)", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" },
+    { "title": "systemd-analyze(1): verify", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html" },
+    { "title": "systemd-system.conf(5): DefaultStartLimitIntervalSec=, DefaultStartLimitBurst=", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-system.conf.html" },
+    { "title": "systemd-delta(1)", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-delta.html" }
+  ],
+  "exercises": [
+    {
+      "id": "heartbeat-service",
+      "title": "A service that comes back",
+      "prompt": "`~/lessons/writing-units/heartbeat.sh` appends a line to `heartbeat.log` in its current directory every 5 seconds. Write `/etc/systemd/system/sd-heartbeat.service` so that it:\n\n- runs that script as the user **learner**, with `~/lessons/writing-units` (spelt out as `/home/learner/lessons/writing-units`) as its working directory;\n- is restarted automatically when it crashes;\n- is **enabled** and **running**.\n\nThe check kills the script's process and expects systemd to bring it back.",
+      "hints": [
+        "Start from the template in the lesson: `[Unit]`, `[Service]` with `ExecStart=`, `User=`, `WorkingDirectory=` and `Restart=`, and `[Install]` with `WantedBy=multi-user.target`.",
+        "Create the file with `sudo nano /etc/systemd/system/sd-heartbeat.service`, check it with `systemd-analyze verify`, then run `sudo systemctl daemon-reload`.",
+        "Use `Restart=on-failure`, then `sudo systemctl enable --now sd-heartbeat` and `tail ~/lessons/writing-units/heartbeat.log`."
+      ],
+      "setup": "exercises/heartbeat-service/setup.sh",
+      "solution": "exercises/heartbeat-service/solution.sh",
+      "check": "exercises/heartbeat-service/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "fix-broken-unit",
+      "title": "Fix the broken unit",
+      "prompt": "`/etc/systemd/system/sd-clock.service` has three mistakes. Fix them **in that file** until `systemd-analyze verify` prints nothing: the type should be `simple`, the program `/usr/bin/sleep infinity`, and it should restart on failure. Then make systemd load the fixed file and start `sd-clock`.",
+      "hints": [
+        "Run `systemd-analyze verify /etc/systemd/system/sd-clock.service`: each line names a line number and the problem.",
+        "Edit with `sudo nano /etc/systemd/system/sd-clock.service`. Fix the values; don't delete the `Type=` and `Restart=` lines.",
+        "Use `Type=simple`, `ExecStart=/usr/bin/sleep infinity` and `Restart=on-failure`, then run `sudo systemctl daemon-reload` and `sudo systemctl start sd-clock`."
+      ],
+      "setup": "exercises/fix-broken-unit/setup.sh",
+      "solution": "exercises/fix-broken-unit/solution.sh",
+      "check": "exercises/fix-broken-unit/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "drop-in-override",
+      "title": "Override with a drop-in",
+      "prompt": "The \"packaged\" unit `sd-greeter.service` in `/usr/lib/systemd/system` sets `GREETING=Hello`. Without editing that file, make the **running** greeter use `GREETING=Goedemorgen`.",
+      "hints": [
+        "Your change belongs in a drop-in: a `.conf` file in `/etc/systemd/system/sd-greeter.service.d/`.",
+        "`sudo systemctl edit sd-greeter` creates `override.conf` there. Put `[Service]` on the first line and `Environment=GREETING=Goedemorgen` below it.",
+        "After saving (and `sudo systemctl daemon-reload` if you created the file yourself), run `sudo systemctl restart sd-greeter`, because the running process keeps its old environment."
+      ],
+      "setup": "exercises/drop-in-override/setup.sh",
+      "solution": "exercises/drop-in-override/solution.sh",
+      "check": "exercises/drop-in-override/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

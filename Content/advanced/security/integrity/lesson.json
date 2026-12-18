@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "security.integrity",
+  "title": "Checksums, signatures and GPG",
+  "level": "advanced",
+  "module": "security",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "sha256sum(1) — -c, --quiet, --ignore-missing, --strict (GNU coreutils 9.4, Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/sha256sum.1.html" },
+    { "title": "GNU Coreutils manual — md5sum invocation (check mode and exit status, shared by sha256sum)", "url": "https://www.gnu.org/software/coreutils/manual/html_node/md5sum-invocation.html" },
+    { "title": "gpg(1) — --quick-generate-key, --detach-sign, --armor, --export, --verify (GnuPG 2.4, Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/gpg.1.html" },
+    { "title": "The GnuPG manual — Unattended key generation", "url": "https://www.gnupg.org/documentation/manuals/gnupg/Unattended-GPG-key-generation.html" },
+    { "title": "The GNU Privacy Handbook — Key management and the web of trust", "url": "https://www.gnupg.org/gph/en/manual.html" },
+    { "title": "The GnuPG manual — OpenPGP key management (--quick-generate-key, --sign-key)", "url": "https://www.gnupg.org/documentation/manuals/gnupg/OpenPGP-Key-Management.html" },
+    { "title": "find(1) — -printf %P, -exec {} +", "url": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html" },
+    { "title": "SHAttered — the first SHA-1 collision", "url": "https://shattered.io/" }
+  ],
+  "exercises": [
+    {
+      "id": "make-baseline",
+      "title": "Record a baseline",
+      "prompt": "Create `~/lessons/integrity/site.sha256`, a SHA-256 manifest of **every file** under `~/lessons/integrity/site` (subfolders included), with paths relative to `~/lessons/integrity` (like `site/index.html`). Running `sha256sum -c site.sha256` in `~/lessons/integrity` must pass.",
+      "hints": [
+        "Work from `~/lessons/integrity`, so the paths in the manifest start with `site/`.",
+        "`find site -type f` lists every file; `-exec sha256sum {} +` hashes them.",
+        "Run `cd ~/lessons/integrity && find site -type f -exec sha256sum {} + > site.sha256`, then `sha256sum -c site.sha256`."
+      ],
+      "setup": "exercises/make-baseline/setup.sh",
+      "solution": "exercises/make-baseline/solution.sh",
+      "check": "exercises/make-baseline/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "spot-tampering",
+      "title": "Find what changed",
+      "prompt": "`~/lessons/integrity/release` came with a manifest, `SHA256SUMS`, made when the release was known to be good. Since then **one listed file was modified** and **one file that isn't in the manifest was added**. Move both into `~/lessons/integrity/quarantine` and leave everything else, including `SHA256SUMS`, where it is.",
+      "hints": [
+        "Run `sha256sum -c SHA256SUMS` inside `release/` to find the modified file.",
+        "`sha256sum -c` can't see files that aren't listed. Compare `find . -type f` with the paths in `SHA256SUMS`; the extra file may be hidden.",
+        "Move each with `mv path/to/file ~/lessons/integrity/quarantine/`."
+      ],
+      "setup": "exercises/spot-tampering/setup.sh",
+      "solution": "exercises/spot-tampering/solution.sh",
+      "check": "exercises/spot-tampering/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "sign-release",
+      "title": "Sign and publish",
+      "prompt": "With `GNUPGHOME=~/lessons/integrity/gnupg`, create a signing key for `Sec Release <release@linuxcourse.test>`, make a **detached** signature of `~/lessons/integrity/announce.txt` named `announce.txt.sig`, and export the **public** key, armored, to `~/lessons/integrity/release-key.asc`. The check verifies your signature with a fresh keyring that knows only that exported key.",
+      "hints": [
+        "`export GNUPGHOME=~/lessons/integrity/gnupg`, then `gpg --batch --passphrase '' --quick-generate-key 'Sec Release <release@linuxcourse.test>' ed25519 sign never`.",
+        "`gpg --detach-sign --output announce.txt.sig announce.txt` signs; `gpg --armor --export release@linuxcourse.test > release-key.asc` exports.",
+        "Test it yourself with `gpg --verify announce.txt.sig announce.txt` from `~/lessons/integrity`."
+      ],
+      "setup": "exercises/sign-release/setup.sh",
+      "solution": "exercises/sign-release/solution.sh",
+      "check": "exercises/sign-release/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

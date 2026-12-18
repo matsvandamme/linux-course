@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "text-processing.extended-regex",
+  "title": "Extended regular expressions",
+  "level": "intermediate",
+  "module": "text-processing",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU grep manual (3.11) — grep Programs (-E, -P), Fundamental Structure, Basic vs Extended, Known Bugs", "url": "https://www.gnu.org/software/grep/manual/grep.html" },
+    { "title": "regex(7), Linux man-pages: modern (extended) vs obsolete (basic) REs", "url": "https://man7.org/linux/man-pages/man7/regex.7.html" },
+    { "title": "POSIX.1-2017 Base Definitions, chapter 9 Regular Expressions (ERE grammar has no back-references)", "url": "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html" },
+    { "title": "GNU grep NEWS (3.8: stray-backslash warnings; 3.11: -P \\w and \\b are ASCII again)", "url": "https://git.savannah.gnu.org/cgit/grep.git/tree/NEWS" },
+    { "title": "Debian grep changelog: stray-backslash warning disabled by default (#1019724)", "url": "https://bugs.debian.org/1019724" },
+    { "title": "pcre2pattern(3), PCRE2 pattern syntax: lazy quantifiers, lookbehind, \\K", "url": "https://www.pcre.org/current/doc/html/pcre2pattern.html" }
+  ],
+  "exercises": [
+    {
+      "id": "extract-ips",
+      "title": "Pull out the addresses",
+      "prompt": "`~/lessons/extended-regex/connections.log` mentions IPv4 addresses, some lines two of them. Write **every** address to `~/lessons/extended-regex/ips.txt`, one per line, in the order they appear in the log. Keep repeats; don't sort. Nothing else may be in the file: no version numbers, no whole lines.",
+      "hints": [
+        "`grep -o` prints only the matching text, each match on its own line.",
+        "An address is a number and a dot three times, then a number: `([0-9]{1,3}\\.){3}[0-9]{1,3}` in ERE.",
+        "Run `grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}' connections.log > ips.txt` inside `~/lessons/extended-regex`."
+      ],
+      "setup": "exercises/extract-ips/setup.sh",
+      "solution": "exercises/extract-ips/solution.sh",
+      "check": "exercises/extract-ips/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "problem-lines",
+      "title": "Only real warnings and errors",
+      "prompt": "Each line of `~/lessons/extended-regex/app.log` is a timestamp, a level and a message. Write the lines whose **level** is `WARN` or `ERROR` to `~/lessons/extended-regex/problems.txt`, in their original order. Lines that only mention those words in their message don't count.",
+      "hints": [
+        "`grep -E 'WARN|ERROR'` also finds INFO and DEBUG lines that mention those words. Anchor the alternation to the second field.",
+        "`^[^ ]+ ` matches the timestamp and the space after it. Group the two levels so the anchor applies to both.",
+        "Run `grep -E '^[^ ]+ (WARN|ERROR) ' app.log > problems.txt` inside `~/lessons/extended-regex`."
+      ],
+      "setup": "exercises/problem-lines/setup.sh",
+      "solution": "exercises/problem-lines/solution.sh",
+      "check": "exercises/problem-lines/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

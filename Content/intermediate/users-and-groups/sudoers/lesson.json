@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.sudoers",
+  "title": "sudo and sudoers",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "sudoers(5), Ubuntu 24.04 manual (sudo 1.9.15)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sudoers.5.html" },
+    { "title": "visudo(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/visudo.8.html" },
+    { "title": "sudo(8), Ubuntu 24.04 manual (-l, -U, sudoedit)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sudo.8.html" },
+    { "title": "/etc/sudoers.d/README shipped by the Ubuntu 24.04 sudo package 1.9.15p5 (read in the course container)" },
+    { "title": "Ubuntu Server documentation: User management (sudo and the sudo group)", "url": "https://documentation.ubuntu.com/server/how-to/security/user-management/" }
+  ],
+  "exercises": [
+    {
+      "id": "least-privilege",
+      "title": "Exactly two commands",
+      "prompt": "Create the drop-in `/etc/sudoers.d/webadmin` so that `alice` may run these two commands as root, **and nothing else**:\n\n- `/usr/sbin/nginx -t`\n- `/usr/sbin/nginx -s reload`\n\nThe file must be valid and have mode `0440`, owned by root.",
+      "hints": [
+        "A command listed without arguments would allow every argument, so write each full command line. A `Cmnd_Alias` keeps it tidy.",
+        "Write the rule in a draft such as `~/lessons/sudoers/webadmin`, check it with `visudo -cf`, then copy it into place with `sudo install -m 0440 -o root -g root`.",
+        "The rule can be `alice ALL=(root) /usr/sbin/nginx -t, /usr/sbin/nginx -s reload`. Test it with `sudo -l -U alice /usr/sbin/nginx -s stop`, which should fail."
+      ],
+      "setup": "exercises/least-privilege/setup.sh",
+      "solution": "exercises/least-privilege/solution.sh",
+      "check": "exercises/least-privilege/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "fix-dotted",
+      "title": "The rule that isn't there",
+      "prompt": "`/etc/sudoers.d/bob.conf` should let `bob` run `/usr/bin/apt-get update` as root, but `sudo -l -U bob` says he may not run anything. Find out why and fix it, so that the rule lives in `/etc/sudoers.d/bob`.",
+      "hints": [
+        "Read the file with `sudo cat`. Is anything wrong with its contents? Does `sudo visudo -c` even mention it?",
+        "sudo skips some file names in `/etc/sudoers.d`. `sudo cat /etc/sudoers.d/README` tells you which.",
+        "Run `sudo mv /etc/sudoers.d/bob.conf /etc/sudoers.d/bob`, then `sudo -l -U bob`."
+      ],
+      "setup": "exercises/fix-dotted/setup.sh",
+      "solution": "exercises/fix-dotted/solution.sh",
+      "check": "exercises/fix-dotted/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "validate-draft",
+      "title": "Check before you install",
+      "prompt": "A colleague drafted a rule in `~/lessons/sudoers/backup` that lets `carol` run `/usr/bin/rsync` as root without a password. It has a syntax error. Fix the draft, validate it, and install it as `/etc/sudoers.d/backup` with mode `0440`, owned by root.",
+      "hints": [
+        "`visudo -cf ~/lessons/sudoers/backup` points at the problem.",
+        "Look at the tag in front of the command. Tags end with a colon.",
+        "Change `NOPASSWD /usr/bin/rsync` to `NOPASSWD: /usr/bin/rsync`, then run `sudo install -m 0440 -o root -g root ~/lessons/sudoers/backup /etc/sudoers.d/backup`."
+      ],
+      "setup": "exercises/validate-draft/setup.sh",
+      "solution": "exercises/validate-draft/solution.sh",
+      "check": "exercises/validate-draft/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

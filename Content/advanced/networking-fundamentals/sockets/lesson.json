@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "networking-fundamentals.sockets",
+  "title": "Ports and sockets",
+  "level": "advanced",
+  "module": "networking-fundamentals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "ss(8) — iproute2: -t -u -l -p -n -a -H, state filters", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ss.8.html" },
+    { "title": "nc(1) — OpenBSD netcat (netcat-openbsd 1.226, Ubuntu 24.04): -l -k -z -w -N -u", "url": "https://manpages.ubuntu.com/manpages/noble/man1/nc_openbsd.1.html" },
+    { "title": "services(5) — Internet network services list", "url": "https://manpages.ubuntu.com/manpages/noble/man5/services.5.html" },
+    { "title": "Linux kernel documentation — ip-sysctl: ip_local_port_range, ip_unprivileged_port_start", "url": "https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html" },
+    { "title": "RFC 9293 — Transmission Control Protocol: three-way handshake, connection states, TIME-WAIT", "url": "https://www.rfc-editor.org/rfc/rfc9293" },
+    { "title": "RFC 768 — User Datagram Protocol", "url": "https://www.rfc-editor.org/rfc/rfc768" },
+    { "title": "socat(1) — UDP4-RECV address type", "url": "https://manpages.ubuntu.com/manpages/noble/man1/socat.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "find-the-listener",
+      "title": "Find the mystery service",
+      "prompt": "A program called `socat`, run by root, is listening for **UDP** datagrams on this container. Find its port number and write it to `~/lessons/sockets/udp-port`.",
+      "hints": [
+        "`ss` with `-u` shows UDP sockets, `-l` only listening ones, and `-n` numbers instead of names.",
+        "`-p` names each socket's process, but only for your own processes. For root's, run `ss` with `sudo`.",
+        "Run `sudo ss -ulpn`, find the line with `\"socat\"`, and write the number after the last colon of its local address with `echo PORT > ~/lessons/sockets/udp-port`."
+      ],
+      "setup": "exercises/find-the-listener/setup.sh",
+      "solution": "exercises/find-the-listener/solution.sh",
+      "check": "exercises/find-the-listener/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "leave-listener",
+      "title": "Leave a server running",
+      "prompt": "Start a **TCP** listener with `nc` on the port number in `~/lessons/sockets/tcp-port`, bound to **all addresses** so the peer could connect to it, and leave it running. Then press **Check**.",
+      "hints": [
+        "`nc -l PORT` listens on TCP. Without an address before the port, it binds to `0.0.0.0`.",
+        "A plain `nc -l` exits after its first client; `-k` keeps it listening. End the command with `&` to keep your prompt.",
+        "Run `nc -lk $(cat ~/lessons/sockets/tcp-port) &`, then check with `ss -tln`."
+      ],
+      "setup": "exercises/leave-listener/setup.sh",
+      "solution": "exercises/leave-listener/solution.sh",
+      "check": "exercises/leave-listener/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

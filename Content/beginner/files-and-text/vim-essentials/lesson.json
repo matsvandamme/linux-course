@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "files-and-text.vim-essentials",
+  "title": "Vim essentials",
+  "level": "beginner",
+  "module": "files-and-text",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Vim user manual, usr_02 “The first steps in Vim” (modes, inserting, deleting, undo, quitting)", "url": "https://vimhelp.org/usr_02.txt.html" },
+    { "title": "Vim user manual, usr_03 “Moving around” and usr_04 “Making small changes” (operators, motions, counts, put)", "url": "https://vimhelp.org/usr_04.txt.html" },
+    { "title": "Vim reference: change.txt — :s, the [g] and [c] flags, p and P", "url": "https://vimhelp.org/change.txt.html" },
+    { "title": "Vim reference: editing.txt — :q, :wq, :x, ZZ, ZQ", "url": "https://vimhelp.org/editing.txt.html" },
+    { "title": "Vim reference: recover.txt — swap files and :recover", "url": "https://vimhelp.org/recover.txt.html" },
+    { "title": "vimtutor(1), Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/vimtutor.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.8 Basic file editing", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "first-edit",
+      "title": "Add a line and save",
+      "prompt": "Open `~/lessons/vim-essentials/todo.txt` in Vim and add a fourth line at the end, `- water the plants`, then save and quit.",
+      "hints": [
+        "Vim starts in Normal mode. Move to the last line with `G`, then press `o` to open a new line below it in Insert mode.",
+        "Type `- water the plants`, then press Esc to return to Normal mode.",
+        "Type `:wq` and press Return to write the file and quit."
+      ],
+      "setup": "exercises/first-edit/setup.sh",
+      "solution": "exercises/first-edit/solution.sh",
+      "check": "exercises/first-edit/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "delete-and-put",
+      "title": "Fix the playlist",
+      "prompt": "`~/lessons/vim-essentials/playlist.txt` has two `ADVERT` lines in it, and song 1 ended up at the bottom. Using Vim, delete both adverts and move `1. Morning Coffee` to the top, so the five songs run 1 to 5. Save the file.",
+      "hints": [
+        "Put the cursor on an `ADVERT` line and press `dd` to delete it. Do the same for the other.",
+        "`dd` also works as *cut*: go to the last line with `G`, press `dd`, jump to the first line with `gg`, then press `P` to put the line above.",
+        "Finish with `:wq`. If something goes wrong, press `u` to undo."
+      ],
+      "setup": "exercises/delete-and-put/setup.sh",
+      "solution": "exercises/delete-and-put/solution.sh",
+      "check": "exercises/delete-and-put/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "substitute-all",
+      "title": "Rename the database",
+      "prompt": "The shop's database was renamed. In `~/lessons/vim-essentials/database.conf`, replace **every** `shopdb_old` with `shopdb` using Vim's substitute command, then save the file.",
+      "hints": [
+        "The substitute command is `:s/old/new/`, and `%` in front applies it to every line.",
+        "Some lines contain the name twice. Without the `g` flag, only the first one on each line is replaced.",
+        "Type `:%s/shopdb_old/shopdb/g`, press Return, then `:wq`."
+      ],
+      "setup": "exercises/substitute-all/setup.sh",
+      "solution": "exercises/substitute-all/solution.sh",
+      "check": "exercises/substitute-all/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

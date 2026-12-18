@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-environment.tmux",
+  "title": "Terminal multiplexing with tmux",
+  "level": "intermediate",
+  "module": "shell-environment",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "tmux(1), tmux 3.4, Ubuntu 24.04 — DEFAULT KEY BINDINGS, CLIENTS AND SESSIONS, WINDOWS AND PANES, FORMATS, default-command", "url": "https://manpages.ubuntu.com/manpages/noble/man1/tmux.1.html" },
+    { "title": "tmux wiki — Getting Started", "url": "https://github.com/tmux/tmux/wiki/Getting-Started" },
+    { "title": "tmux 3.4 package in Ubuntu 24.04", "url": "https://packages.ubuntu.com/noble/tmux" }
+  ],
+  "exercises": [
+    {
+      "id": "detached-session",
+      "title": "Leave it running",
+      "prompt": "Start a tmux session called `work`, then **detach** from it so that it keeps running in the background. Check from your ordinary shell, outside tmux.",
+      "hints": [
+        "`tmux new -s work` starts the session and attaches your terminal to it.",
+        "Commands for tmux itself start with the prefix: press Control-B, let go, then press the command key.",
+        "Inside the session, press Control-B and then `d`. `tmux ls` should then list `work`."
+      ],
+      "setup": "exercises/detached-session/setup.sh",
+      "solution": "exercises/detached-session/solution.sh",
+      "check": "exercises/detached-session/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "windows-and-panes",
+      "title": "Windows and panes",
+      "prompt": "Build a tmux session called `lab` with **at least two windows**. Name one of them `logs`, and split that window into **two panes**. Attached or detached doesn't matter.",
+      "hints": [
+        "Start with `tmux new -s lab`. `C-b c` creates a window, and `C-b ,` renames the current one.",
+        "In the `logs` window, `C-b %` splits it left and right, and `C-b \"` splits it top and bottom.",
+        "Or from a shell: `tmux new -d -s lab`, then `tmux new-window -t lab: -n logs`, then `tmux split-window -t lab:logs`."
+      ],
+      "setup": "exercises/windows-and-panes/setup.sh",
+      "solution": "exercises/windows-and-panes/solution.sh",
+      "check": "exercises/windows-and-panes/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "network-tools.file-transfer",
+  "title": "Copying files over the network",
+  "level": "advanced",
+  "module": "network-tools",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "scp(1), Ubuntu 24.04 (OpenSSH 9.6p1): -r, -p, -P, -O; SFTP protocol by default since OpenSSH 9.0", "url": "https://manpages.ubuntu.com/manpages/noble/man1/scp.1.html" },
+    { "title": "OpenSSH 9.0 release notes: scp switches to the SFTP protocol", "url": "https://www.openssh.com/txt/release-9.0" },
+    { "title": "sftp(1): interactive commands, -b batch mode, the - and @ prefixes", "url": "https://man.openbsd.org/sftp.1" },
+    { "title": "rsync(1) 3.2.7+: -a, -v, -z, -n, --delete, --progress, -e, the trailing slash on the source", "url": "https://download.samba.org/pub/rsync/rsync.1" },
+    { "title": "ssh(1) and ssh_config(5): host aliases used by scp, sftp and rsync", "url": "https://manpages.ubuntu.com/manpages/noble/man5/ssh_config.5.html" }
+  ],
+  "exercises": [
+    {
+      "id": "round-trip",
+      "title": "There and back again",
+      "prompt": "Copy `~/lessons/file-transfer/payload.bin` to your **home directory on `peer`** with `scp`. Then copy it back from `peer` as `~/lessons/file-transfer/returned.bin`. The check compares SHA-256 checksums on both sides.",
+      "hints": [
+        "A remote path is `host:path`, and `peer:` alone means your home directory there.",
+        "Go to `~/lessons/file-transfer` first, then `scp payload.bin peer:`.",
+        "Bring it back with `scp peer:payload.bin returned.bin`."
+      ],
+      "setup": "exercises/round-trip/setup.sh",
+      "solution": "exercises/round-trip/solution.sh",
+      "check": "exercises/round-trip/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "sftp-batch",
+      "title": "A batch upload",
+      "prompt": "Write an sftp batch file `~/lessons/file-transfer/upload.sftp` that creates a directory `reports` in your home directory on `peer` (without stopping if it already exists) and uploads `report.txt` into it. Run it with `sftp -b`.",
+      "hints": [
+        "A batch file holds one sftp command per line, such as `mkdir` and `put`.",
+        "Prefix `mkdir` with `-` so that an existing `reports` directory doesn't stop the batch, and give `put` a destination: `put report.txt reports/`.",
+        "Put the lines `-mkdir reports` and `put report.txt reports/` in `upload.sftp`, then run `sftp -b upload.sftp peer` from `~/lessons/file-transfer`."
+      ],
+      "setup": "exercises/sftp-batch/setup.sh",
+      "solution": "exercises/sftp-batch/solution.sh",
+      "check": "exercises/sftp-batch/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "rsync-mirror",
+      "title": "Mirror a website",
+      "prompt": "Use `rsync` to copy the **contents** of `~/lessons/file-transfer/site` to a directory `public` in your home directory on `peer`, so that `peer` has `~/public/index.html`, `~/public/css/style.css` and so on (not `~/public/site/…`).",
+      "hints": [
+        "`rsync -a` copies recursively and keeps permissions and times. `-v` and `--progress` show what it does.",
+        "A trailing slash on the source copies the directory's contents rather than the directory itself.",
+        "From `~/lessons/file-transfer`, run `rsync -av --progress site/ peer:public/`."
+      ],
+      "setup": "exercises/rsync-mirror/setup.sh",
+      "solution": "exercises/rsync-mirror/solution.sh",
+      "check": "exercises/rsync-mirror/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

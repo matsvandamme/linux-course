@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-scripting.conditions",
+  "title": "Conditions and exit status",
+  "level": "intermediate",
+  "module": "shell-scripting",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Exit Status; Lists of Commands; Conditional Constructs (if, case, ((…)), [[…]]); Bash Conditional Expressions; Pattern Matching", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "bash(1) for bash 5.2, as installed in the course image (man bash)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "POSIX.1-2024 — test utility (argument-count rules, string and integer primaries, exit status)", "url": "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html" },
+    { "title": "grep(1) — exit status 0, 1 and 2", "url": "https://manpages.ubuntu.com/manpages/noble/man1/grep.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "classify-path",
+      "title": "What is this path?",
+      "prompt": "Write the executable bash script `~/lessons/conditions/classify.sh`. Given exactly one path, it prints one word: `missing` if nothing exists there (then exits with status **1**), `directory` for a directory, `empty` for an empty regular file, `file` for a regular file with content, or `other` for anything else that exists, such as `/dev/null`. Symlinks count as what they point to. With no argument or more than one, it prints a usage message on standard error and exits with status **2**.",
+      "hints": [
+        "Check the argument count first with `$#`. Then test in this order: `-e`, `-d`, then the regular-file cases, then `other`.",
+        "An empty regular file is `-f` but not `-s`. Use `[[ ]]`, or quote every variable inside `[ ]`: the check uses names with spaces.",
+        "`if [ $# -ne 1 ]; then echo \"usage: classify.sh PATH\" >&2; exit 2; fi`, then an `if`/`elif` chain on `[[ ! -e $1 ]]`, `[[ -d $1 ]]`, `[[ -f $1 && ! -s $1 ]]` and `[[ -f $1 ]]`, with `else` for `other`. Remember `exit 1` after `missing`."
+      ],
+      "setup": "exercises/classify-path/setup.sh",
+      "solution": "exercises/classify-path/solution.sh",
+      "check": "exercises/classify-path/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "version-regex",
+      "title": "Validate a version number",
+      "prompt": "Write the executable bash script `~/lessons/conditions/semver.sh`. When its argument is a version of exactly three dot-separated whole numbers, such as `1.22.3`, it prints `major=1 minor=22 patch=3` and exits with status 0. For anything else (`10.4`, `1.2.3.4`, `v1.2.3`, an empty or missing argument…) it prints `invalid version: ` followed by the argument on **standard error**, prints nothing on standard output, and exits with status 1.",
+      "hints": [
+        "Use `[[ $1 =~ $re ]]` with the regex in a variable, and read the numbers from `BASH_REMATCH`.",
+        "Anchor the regex with `^` and `$` so nothing else may surround the version, and escape the dots as `\\.`, or `1x2x3` would match too.",
+        "`re='^([0-9]+)\\.([0-9]+)\\.([0-9]+)$'`, then on a match `echo \"major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}\"`; otherwise `echo \"invalid version: $1\" >&2` and `exit 1`."
+      ],
+      "setup": "exercises/version-regex/setup.sh",
+      "solution": "exercises/version-regex/solution.sh",
+      "check": "exercises/version-regex/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "file-type",
+      "title": "Sort files with case",
+      "prompt": "Write the executable bash script `~/lessons/conditions/filetype.sh` that uses `case` to classify the file name given as its argument by its extension, ignoring upper and lower case: `image` for `.jpg`, `.jpeg`, `.png` and `.gif`; `text` for `.txt` and `.md`; `archive` for `.tar.gz`, `.tgz` and `.zip`; and `unknown` for everything else. It always exits with status 0.",
+      "hints": [
+        "A `case` clause can list several patterns separated by `|`, such as `*.jpg | *.png)`. End with a `*)` clause for `unknown`.",
+        "Lower-case the name before matching with `${1,,}`, so that `Photo.JPG` matches `*.jpg`.",
+        "`case ${1,,} in *.jpg | *.jpeg | *.png | *.gif) echo image ;; *.txt | *.md) echo text ;; *.tar.gz | *.tgz | *.zip) echo archive ;; *) echo unknown ;; esac`, spread over several lines."
+      ],
+      "setup": "exercises/file-type/setup.sh",
+      "solution": "exercises/file-type/solution.sh",
+      "check": "exercises/file-type/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

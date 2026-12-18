@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "namespaces-and-cgroups.unshare",
+  "title": "Creating namespaces",
+  "level": "expert",
+  "module": "namespaces-and-cgroups",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "sys-admin",
+    "capabilities": [
+      "SYS_ADMIN"
+    ]
+  },
+  "sources": [
+    {
+      "title": "unshare(1): --fork, --pid, --mount-proc, --map-root-user, --propagation, --time options",
+      "url": "https://man7.org/linux/man-pages/man1/unshare.1.html"
+    },
+    {
+      "title": "nsenter(1)",
+      "url": "https://man7.org/linux/man-pages/man1/nsenter.1.html"
+    },
+    {
+      "title": "namespaces(7): /proc/pid/ns, pid_for_children, namespace lifetime",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+    },
+    {
+      "title": "pid_namespaces(7): the first process is init; fork fails with ENOMEM after it exits",
+      "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html"
+    },
+    {
+      "title": "user_namespaces(7): uid_map, gid_map, capabilities inside a user namespace",
+      "url": "https://man7.org/linux/man-pages/man7/user_namespaces.7.html"
+    },
+    {
+      "title": "mount_namespaces(7)",
+      "url": "https://man7.org/linux/man-pages/man7/mount_namespaces.7.html"
+    },
+    {
+      "title": "time_namespaces(7): timens_offsets",
+      "url": "https://man7.org/linux/man-pages/man7/time_namespaces.7.html"
+    },
+    {
+      "title": "Docker docs: Seccomp security profiles for Docker (unshare, clone and setns are gated by CAP_SYS_ADMIN)",
+      "url": "https://docs.docker.com/engine/security/seccomp/"
+    },
+    {
+      "title": "Linux kernel source: fs/namespace.c, mount_too_revealing()",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/fs/namespace.c"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "pid-one",
+      "title": "Process number one",
+      "prompt": "Read the number in `~/lessons/unshare/pid-sleep.txt`. Leave `sleep N` running (with N that number) **as PID 1 of a new PID namespace**. Then press **Check**.",
+      "hints": [
+        "You need a new PID namespace and `--fork`: the first process forked into it becomes PID 1. Use `sudo unshare --pid --fork ...`.",
+        "Add `--mount-proc` so that `ps` and `/proc` inside match the new namespace.",
+        "`sudo unshare --pid --fork --mount-proc sleep N &` (with the real number). To confirm, `ps -e -o pid,args | grep 'sleep N'` still shows its outside PID, but the process itself would say it is PID 1."
+      ],
+      "setup": "exercises/pid-one/setup.sh",
+      "solution": "exercises/pid-one/solution.sh",
+      "check": "exercises/pid-one/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "userns-root",
+      "title": "Root without being root",
+      "prompt": "Read the number in `~/lessons/unshare/user-sleep.txt`. Leave `sleep N` running (with N that number) inside a **new user namespace** where your user is mapped to `root`. Do it **without `sudo`**. Then press **Check**.",
+      "hints": [
+        "`unshare` has a shortcut flag that creates a user namespace and maps your own user to root inside it.",
+        "That flag is `-r` (`--map-root-user`). The process is still owned by `learner` outside the namespace.",
+        "`unshare -r sleep N &` with the real number. `cat /proc/<pid>/uid_map` shows `0 1000 1`: inside id 0 is outside id 1000, a range of one."
+      ],
+      "setup": "exercises/userns-root/setup.sh",
+      "solution": "exercises/userns-root/solution.sh",
+      "check": "exercises/userns-root/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "own-uts",
+      "title": "A hostname of its own",
+      "prompt": "Read the hostname in `~/lessons/unshare/uts-hostname.txt`. Leave a long-running process running **in its own UTS namespace** whose hostname is that name, while the container's own hostname stays unchanged. Then press **Check**.",
+      "hints": [
+        "Creating a namespace needs privilege in this lab: use `sudo unshare --uts ...`. Add `--fork` so that you can run a long command in the namespace.",
+        "The new namespace starts with a copy of the old hostname, and you change it from inside: `hostname NAME`. Then `exec sleep 3600` keeps the namespace alive, because a namespace lives as long as a process is in it.",
+        "Start it in the background so your terminal stays free: `sudo unshare --uts --fork sh -c 'hostname NAME; exec sleep 3600' &` (replace NAME)."
+      ],
+      "setup": "exercises/own-uts/setup.sh",
+      "solution": "exercises/own-uts/solution.sh",
+      "check": "exercises/own-uts/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

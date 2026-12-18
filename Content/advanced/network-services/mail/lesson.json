@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "network-services.mail",
+  "title": "Local mail",
+  "level": "advanced",
+  "module": "network-services",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "postconf(5), Postfix 3.8 manual page in the course image (mydestination, myhostname, alias_maps, default_transport, inet_interfaces)",
+      "url": "https://www.postfix.org/postconf.5.html"
+    },
+    {
+      "title": "aliases(5), Postfix manual page in the course image (format, newaliases)",
+      "url": "https://www.postfix.org/aliases.5.html"
+    },
+    {
+      "title": "sendmail(1), postqueue(1), postdrop(1) and pickup(8), Postfix manual pages in the course image",
+      "url": "https://www.postfix.org/postqueue.1.html"
+    },
+    {
+      "title": "mail(1), bsd-mailx manual page in the course image (-s, mbox on quit)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/bsd-mailx.1.html"
+    },
+    {
+      "title": "RFC 5321 Simple Mail Transfer Protocol (4.5.1 postmaster)",
+      "url": "https://www.rfc-editor.org/rfc/rfc5321.html"
+    },
+    {
+      "title": "RFC 7208 Sender Policy Framework (SPF)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7208.html"
+    },
+    {
+      "title": "RFC 6376 DomainKeys Identified Mail (DKIM) Signatures",
+      "url": "https://www.rfc-editor.org/rfc/rfc6376.html"
+    },
+    {
+      "title": "RFC 7489 Domain-based Message Authentication, Reporting, and Conformance (DMARC)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7489.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "mail-yourself",
+      "title": "Mail yourself",
+      "prompt": "Start Postfix and send a message to yourself (`learner`) with the subject **Postfix works**, so that it's delivered to your mailbox, `/var/mail/learner`.",
+      "hints": [
+        "Postfix isn't running yet: `sudo postfix start`.",
+        "`mail -s \"subject\" recipient` reads the body from standard input. Pipe something into it, or type the body and finish with Control-D.",
+        "Run `echo hello | mail -s \"Postfix works\" learner`, then `tail /var/mail/learner`."
+      ],
+      "setup": "exercises/mail-yourself/setup.sh",
+      "solution": "exercises/mail-yourself/solution.sh",
+      "check": "exercises/mail-yourself/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "helpdesk-alias",
+      "title": "A helpdesk address",
+      "prompt": "Create a mail alias **`ns-helpdesk`** that delivers to `learner`, make Postfix use it, and send a message to `ns-helpdesk` so that it ends up in `/var/mail/learner`.",
+      "hints": [
+        "Aliases live in `/etc/aliases`, one `name: target` per line. Edit it with `sudo nano /etc/aliases`.",
+        "Postfix reads the database `/etc/aliases.db`, not the text file: rebuild it with `sudo newaliases` after every change.",
+        "Add `ns-helpdesk: learner`, run `sudo newaliases`, then `echo help | mail -s \"Help needed\" ns-helpdesk`."
+      ],
+      "setup": "exercises/helpdesk-alias/setup.sh",
+      "solution": "exercises/helpdesk-alias/solution.sh",
+      "check": "exercises/helpdesk-alias/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

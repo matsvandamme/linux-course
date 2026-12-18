@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "systemd.managing-services",
+  "title": "Managing services",
+  "level": "advanced",
+  "module": "systemd",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "systemd", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "systemctl(1): start, stop, restart, reload, reload-or-restart, enable, disable, mask, unmask, --now", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" },
+    { "title": "systemd.unit(5): [Install] section, WantedBy= and .wants/ directories", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html" },
+    { "title": "systemd.service(5): ExecReload=, Type=simple start semantics", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html" },
+    { "title": "systemd.socket(5): socket activation", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.socket.html" },
+    { "title": "nginx Beginner's Guide: reloading configuration and rollback on errors", "url": "https://nginx.org/en/docs/beginners_guide.html" },
+    { "title": "Ubuntu 24.04 (noble) systemctl(1) manual page", "url": "https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "reload-nginx",
+      "title": "Reload, don't restart",
+      "prompt": "nginx is running, and a new site has just been added in `/etc/nginx/conf.d/sd-status.conf` (it listens on port 8080). Make nginx use it **without restarting**: nginx's main process must keep its PID.",
+      "hints": [
+        "Check the configuration first with `sudo nginx -t`.",
+        "`systemctl reload` asks a running service to re-read its configuration; `restart` replaces its processes.",
+        "Run `sudo systemctl reload nginx`, then `curl -s localhost:8080`. If you restarted by mistake, use Reset Lesson to get a fresh starting point."
+      ],
+      "setup": "exercises/reload-nginx/setup.sh",
+      "solution": "exercises/reload-nginx/solution.sh",
+      "check": "exercises/reload-nginx/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "enable-dnsmasq",
+      "title": "Now and at every boot",
+      "prompt": "dnsmasq, a small DNS and DHCP server, is installed but disabled and stopped. Make it run **now** and start **at every boot**.",
+      "hints": [
+        "Running now and starting at boot are two separate switches.",
+        "`enable` creates the boot-time symlink; `start` runs it now. One option does both at once.",
+        "Run `sudo systemctl enable --now dnsmasq`."
+      ],
+      "setup": "exercises/enable-dnsmasq/setup.sh",
+      "solution": "exercises/enable-dnsmasq/solution.sh",
+      "check": "exercises/enable-dnsmasq/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "mask-postfix",
+      "title": "Never start this",
+      "prompt": "postfix is running, but this machine must never run a mail server. Stop postfix and make sure **nothing** can start it again, not even `systemctl start`.",
+      "hints": [
+        "`disable` only removes the boot-time link; a disabled service can still be started by hand.",
+        "Masking links the unit to `/dev/null`. It doesn't stop a running service unless you ask it to.",
+        "Run `sudo systemctl mask --now postfix`."
+      ],
+      "setup": "exercises/mask-postfix/setup.sh",
+      "solution": "exercises/mask-postfix/solution.sh",
+      "check": "exercises/mask-postfix/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

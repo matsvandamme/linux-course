@@ -1,0 +1,41 @@
+{
+  "configurations": [
+    {
+      "id": "4C0E3F6E-7B1A-4C55-9E7B-6A2B9A1C1D01",
+      "name": "Default",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {},
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:Packages/LinuxCourseKit",
+        "identifier": "CourseKitTests",
+        "name": "CourseKitTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Packages/LinuxCourseKit",
+        "identifier": "ContainerKitTests",
+        "name": "ContainerKitTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Packages/LinuxCourseKit",
+        "identifier": "ProgressKitTests",
+        "name": "ProgressKitTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:Packages/LinuxCourseKit",
+        "identifier": "DesignSystemTests",
+        "name": "DesignSystemTests"
+      }
+    }
+  ],
+  "version": 1
+}

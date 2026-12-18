@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "system-tour.resources",
+  "title": "Memory, disks and CPUs",
+  "level": "beginner",
+  "module": "system-tour",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "free(1), procps-ng 4.0.4 in Ubuntu 24.04: used = total - available", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/free.1.html" },
+    { "title": "proc_meminfo(5), Linux man-pages: MemAvailable", "url": "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html" },
+    { "title": "The /proc filesystem (kernel documentation): meminfo and MemAvailable", "url": "https://docs.kernel.org/filesystems/proc.html" },
+    { "title": "GNU Coreutils manual — df, nproc and numfmt invocation", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "mke2fs(8), e2fsprogs in Ubuntu 24.04: 5% reserved blocks by default", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mke2fs.8.html" },
+    { "title": "lscpu(1), util-linux 2.39 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/lscpu.1.html" },
+    { "title": "lsblk(8), util-linux 2.39 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/lsblk.8.html" },
+    { "title": "Docker documentation — Resource constraints (--memory, --cpus)", "url": "https://docs.docker.com/engine/containers/resource_constraints/" }
+  ],
+  "exercises": [
+    {
+      "id": "read-free",
+      "title": "Read someone else's free",
+      "prompt": "`~/lessons/resources/server-free.txt` holds the output of `free -m` from a made-up web server. How many MiB of memory could new programs on that server still get **without swapping**? Write just the number into `~/lessons/resources/available.txt`.",
+      "hints": [
+        "Open the snapshot with `cat ~/lessons/resources/server-free.txt` and look at the `Mem:` line.",
+        "`free` is memory that holds nothing at all, but that's not everything new programs can use. One column is the kernel's estimate for exactly this question.",
+        "It's the last column, `available`. Write that number with `echo NUMBER > ~/lessons/resources/available.txt`."
+      ],
+      "setup": "exercises/read-free/setup.sh",
+      "solution": "exercises/read-free/solution.sh",
+      "check": "exercises/read-free/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "home-space",
+      "title": "Room at home?",
+      "prompt": "How much space is still available on the filesystem that holds your home directory? Write it the way `df -h` shows it, with its unit (for example `12G`), into `~/lessons/resources/home-avail.txt`.",
+      "hints": [
+        "Give `df` a path to see only the filesystem that holds it.",
+        "Run `df -h ~` and read the `Avail` column, not `Size` or `Used`.",
+        "Write the value with `echo`, for example `echo 12G > ~/lessons/resources/home-avail.txt`, using your own number."
+      ],
+      "setup": "exercises/home-space/setup.sh",
+      "solution": "exercises/home-space/solution.sh",
+      "check": "exercises/home-space/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "count-cpus",
+      "title": "Count the CPUs",
+      "prompt": "Find out how many CPUs you can use on this system and write the number into `~/lessons/resources/cpus.txt`.",
+      "hints": [
+        "One command prints just that number.",
+        "`nproc` prints it, and `lscpu` shows the same number as `CPU(s)`.",
+        "Run `nproc > ~/lessons/resources/cpus.txt`."
+      ],
+      "setup": "exercises/count-cpus/setup.sh",
+      "solution": "exercises/count-cpus/solution.sh",
+      "check": "exercises/count-cpus/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "process-internals.memory-pressure",
+  "title": "Page cache and the OOM killer",
+  "level": "expert",
+  "module": "process-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "limits",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "Linux kernel documentation — Control Group v2: Memory (memory.max, memory.high, memory.low, memory.events, memory.stat, memory.swap.max, memory.oom.group)",
+      "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html"
+    },
+    {
+      "title": "Linux kernel documentation — Overcommit Accounting",
+      "url": "https://docs.kernel.org/mm/overcommit-accounting.html"
+    },
+    {
+      "title": "proc_pid_oom_score_adj(5), Linux man-pages",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_oom_score_adj.5.html"
+    },
+    {
+      "title": "proc_sys_vm(5) — drop_caches, swappiness",
+      "url": "https://man7.org/linux/man-pages/man5/proc_sys_vm.5.html"
+    },
+    {
+      "title": "free(1), procps-ng — buff/cache and available columns",
+      "url": "https://man7.org/linux/man-pages/man1/free.1.html"
+    },
+    {
+      "title": "dd(1), GNU coreutils — iflag=nocache; dd issues posix_fadvise(DONTNEED) (confirmed with strace)",
+      "url": "https://www.gnu.org/software/coreutils/manual/html_node/dd-invocation.html"
+    },
+    {
+      "title": "posix_fadvise(2) — POSIX_FADV_DONTNEED drops clean cached pages",
+      "url": "https://man7.org/linux/man-pages/man2/posix_fadvise.2.html"
+    },
+    {
+      "title": "mincore(2) — which pages of a mapping are resident in memory",
+      "url": "https://man7.org/linux/man-pages/man2/mincore.2.html"
+    },
+    {
+      "title": "syslog(2) — reading the kernel log needs CAP_SYSLOG when dmesg_restrict is 1",
+      "url": "https://man7.org/linux/man-pages/man2/syslog.2.html"
+    },
+    {
+      "title": "Docker documentation — Resource constraints (--memory and swap)",
+      "url": "https://docs.docker.com/engine/containers/resource_constraints/"
+    },
+    {
+      "title": "capabilities(7) — CAP_SYS_RESOURCE and oom_score_adj",
+      "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "hot-and-cold",
+      "title": "Warm the cache",
+      "prompt": "`~/lessons/memory-pressure/data.bin` is a file of random size that was written and then evicted from the page cache, so reading it has to go to disk. Do two things:\n\n1. Read the whole file so it ends up in the page cache.\n2. Note how much the cgroup's `file` counter in `memory.stat` grew while you did, in MiB, and write it into `~/lessons/memory-pressure/cache.txt` as `file_growth_mib=N`.\n\nThe check measures how much of the file is cached, and accepts a growth close to the file's size.",
+      "hints": [
+        "Read the `file` line of `/sys/fs/cgroup/memory.stat` first. It's in bytes.",
+        "`cat data.bin > /dev/null` reads the file and throws the data away; the kernel keeps the pages. Read the counter again afterwards and subtract.",
+        "Divide the difference by 1048576 to get MiB: `echo \"file_growth_mib=$(( (after - before) / 1048576 ))\" > ~/lessons/memory-pressure/cache.txt`."
+      ],
+      "setup": "exercises/hot-and-cold/setup.sh",
+      "solution": "exercises/hot-and-cold/solution.sh",
+      "check": "exercises/hot-and-cold/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "record-an-oom-kill",
+      "title": "Cause and record an OOM kill",
+      "prompt": "Make the kernel OOM-kill a process of yours, and record the evidence in `~/lessons/memory-pressure/oom-evidence.txt`:\n\n```text\nexit_status=N\noom_kill_before=N\noom_kill_after=N\n```\n\n`oom_kill_before` and `oom_kill_after` are the `oom_kill` value in `/sys/fs/cgroup/memory.events` just before and just after your run, and `exit_status` is what the killed process reported. Use a single allocating process that really **touches** its memory. The check reads `memory.events` itself.",
+      "hints": [
+        "This container's ceiling is `memory.max` plus `memory.swap.max`. Read both. Allocate clearly more than their sum, and write to every byte.",
+        "`python3 -c 'b = b\"\\x01\" * (600 << 20)'` fills 600 MiB. Read `$?` right after it; a killed process reports 128 plus the signal number.",
+        "Read `oom_kill` with `grep oom_kill /sys/fs/cgroup/memory.events` (take the line that starts with exactly `oom_kill `) before and after the run, then write the three lines by hand or with `printf`."
+      ],
+      "setup": "exercises/record-an-oom-kill/setup.sh",
+      "solution": "exercises/record-an-oom-kill/solution.sh",
+      "check": "exercises/record-an-oom-kill/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

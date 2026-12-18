@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "process-internals.virtual-memory",
+  "title": "Virtual memory",
+  "level": "expert",
+  "module": "process-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "proc_pid_maps(5), Linux man-pages 6.7 — columns and pseudo-paths",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html"
+    },
+    {
+      "title": "proc_pid_smaps(5) — Rss, Pss, Shared/Private, AnonHugePages",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_smaps.5.html"
+    },
+    {
+      "title": "proc_pid_status(5) — VmSize, VmRSS, RssAnon, RssFile, RssShmem",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    },
+    {
+      "title": "Linux kernel documentation — The /proc filesystem: PSS definition, smaps_rollup",
+      "url": "https://docs.kernel.org/filesystems/proc.html"
+    },
+    {
+      "title": "Linux kernel documentation — Overcommit Accounting (vm.overcommit_memory modes 0, 1, 2)",
+      "url": "https://docs.kernel.org/mm/overcommit-accounting.html"
+    },
+    {
+      "title": "Linux kernel documentation — Concepts overview (virtual memory, pages, anonymous memory)",
+      "url": "https://docs.kernel.org/admin-guide/mm/concepts.html"
+    },
+    {
+      "title": "pmap(1), procps-ng",
+      "url": "https://man7.org/linux/man-pages/man1/pmap.1.html"
+    },
+    {
+      "title": "vdso(7) — the virtual dynamic shared object",
+      "url": "https://man7.org/linux/man-pages/man7/vdso.7.html"
+    },
+    {
+      "title": "Michael Kerrisk, The Linux Programming Interface (No Starch Press, 2010), ch. 6 Processes (memory layout), ch. 7 Memory Allocation, ch. 49 Memory Mappings and ch. 50 Virtual Memory Operations",
+      "url": "https://man7.org/tlpi/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "rss-versus-pss",
+      "title": "RSS versus PSS",
+      "prompt": "`pi-sharer` and its child `pi-twin` both map the same block of shared memory, so the parent's PSS is well below its RSS. Read **pi-sharer**'s figures from `/proc/PID/smaps_rollup` and write them in kB into `~/lessons/virtual-memory/memory.txt`:\n\n```text\nrss_kb=NNN\npss_kb=NNN\n```\n\nThe check recomputes both from the live process and allows a small tolerance.",
+      "hints": [
+        "`pgrep -x pi-sharer` gives the parent's PID (`pi-twin` is the child; don't mix them up).",
+        "`cat /proc/PID/smaps_rollup` has `Rss:` and `Pss:` lines, both in kB.",
+        "`awk '/^Rss:/ { print \"rss_kb=\" $2 } /^Pss:/ { print \"pss_kb=\" $2 }' /proc/$(pgrep -x pi-sharer)/smaps_rollup > ~/lessons/virtual-memory/memory.txt`"
+      ],
+      "setup": "exercises/rss-versus-pss/setup.sh",
+      "solution": "exercises/rss-versus-pss/solution.sh",
+      "check": "exercises/rss-versus-pss/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "lazy-reservation",
+      "title": "Reserved but not used",
+      "prompt": "`pi-reserve` reserved one big block of memory and has touched only the start of it. Find that block and write two numbers, in **MiB** (1 MiB = 1024 kB), into `~/lessons/virtual-memory/reserve.txt`:\n\n```text\nreserved_mib=NNN\ntouched_mib=NNN\n```\n\n`reserved_mib` is the size of its largest mapping; `touched_mib` is how much of that mapping is resident (RSS). Values within 1 MiB are accepted.",
+      "hints": [
+        "`pmap -x $(pgrep -x pi-reserve)` lists its mappings with `Kbytes` and `RSS`; look for the `[ anon ]` line with the biggest size.",
+        "Divide both numbers by 1024 to get MiB. Use the mapping's RSS, not the whole process's.",
+        "`pmap -x PID | sort -k2 -n | tail -3` puts the biggest mappings last. Then `echo` the two lines into `reserve.txt`."
+      ],
+      "setup": "exercises/lazy-reservation/setup.sh",
+      "solution": "exercises/lazy-reservation/solution.sh",
+      "check": "exercises/lazy-reservation/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

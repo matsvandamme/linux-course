@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "logs.journalctl",
+  "title": "The journal",
+  "level": "advanced",
+  "module": "logs",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "systemd",
+    "capabilities": [
+      "SYS_ADMIN"
+    ]
+  },
+  "sources": [
+    {
+      "title": "journalctl(1), systemd 255, Ubuntu 24.04 — filters, -p ranges, -u, -b, -F, output modes, access groups",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/journalctl.1.html"
+    },
+    {
+      "title": "journald.conf(5), systemd 255, Ubuntu 24.04 — Storage= (default auto), SystemMaxUse=, ForwardToSyslog=",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/journald.conf.5.html"
+    },
+    {
+      "title": "journald.conf(5), upstream systemd (latest) — Storage= values",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html"
+    },
+    {
+      "title": "systemd.journal-fields(7) — trusted (underscore) fields such as _PID, _COMM, _SYSTEMD_UNIT",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man7/systemd.journal-fields.7.html"
+    },
+    {
+      "title": "systemd.exec(5) — SyslogIdentifier=, SyslogLevelPrefix= (<N> prefixes on stdout)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/systemd.exec.5.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "find-the-culprit",
+      "title": "Which unit was it?",
+      "prompt": "Three short-lived services, `logs-sensor-north`, `logs-sensor-south` and `logs-sensor-east`, have logged messages, all under the same identifier `sensord`. Find the unit that logged the **most recent** message with priority `crit`, and write its unit name (for example `logs-sensor-west.service`) into `~/lessons/journalctl/culprit.txt`.",
+      "hints": [
+        "Start with `sudo journalctl -p crit`. The short output shows the identifier, `sensord`, not the unit.",
+        "Ask for the fields: `-o verbose`, `-o json` or `-o with-unit` all show `_SYSTEMD_UNIT`. Add `-r -n 1` for just the newest entry.",
+        "Run `sudo journalctl -p crit -r -n 1 -o json | jq -r ._SYSTEMD_UNIT > ~/lessons/journalctl/culprit.txt`."
+      ],
+      "setup": "exercises/find-the-culprit/setup.sh",
+      "solution": "exercises/find-the-culprit/solution.sh",
+      "check": "exercises/find-the-culprit/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "export-warnings",
+      "title": "Export a unit's warnings as JSON",
+      "prompt": "Export every journal entry of the unit `logs-backup.service` with priority `warning` or more severe, in JSON format (one object per entry), to `~/lessons/journalctl/backup-warnings.json`. The check compares your file with the journal itself.",
+      "hints": [
+        "You need three things: a unit filter, a priority filter and an output format.",
+        "`-u logs-backup.service`, `-p warning` and `-o json`. Redirect the output into the file.",
+        "Run `sudo journalctl -u logs-backup.service -p warning -o json > ~/lessons/journalctl/backup-warnings.json`."
+      ],
+      "setup": "exercises/export-warnings/setup.sh",
+      "solution": "exercises/export-warnings/solution.sh",
+      "check": "exercises/export-warnings/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

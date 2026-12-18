@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "archives-and-backups.compression",
+  "title": "Compression tools",
+  "level": "intermediate",
+  "module": "archives-and-backups",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "gzip(1), Ubuntu 24.04 (gzip 1.12)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/gzip.1.html" },
+    { "title": "bzip2(1), Ubuntu 24.04 (bzip2 1.0.8): block sizes and memory", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/bzip2.1.html" },
+    { "title": "xz(1), Ubuntu 24.04 (XZ Utils 5.4.5): presets and memory table", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/xz.1.html" },
+    { "title": "zstd(1), Ubuntu 24.04 (zstd 1.5.5): levels, --keep default", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/zstd.1.html" },
+    { "title": "zip(1), Ubuntu 24.04 (Info-ZIP Zip 3.0)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/zip.1.html" },
+    { "title": "unzip(1) and zipinfo(1), Ubuntu 24.04 (UnZip 6.0)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/unzip.1.html" },
+    { "title": "GNU tar manual: Creating and Reading Compressed Archives", "url": "https://www.gnu.org/software/tar/manual/html_node/gzip.html" },
+    { "title": "tar(1), Ubuntu 24.04 (GNU tar 1.35): -a, -z, -j, -J, --zstd", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/tar.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "keep-original",
+      "title": "Compress, but keep the original",
+      "prompt": "Compress `~/lessons/compression/server.log` with **xz**, so that you end up with `server.log.xz` **and** the original `server.log` next to it.",
+      "hints": [
+        "Like gzip, xz replaces the original file by default.",
+        "Look for the option that keeps the input file. It has the same letter in gzip, bzip2, xz and zstd.",
+        "Run `xz -k ~/lessons/compression/server.log`."
+      ],
+      "setup": "exercises/keep-original/setup.sh",
+      "solution": "exercises/keep-original/solution.sh",
+      "check": "exercises/keep-original/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "zstd-tarball",
+      "title": "A zstd tarball",
+      "prompt": "Create `~/lessons/compression/photos.tar.zst`: a tar archive of the folder `~/lessons/compression/photos`, compressed with **zstd**, with member names that start with `photos/`.",
+      "hints": [
+        "One tar command can archive and compress at once. Work from `~/lessons/compression`.",
+        "Use `--zstd`, or `-a` to let tar choose the compressor from the `.tar.zst` suffix.",
+        "Run `cd ~/lessons/compression` and then `tar -caf photos.tar.zst photos`."
+      ],
+      "setup": "exercises/zstd-tarball/setup.sh",
+      "solution": "exercises/zstd-tarball/solution.sh",
+      "check": "exercises/zstd-tarball/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "unpack-delivery",
+      "title": "A file without an extension",
+      "prompt": "A colleague sent `~/lessons/compression/inbox/delivery`, and the extension got lost on the way. Find out what kind of file it is, then unpack its contents into a new folder `~/lessons/compression/unpacked`, so that `unpacked/report.txt` exists.",
+      "hints": [
+        "`file` identifies a file by its first bytes, whatever its name.",
+        "It's a zip archive, so tar can't read it. `unzip` takes `-d` for the folder to unpack into.",
+        "Run `cd ~/lessons/compression` and then `unzip inbox/delivery -d unpacked`."
+      ],
+      "setup": "exercises/unpack-delivery/setup.sh",
+      "solution": "exercises/unpack-delivery/solution.sh",
+      "check": "exercises/unpack-delivery/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

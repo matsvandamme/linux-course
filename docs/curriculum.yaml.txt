@@ -1,0 +1,149 @@
+# Source of truth for the course outline. One line per lesson: level|module|module title|symbol|module summary|slug|title|env|objectives
+beginner|shell-basics|Shell basics|terminal|Meet the shell, read commands, get help and move around.|meet-the-shell|Meet the shell|STD|Tell apart terminal, shell and prompt; read the prompt; run first commands.
+beginner|shell-basics||||command-anatomy|Commands, options and arguments|STD|Split a command line into command, options and arguments; quote spaces.
+beginner|shell-basics||||getting-help|Getting help|STD|Use --help, man (sections, navigation), man -k/apropos, whatis, help and type.
+beginner|shell-basics||||navigation|Finding your way around|STD|Use pwd, ls and cd with absolute and relative paths, ~, ., .., cd -.
+beginner|shell-basics||||working-faster|Working faster|STD|Use tab completion, history (!!, Ctrl-R) and readline editing keys.
+beginner|system-tour|Getting to know your system|info.circle|Which Linux is this, who is logged in, and what hardware and resources does it have?|os-and-kernel|Which Linux is this?|STD|Identify the distribution and release (/etc/os-release, lsb_release) and the kernel (uname); tell kernel from distribution.
+beginner|system-tour||||users-and-uptime|Who is here and for how long?|STD|Read uptime and load averages; list sessions with who, w, users and last; understand what a login session is.
+beginner|system-tour||||resources|Memory, disks and CPUs|STD|Read free, df -h, nproc, lscpu and lsblk; tell used, free and available memory apart.
+beginner|system-tour||||proc-and-sys|A first look at /proc and /sys|STD|Explore /proc (cpuinfo, meminfo, uptime, per-process folders) and /sys as live views of the kernel, not files on disk.
+beginner|filesystem|The filesystem|folder|The directory tree, listing, managing files, links and finding things.|hierarchy|The directory tree|STD|Know what lives in /etc, /home, /usr, /var, /tmp, /proc, /dev (FHS).
+beginner|filesystem||||listing|Listing in depth|STD|Read ls -l, -a, -h, file types, timestamps; use file and stat.
+beginner|filesystem||||manipulating-files|Creating, copying, moving and deleting|STD|Use mkdir -p, touch, cp -r, mv, rm, rmdir safely; use globs.
+beginner|filesystem||||links|Links and inodes|STD|Create hard and symbolic links; explain inodes; find broken links; readlink.
+beginner|filesystem||||finding-files|Finding files|STD|Search with find (name, type, size, mtime, -exec) and locate commands with which and type -a.
+beginner|files-and-text|Files and text|doc.text|Read, edit, search, slice and compare text files.|reading-files|Reading files|STD|Use cat, less, head, tail -n, tail -f.
+beginner|files-and-text||||editing|Editing with nano|STD|Open, edit, search and save files in nano; know its key shortcuts.
+beginner|files-and-text||||vim-essentials|Vim essentials|STD|Move between vim's modes; move, edit, delete, yank and put; search and replace; save and quit; vimtutor.
+beginner|files-and-text||||grep|Searching text with grep|STD|Use grep -i, -n, -r, -v, -c, -w and basic regular expressions.
+beginner|files-and-text||||text-tools|Counting, sorting and slicing|STD|Use wc, sort (-n, -r, -k, -t), uniq -c, cut and tr.
+beginner|files-and-text||||comparing-files|Comparing and patching files|STD|Compare with diff, diff -u and cmp; create and apply a patch with patch.
+beginner|permissions|Permissions|lock|Owners, groups, permission bits, chmod, sudo and special bits.|ownership|Users, groups and ownership|STD|Use id and groups; read owner and group in ls -l; why root is special.
+beginner|permissions||||permission-bits|Reading permission bits|STD|Read rwx for user/group/other; what r, w, x mean for directories vs files.
+beginner|permissions||||chmod|Changing permissions with chmod|STD|Use symbolic and octal modes; choose sensible permissions.
+beginner|permissions||||chown-and-sudo|Ownership and sudo|STD|Use chown and chgrp; run single commands as root with sudo.
+beginner|permissions||||special-bits|umask and special bits|STD|Predict modes from umask; setuid, setgid directories, sticky /tmp; find setuid binaries.
+intermediate|processes|Processes|cpu|PIDs, monitoring, signals, job control, priorities and limits.|what-is-a-process|What is a process?|STD|PIDs, PPIDs and the process tree; ps aux, ps -ef, --forest, pstree.
+intermediate|processes||||monitoring|Watching processes|STD|Read top and htop; inspect /proc/<pid>; find what uses a file with lsof.
+intermediate|processes||||signals|Signals|STD|kill, pkill, killall, pgrep; SIGTERM vs SIGKILL vs SIGINT vs SIGHUP.
+intermediate|processes||||job-control|Job control|STD|&, Ctrl-Z, jobs, fg, bg, nohup, disown.
+intermediate|processes||||priorities-and-limits|Priorities and resource limits|STD|nice and renice; ulimit and prlimit; limits.conf.
+intermediate|pipes-and-redirection|Pipes and redirection|arrow.triangle.branch|Streams, pipelines, substitution, here-docs and command lists.|streams|Standard streams|STD|stdin, stdout, stderr; >, >>, 2>, 2>&1, &>, /dev/null.
+intermediate|pipes-and-redirection||||pipes|Pipes and filters|STD|Build pipelines; tee; pipefail and PIPESTATUS.
+intermediate|pipes-and-redirection||||substitution-and-xargs|Command substitution and xargs|STD|$( ); xargs, -0 with find -print0, -n and -I.
+intermediate|pipes-and-redirection||||heredocs|Here-docs and process substitution|STD|<<EOF, <<-, <<<, <( ) and >( ).
+intermediate|pipes-and-redirection||||command-lists|Combining commands|STD|Sequencing with ;, && and OR lists, negation with !; grouping with { } and subshells ( ); exit statuses.
+intermediate|text-processing|Regular expressions and text processing|textformat|Regular expressions, sed, awk and tools for structured data.|regex-basics|Regular expressions|STD|Anchors, classes, quantifiers and groups in POSIX basic regular expressions.
+intermediate|text-processing||||extended-regex|Extended regular expressions|STD|ERE with grep -E, alternation, back-references, grep -o, -P differences.
+intermediate|text-processing||||sed|Editing streams with sed|STD|Substitute, address lines and ranges, delete, insert, in-place edits with backups.
+intermediate|text-processing||||awk|Programming with awk|STD|Fields, patterns, BEGIN/END, variables, arrays and printf; mawk vs gawk.
+intermediate|text-processing||||structured-data|Structured data: CSV, columns and JSON|STD|join, paste, comm, column, sort -t; query JSON with jq.
+intermediate|archives-and-backups|Archives, compression and backups|archivebox|tar, compression, rsync backups and disk images.|tar|Archives with tar|STD|Create, list, extract and append archives; preserve permissions; exclude paths.
+intermediate|archives-and-backups||||compression|Compression tools|STD|gzip, bzip2, xz, zstd, zip; trade-offs; compressed tar archives.
+intermediate|archives-and-backups||||rsync-backups|Backups with rsync|STD|Mirror with rsync -a, --delete, dry runs, hard-link snapshots with --link-dest.
+intermediate|archives-and-backups||||disk-images|Disk images and verified restores|STD|dd, block sizes, sparse files, checksums and testing a restore.
+intermediate|package-management|Package management|shippingbox|apt, dpkg, repositories, software outside apt and shared libraries.|apt-basics|apt basics|STD|apt update/search/show/install/remove/purge; upgrade vs index refresh.
+intermediate|package-management||||dpkg-queries|Querying installed packages|STD|dpkg -l, -L, -S, apt-cache policy, apt-mark.
+intermediate|package-management||||repositories|Repositories and sources|STD|Read deb822 ubuntu.sources; components, pockets, Signed-By; other distributions' package systems.
+intermediate|package-management||||beyond-apt|Software outside apt|STD|Install a local .deb; build from a source tarball with make into /usr/local.
+intermediate|package-management||||shared-libraries|Shared libraries|STD|ldd, ld.so.conf.d, ldconfig, LD_LIBRARY_PATH; fix a missing library.
+intermediate|users-and-groups|Users and groups|person.2|Account databases, users, groups, sudo, su, password policy and ACLs.|account-files|The account databases|STD|Read /etc/passwd, /etc/group, /etc/shadow; getent.
+intermediate|users-and-groups||||managing-users|Managing users|STD|adduser/useradd, usermod, passwd, deluser/userdel.
+intermediate|users-and-groups||||managing-groups|Managing groups|STD|groupadd, usermod -aG, gpasswd; when membership takes effect.
+intermediate|users-and-groups||||sudoers|sudo and sudoers|STD|Drop-ins in /etc/sudoers.d; visudo -c; least privilege rules.
+intermediate|users-and-groups||||switching-users|Switching users|STD|su -, sudo -u, sudo -i; login vs non-login shells.
+intermediate|users-and-groups||||password-policy|Passwords, aging and PAM|STD|chage, /etc/login.defs, password hashes, PAM stacks and pam_pwquality.
+intermediate|users-and-groups||||acls|Access control lists|STD|setfacl, getfacl, masks and default ACLs.
+intermediate|shell-environment|Shell environment|slider.horizontal.3|Variables, startup files, aliases, functions, prompts and tmux.|environment-variables|Environment variables|STD|Shell vs environment variables; export, env, PATH.
+intermediate|shell-environment||||startup-files|Startup files|STD|Which files bash reads (profile, bashrc, bash_logout) for login and interactive shells.
+intermediate|shell-environment||||aliases-and-functions|Aliases and functions|STD|Define, persist and inspect aliases and shell functions; when to use which.
+intermediate|shell-environment||||prompt-and-readline|Prompt and readline|STD|Customise PS1 escapes; configure readline with ~/.inputrc.
+intermediate|shell-environment||||tmux|Terminal multiplexing with tmux|STD|Sessions, windows, panes; detach and reattach.
+intermediate|shell-scripting|Shell scripting|scroll|Scripts, expansion, conditions, loops, functions and robust scripts.|first-script|Your first script|STD|Shebang, chmod +x, PATH; running vs sourcing.
+intermediate|shell-scripting||||expansion|Variables, quoting and expansion|STD|Quoting rules, parameter expansion, arithmetic and arrays.
+intermediate|shell-scripting||||conditions|Conditions and exit status|STD|$?, [[ ]], test, if/elif, case.
+intermediate|shell-scripting||||loops|Loops|STD|for, while read, until; break and continue.
+intermediate|shell-scripting||||functions|Functions|STD|Functions, local variables, arguments and return codes.
+intermediate|shell-scripting||||robust-scripts|Robust scripts|STD|Arguments, getopts, set -euo pipefail, trap, shellcheck.
+advanced|systemd|systemd and services|gearshape.2|Units, services, timers, targets, time and locales.|units|Init and units|SYSD|PID 1, unit types, systemctl list-units and status.
+advanced|systemd||||managing-services|Managing services|SYSD|start/stop/restart/reload/enable/disable/mask.
+advanced|systemd||||writing-units|Writing a service|SYSD|Unit files, ExecStart, Restart=, User=, daemon-reload, systemd-analyze verify.
+advanced|systemd||||timers|Scheduling: timers, cron and at|SYSD|.timer units, crontab, at, OnCalendar and systemd-analyze calendar.
+advanced|systemd||||targets|Targets and dependencies|SYSD|Wants/Requires/After, targets, list-dependencies, systemd-analyze.
+advanced|systemd||||time-and-locale|Time, time zones and locales|SYSD|timedatectl, /etc/localtime, TZ, locale-gen, LANG/LC_*.
+advanced|logs|Logs|list.bullet.rectangle|syslog, the journal, rotation and log analysis.|syslog|Log files and syslog|STD|/var/log, rsyslogd, logger, facilities and severities.
+advanced|logs||||journalctl|The journal|SYSD|journalctl filters, priorities, units, output formats.
+advanced|logs||||logrotate|Log rotation|STD|logrotate configuration, -d and -f.
+advanced|logs||||analysis|Analysing logs|NET|Analyse a real nginx access log from the peer with grep/awk/sort/uniq.
+advanced|hardware|Linux and hardware|memorychip|How the kernel talks to devices: buses, device files, sysfs, interrupts, udev, drivers and firmware.|how-hardware-talks|How Linux talks to hardware|STD|Kernel, drivers and buses; identify devices with lspci, lsusb and lshw; what a virtual machine exposes.
+advanced|hardware||||device-files|Device files|STD|Block vs character devices, major/minor numbers, /dev, mknod, null/zero/random/tty.
+advanced|hardware||||sysfs|Devices in /sys|STD|/sys/class, /sys/block, /sys/bus; device attributes; udevadm info.
+advanced|hardware||||interrupts-and-dma|Interrupts, DMA and I/O|STD|What IRQs and DMA are; read interrupt counters in /proc/stat and /sys/kernel/irq; what this VM hides.
+advanced|hardware||||udev|udev and device naming|STD|udev rules syntax, matching attributes, persistent names, udevadm.
+advanced|hardware||||drivers-and-modules|Drivers, modules and firmware|STD|Loadable modules (lsmod, modinfo, modprobe), built-in drivers, firmware files; limits inside a container.
+advanced|hardware||||storage-and-power|Disks, sensors and power|STD|Disk identity and health (lsblk, smartctl), sensors, power supplies and ACPI in /sys; honest VM limits.
+advanced|storage|Storage|externaldrive|Disks, usage, partitions, filesystems, mounting and internals.|overview|Disks and filesystems at a glance|STD|lsblk, df -h, findmnt; block devices, filesystems, mount points.
+advanced|storage||||disk-usage|Disk usage|STD|du, ncdu, find -size; find what fills a disk.
+advanced|storage||||partitions|Partitions|STD|Partition image files with sfdisk/fdisk/parted; GPT vs MBR.
+advanced|storage||||mkfs|Making and checking filesystems|STD|mkfs.ext4/xfs/vfat on image files; dumpe2fs, e2fsck; mkswap.
+advanced|storage||||mounting|Mounting and fstab|CAP:SYS_ADMIN|mount, tmpfs and bind mounts, mount options, /etc/fstab, findmnt --verify.
+advanced|storage||||filesystem-internals|Filesystem internals|STD|Superblock, inodes, journaling, debugfs, extended attributes.
+advanced|networking-fundamentals|Networking fundamentals|network|IP addressing, interfaces, routes, DNS, sockets and configuration.|ip-addressing|IP addresses and subnets|STD|IPv4 and IPv6 notation, CIDR, subnet masks, private ranges, ipcalc.
+advanced|networking-fundamentals||||addresses-and-routes|Interfaces and routes|NET|ip addr, ip route, default gateway, ping.
+advanced|networking-fundamentals||||dns|Name resolution|NET|/etc/hosts, nsswitch, resolv.conf, getent, dig.
+advanced|networking-fundamentals||||sockets|Ports and sockets|NET|TCP/UDP, ports, ss -tulpn, nc listeners.
+advanced|networking-fundamentals||||network-configuration|Network configuration files|STD|netplan, systemd-networkd and resolved configuration; what Docker manages for you.
+advanced|network-tools|Network tools and troubleshooting|antenna.radiowaves.left.and.right|curl, SSH, file transfer, troubleshooting and packet capture.|http|HTTP from the command line|NET|curl and wget: headers, methods, status codes, redirects.
+advanced|network-tools||||ssh|SSH|NET|Keys, ssh-copy-id, ~/.ssh/config, known_hosts.
+advanced|network-tools||||file-transfer|Copying files over the network|NET|scp, sftp, rsync over SSH.
+advanced|network-tools||||troubleshooting|Troubleshooting connectivity|NET|ping, tracepath, mtr, nc; layered diagnosis.
+advanced|network-tools||||packet-capture|Capturing packets|NET|tcpdump filters, reading a capture, seeing a TCP handshake.
+advanced|network-services|Network services|server.rack|Web server, reverse proxy, DNS server, TLS certificates and mail.|web-server|Serving a website with nginx|STD|Install and run nginx, server blocks, document roots, logs, nginx -t.
+advanced|network-services||||reverse-proxy|Reverse proxy|STD|proxy_pass to a backend, headers, upstream errors.
+advanced|network-services||||dns-server|Running a DNS server|STD|dnsmasq records, testing with dig.
+advanced|network-services||||tls-certificates|TLS certificates with OpenSSL|STD|Keys, CSRs, a private CA, signing, inspecting certificates, HTTPS in nginx.
+advanced|network-services||||mail|Local mail|STD|MTA basics with postfix (local only), mail, aliases, the mail queue.
+advanced|security|Security hardening|lock.shield|Least privilege, SSH, firewalls, integrity, auditing and updates.|least-privilege|Least privilege|STD|Audit accounts, sudo rules, setuid files and world-writable files.
+advanced|security||||ssh-hardening|Hardening SSH|NET|sshd_config drop-ins, key-only auth, sshd -t.
+advanced|security||||firewall|Firewalls with nftables and ufw|CAP:NET_ADMIN|nft tables, chains, rules; ufw basics; test from the peer.
+advanced|security||||integrity|Checksums, signatures and GPG|STD|sha256sum -c, baselines, GPG sign and verify.
+advanced|security||||auditing-logins|Auditing logins and privileges|STD|last, lastb, lastlog, faillog, auth.log and sudo logs.
+advanced|security||||updates-and-mac|Updates and mandatory access control|STD|unattended-upgrades, AppArmor profiles and modes; SELinux concepts.
+expert|process-internals|Processes and memory internals|cpu.fill|fork and exec, signals, virtual memory, memory pressure and scheduling.|fork-and-exec|fork, exec and wait|STD|How processes are created; strace -f a shell; exit statuses and wait.
+expert|process-internals||||signals-in-depth|Signals, zombies and orphans|STD|Signal handling and masks, zombies, orphans and reaping, trap.
+expert|process-internals||||virtual-memory|Virtual memory|STD|Address spaces, /proc/<pid>/maps, smaps, pmap, RSS vs VSZ.
+expert|process-internals||||memory-pressure|Page cache and the OOM killer|LIM|Page cache, swap concepts, memory.events, OOM kills.
+expert|process-internals||||scheduling|Scheduling and CPU affinity|STD|CFS, nice, chrt policies, taskset, what needs CAP_SYS_NICE.
+expert|namespaces-and-cgroups|Namespaces and cgroups|square.stack.3d.up|The isolation and resource-control building blocks of containers.|namespaces-intro|Namespaces you're already in|STD|/proc/self/ns, lsns, what a container is isolated from.
+expert|namespaces-and-cgroups||||unshare|Creating namespaces|CAP:SYS_ADMIN|unshare UTS/PID/mount/user namespaces; nsenter.
+expert|namespaces-and-cgroups||||cgroups-intro|cgroup v2 hierarchy|LIM|/sys/fs/cgroup, cpu.max, memory.max, pids.max.
+expert|namespaces-and-cgroups||||cgroup-limits|Limits in action|LIM|Hit pids and memory limits; read memory.events and pids.events.
+expert|namespaces-and-cgroups||||cgroup-create|Creating cgroups|CAP:SYS_ADMIN|Create a child cgroup, move a process, limit CPU, measure.
+expert|performance|Performance and tracing|speedometer|A method for performance work, CPU, memory, I/O and tracing.|method|A method for performance work|STD|The USE method; load averages vs CPU usage.
+expert|performance||||cpu-and-memory|CPU and memory|LIM|stress-ng, top, vmstat, mpstat, pidstat, free.
+expert|performance||||io|Disk I/O|STD|iostat, pidstat -d, dd and fio.
+expert|performance||||strace|Tracing system calls|STD|strace -f -e -c -p; diagnose a failing program.
+expert|performance||||perf-and-ebpf|perf and eBPF|STD|Sampling profilers and eBPF concepts; what this VM allows.
+expert|building-and-debugging|Building and debugging software|hammer|Compiling, make, ELF and linking, gdb, core dumps and valgrind.|compiling-c|Compiling a C program|STD|Preprocess, compile, assemble and link with gcc; warnings and optimisation.
+expert|building-and-debugging||||make|Build automation with make|STD|Makefile rules, targets, prerequisites, variables and incremental builds.
+expert|building-and-debugging||||elf-and-linking|ELF files and linking|STD|readelf, nm, objdump, ldd; static vs dynamic linking.
+expert|building-and-debugging||||gdb|Debugging with gdb|STD|Breakpoints, stepping, backtraces and inspecting variables.
+expert|building-and-debugging||||core-dumps-and-valgrind|Core dumps and memory errors|STD|ulimit -c, core files, post-mortem gdb; valgrind memcheck.
+expert|kernel-and-boot|Kernel and boot basics|power|Kernel and user space, sysctl, the boot process and initramfs.|kernel-and-userspace|Kernel and user space|STD|The syscall boundary; uname, /proc/version; containers share the host kernel.
+expert|kernel-and-boot||||sysctl|sysctl and /proc/sys|STD|Read parameters, persistence in /etc/sysctl.d, namespaced parameters.
+expert|kernel-and-boot||||boot-process|How Linux boots|STD|Firmware/UEFI, GRUB, kernel command line, initramfs, init; what this VM shows.
+expert|kernel-and-boot||||initramfs|Building an initramfs|STD|Build and inspect an initramfs with BusyBox and cpio; lsinitramfs.
+expert|advanced-networking|Advanced networking|point.3.connected.trianglepath.dotted|Network namespaces, veth, bridges, routing, NAT and traffic control.|network-namespaces|Network namespaces and veth pairs|CAP:NET_ADMIN+SYS_ADMIN|ip netns, veth pairs, addressing two namespaces.
+expert|advanced-networking||||bridges|Bridges|CAP:NET_ADMIN+SYS_ADMIN|Linux bridges connecting several namespaces.
+expert|advanced-networking||||routing-and-nat|Routing and NAT|CAP:NET_ADMIN+SYS_ADMIN|ip_forward, routes between namespaces, masquerading with nftables.
+expert|advanced-networking||||traffic-control|Traffic control|CAP:NET_ADMIN+SYS_ADMIN|tc qdiscs; add delay and loss with netem; measure the effect.
+expert|security-internals|Security internals|checkmark.shield|Capabilities, seccomp, Linux security modules and privilege escalation.|capabilities|Capabilities|STD|Capability sets, capsh --decode, file capabilities with setcap/getcap.
+expert|security-internals||||seccomp|seccomp|STD|What seccomp filters are; Seccomp status in /proc; Docker's default profile.
+expert|security-internals||||lsm|Linux security modules|STD|AppArmor and SELinux concepts; reading profiles; what the VM supports.
+expert|security-internals||||privilege-escalation|Privilege escalation pitfalls|STD|Dangerous setuid files, PATH hijacking, writable scripts run by root, sudo misconfigurations; how to audit.
+expert|containers|Containers from first principles|cube|Build a container by hand from rootfs, namespaces and layers.|container-is-a-process|A container is a process|STD|Namespaces, cgroups, capabilities and rootfs observed in your own container.
+expert|containers||||rootfs|Building a root filesystem|STD|A BusyBox rootfs and chroot.
+expert|containers||||by-hand|A container by hand|CAP:SYS_ADMIN|unshare + chroot + /proc into a working container.
+expert|containers||||images-and-layers|Images and layers|CAP:SYS_ADMIN|Build an OCI image layout by hand; overlayfs copy-up and whiteouts.
+expert|containers||||container-runtimes|Container runtimes|STD|OCI runtime spec, runc and containerd roles, rootless containers and user namespaces.

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "processes.priorities-and-limits",
+  "title": "Priorities and resource limits",
+  "level": "intermediate",
+  "module": "processes",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "nice(1), GNU coreutils 9.4", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/nice.1.html" },
+    { "title": "renice(1), util-linux 2.39 — absolute -n, permissions in NOTES", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/renice.1.html" },
+    { "title": "setpriority(2) — EACCES without CAP_SYS_NICE, EPERM for another user's process, RLIMIT_NICE", "url": "https://man7.org/linux/man-pages/man2/setpriority.2.html" },
+    { "title": "getrlimit(2) — soft and hard limits, CAP_SYS_RESOURCE, RLIMIT_NICE, RLIMIT_NOFILE, prlimit() permission rules, inheritance", "url": "https://man7.org/linux/man-pages/man2/getrlimit.2.html" },
+    { "title": "prlimit(1), util-linux 2.39", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/prlimit.1.html" },
+    { "title": "bash(1), GNU Bash 5.2 — the ulimit builtin", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/bash.1.html" },
+    { "title": "limits.conf(5), Linux-PAM pam_limits", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/limits.conf.5.html" },
+    { "title": "top(1), procps-ng 4.0.4 — PR and NI fields", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/top.1.html" },
+    { "title": "capsh(1), libcap — --has-b", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/capsh.1.html" },
+    { "title": "Docker documentation — default Linux capabilities of containers (runtime privilege)", "url": "https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities" }
+  ],
+  "exercises": [
+    {
+      "id": "nice-the-report",
+      "title": "Be nice to the others",
+      "prompt": "A long batch job called `nightly-report` is running at the default nice value. Without stopping it, make it run at nice value **10**.",
+      "hints": [
+        "Find its PID with `pgrep nightly-report`, and its current value with `ps -o pid,ni,comm -p <PID>`.",
+        "`renice` changes the nice value of a running process. Go straight to 10: you can't come back down.",
+        "Run `renice -n 10 -p $(pgrep nightly-report)`."
+      ],
+      "setup": "exercises/nice-the-report/setup.sh",
+      "solution": "exercises/nice-the-report/solution.sh",
+      "check": "exercises/nice-the-report/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "raise-the-soft-limit",
+      "title": "More room for the indexer",
+      "prompt": "The running process `indexer` was started with a soft limit of only 256 open files. Without restarting it, raise its **soft** open-files limit to its hard limit, 4096.",
+      "hints": [
+        "Look at its limits with `prlimit --pid $(pgrep indexer)` or `cat /proc/$(pgrep indexer)/limits`.",
+        "`prlimit --pid` can change a running process's limits. Leave the hard limit as it is.",
+        "Run `prlimit --pid $(pgrep indexer) --nofile=4096:` (the empty part after the colon keeps the hard limit)."
+      ],
+      "setup": "exercises/raise-the-soft-limit/setup.sh",
+      "solution": "exercises/raise-the-soft-limit/solution.sh",
+      "check": "exercises/raise-the-soft-limit/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "limits-for-logins",
+      "title": "Limits for every login",
+      "prompt": "Create `/etc/security/limits.d/learner.conf` so that every new login session of the user `learner` gets a **soft** limit of 4096 open files and a **hard** limit of 8192.",
+      "hints": [
+        "Each line is `<domain> <type> <item> <value>`: the user, `soft` or `hard`, the item for open files, and the number.",
+        "You need two lines, and root to write in `/etc`: use `sudo nano /etc/security/limits.d/learner.conf`.",
+        "Write the lines `learner soft nofile 4096` and `learner hard nofile 8192`, then test with `sudo -u learner -i bash -c 'ulimit -Sn; ulimit -Hn'`."
+      ],
+      "setup": "exercises/limits-for-logins/setup.sh",
+      "solution": "exercises/limits-for-logins/solution.sh",
+      "check": "exercises/limits-for-logins/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

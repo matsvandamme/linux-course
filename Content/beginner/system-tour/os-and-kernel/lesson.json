@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "system-tour.os-and-kernel",
+  "title": "Which Linux is this?",
+  "level": "beginner",
+  "module": "system-tour",
+  "prerequisites": [],
+  "estimatedMinutes": 14,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "os-release(5), Ubuntu 24.04 (systemd 255)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/os-release.5.html" },
+    { "title": "lsb_release(1), lsb-release-minimal in Ubuntu 24.04: reads /etc/os-release", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/lsb_release.1.html" },
+    { "title": "uname(1), GNU coreutils 9.4 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/uname.1.html" },
+    { "title": "The Linux kernel user's and administrator's guide — What is Linux?", "url": "https://www.kernel.org/doc/html/latest/admin-guide/README.html" },
+    { "title": "Ubuntu 24.04 LTS (Noble Numbat) release notes: Linux 6.8", "url": "https://discourse.ubuntu.com/t/ubuntu-24-04-lts-noble-numbat-release-notes/39890" },
+    { "title": "linux-image-generic in Ubuntu 24.04 (depends on linux-image-6.8.0-…-generic)", "url": "https://packages.ubuntu.com/noble/linux-image-generic" },
+    { "title": "Ubuntu release cycle: six-monthly releases, LTS every two years", "url": "https://ubuntu.com/about/release-cycle" },
+    { "title": "Docker Desktop for Mac: containers run in a lightweight Linux VM", "url": "https://docs.docker.com/desktop/setup/install/mac-permission-requirements/" }
+  ],
+  "exercises": [
+    {
+      "id": "codename",
+      "title": "Name that release",
+      "prompt": "Find this distribution's release **codename**, the value of `VERSION_CODENAME`, and write just that word into `~/lessons/os-and-kernel/codename.txt`.",
+      "hints": [
+        "The codename is listed in `/etc/os-release`, and `lsb_release` can print it too.",
+        "`grep CODENAME /etc/os-release` or `lsb_release -cs` shows it. Then write it with `echo word > file`.",
+        "Run `lsb_release -cs > ~/lessons/os-and-kernel/codename.txt`, or `echo` the word you found into that file."
+      ],
+      "setup": "exercises/codename/setup.sh",
+      "solution": "exercises/codename/solution.sh",
+      "check": "exercises/codename/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "kernel-release",
+      "title": "Kernel, not distribution",
+      "prompt": "Write the **release of the running kernel**, and nothing else, into `~/lessons/os-and-kernel/kernel.txt`.",
+      "hints": [
+        "The distribution's version is the wrong answer here. Ask the kernel itself.",
+        "`uname` has an option for the kernel release. Check `uname --help`.",
+        "Run `uname -r > ~/lessons/os-and-kernel/kernel.txt`."
+      ],
+      "setup": "exercises/kernel-release/setup.sh",
+      "solution": "exercises/kernel-release/solution.sh",
+      "check": "exercises/kernel-release/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

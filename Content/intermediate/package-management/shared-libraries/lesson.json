@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "package-management.shared-libraries",
+  "title": "Shared libraries",
+  "level": "intermediate",
+  "module": "package-management",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "ld.so(8), Ubuntu 24.04: library search order, LD_LIBRARY_PATH, secure-execution mode", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ld.so.8.html" },
+    { "title": "ldconfig(8), Ubuntu 24.04: /etc/ld.so.conf, /etc/ld.so.cache, soname links, -p, -v", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ldconfig.8.html" },
+    { "title": "ldd(1), Ubuntu 24.04: output and the security note", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/ldd.1.html" },
+    { "title": "readelf(1), Ubuntu 24.04: -d, --dynamic", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/readelf.1.html" },
+    { "title": "GCC manual — Link Options: -shared, -l, -L, -Wl", "url": "https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html" },
+    { "title": "Debian Policy Manual §8 — Shared libraries: sonames and ldconfig triggers", "url": "https://www.debian.org/doc/debian-policy/ch-sharedlibs.html" }
+  ],
+  "exercises": [
+    {
+      "id": "ld-library-path",
+      "title": "Consult the oracle",
+      "prompt": "`~/lessons/shared-libraries/oracle/bin/pm-oracle` needs `libpmoracle.so.1`, which is in `~/lessons/shared-libraries/oracle/lib`. Without changing any system settings, run the program and save what it prints in `~/lessons/shared-libraries/oracle.txt`.",
+      "hints": [
+        "Run the program first and read the error. `ldd` shows which library is `not found`.",
+        "`LD_LIBRARY_PATH` written in front of a command tells the dynamic linker where else to look, for that command only.",
+        "Run `LD_LIBRARY_PATH=~/lessons/shared-libraries/oracle/lib ~/lessons/shared-libraries/oracle/bin/pm-oracle > ~/lessons/shared-libraries/oracle.txt`."
+      ],
+      "setup": "exercises/ld-library-path/setup.sh",
+      "solution": "exercises/ld-library-path/solution.sh",
+      "check": "exercises/ld-library-path/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "register-library",
+      "title": "Register a library directory",
+      "prompt": "`/opt/pm-banner/bin/pm-banner` fails because its library is in `/opt/pm-banner/lib`, which the dynamic linker doesn't search. Fix it for every user, permanently: register that directory in a file in `/etc/ld.so.conf.d/` and rebuild the linker cache, so that `pm-banner` runs without `LD_LIBRARY_PATH`.",
+      "hints": [
+        "Each `.conf` file in `/etc/ld.so.conf.d/` lists library directories, one per line.",
+        "Create `/etc/ld.so.conf.d/pm-banner.conf` containing the line `/opt/pm-banner/lib`, for example with `sudo nano`.",
+        "Run `sudo ldconfig`, then `ls -l /opt/pm-banner/lib` to see the link it made, and run `/opt/pm-banner/bin/pm-banner`."
+      ],
+      "setup": "exercises/register-library/setup.sh",
+      "solution": "exercises/register-library/solution.sh",
+      "check": "exercises/register-library/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

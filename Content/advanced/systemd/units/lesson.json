@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "systemd.units",
+  "title": "Init and units",
+  "level": "advanced",
+  "module": "systemd",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "systemd", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "systemd(1): concepts, unit types, unit states, signals", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html" },
+    { "title": "systemd.unit(5): unit load paths and precedence, [Unit] and [Install] sections", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html" },
+    { "title": "systemctl(1): list-units, status, is-active, is-enabled, is-system-running, reset-failed", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" },
+    { "title": "systemd-detect-virt(1)", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-detect-virt.html" },
+    { "title": "_exit(2): children are inherited by init or the nearest subreaper", "url": "https://man7.org/linux/man-pages/man2/_exit.2.html" },
+    { "title": "prctl(2): PR_SET_CHILD_SUBREAPER", "url": "https://man7.org/linux/man-pages/man2/prctl.2.html" },
+    { "title": "systemd 255 man pages in Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "whose-process",
+      "title": "Whose process is it?",
+      "prompt": "A program called `sd-whisper` is running on this system. Find out which **unit** started it, and write that unit's name (for example `example.service`) into `~/lessons/units/whisper.txt`.",
+      "hints": [
+        "First find the process ID: `pgrep -a sd-whisper`.",
+        "`systemctl status` accepts a PID as well as a unit name, and its first line names the unit. `ps -o unit= -p <PID>` works too.",
+        "Run `ps -o unit= -p $(pgrep -x sd-whisper) > ~/lessons/units/whisper.txt`."
+      ],
+      "setup": "exercises/whose-process/setup.sh",
+      "solution": "exercises/whose-process/solution.sh",
+      "check": "exercises/whose-process/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "failed-unit",
+      "title": "Find the failed unit",
+      "prompt": "One service on this system has failed. Write its **unit name**, a space and the **exit status** it failed with into `~/lessons/units/failed.txt`, for example `example.service 1`.",
+      "hints": [
+        "`systemctl --failed` lists the units in the failed state.",
+        "`systemctl status <unit>` shows the exit status on the `Main PID:` line, as `status=N`.",
+        "Then run `echo \"<unit> <N>\" > ~/lessons/units/failed.txt` with the name and number you found."
+      ],
+      "setup": "exercises/failed-unit/setup.sh",
+      "solution": "exercises/failed-unit/solution.sh",
+      "check": "exercises/failed-unit/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

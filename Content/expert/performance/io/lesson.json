@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "performance.io",
+  "title": "Disk I/O",
+  "level": "expert",
+  "module": "performance",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "iostat(1) — sysstat (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/iostat.1.html"
+    },
+    {
+      "title": "pidstat(1) — sysstat (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/pidstat.1.html"
+    },
+    {
+      "title": "Kernel documentation: I/O statistics fields (/proc/diskstats)",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/iostats.html"
+    },
+    {
+      "title": "fio documentation: command line, job file format, options (direct, ioengine, iodepth, rw, bs, size, runtime)",
+      "url": "https://fio.readthedocs.io/en/latest/fio_doc.html"
+    },
+    {
+      "title": "dd(1): conv=fdatasync, oflag=direct, status=",
+      "url": "https://man7.org/linux/man-pages/man1/dd.1.html"
+    },
+    {
+      "title": "proc_meminfo(5): Dirty, Writeback",
+      "url": "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html"
+    },
+    {
+      "title": "Kernel documentation: PSI, Pressure Stall Information (io.pressure)",
+      "url": "https://www.kernel.org/doc/html/latest/accounting/psi.html"
+    },
+    {
+      "title": "Docker's default seccomp profile (no io_uring_setup in the allow list)",
+      "url": "https://github.com/moby/profiles/blob/main/seccomp/default.json"
+    },
+    {
+      "title": "Brendan Gregg, USE Method: Linux Performance Checklist (storage devices)",
+      "url": "https://www.brendangregg.com/USEmethod/use-linux.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "read-diskstats",
+      "title": "Be iostat",
+      "prompt": "`~/lessons/io/diskstats-before.txt` and `diskstats-after.txt` are two snapshots of `/proc/diskstats`, taken **10 seconds** apart. For the device `vdz` (ignore the other lines), work out what `iostat -x` would report: writes per second (`w_s`), kilobytes written per second (`wkb_s`), the average write latency in milliseconds (`w_await`) and the utilisation in percent (`util`). Write whole numbers to `~/lessons/io/disk-answer.txt` like this:\n\n```text\nw_s=100\nwkb_s=800\nw_await=3\nutil=40\n```",
+      "hints": [
+        "Subtract the *before* line for `vdz` from the *after* line, field by field. After the three name columns come: reads completed, reads merged, sectors read, ms reading, writes completed, writes merged, sectors written, ms writing, I/Os in progress, ms doing I/O, weighted ms.",
+        "`w_s` = change in writes completed / 10. `wkb_s` = change in sectors written * 512 / 1024 / 10. `w_await` = change in ms writing / change in writes completed.",
+        "`util` = change in ms doing I/O / 10000 * 100, since the interval is 10,000 ms."
+      ],
+      "setup": "exercises/read-diskstats/setup.sh",
+      "solution": "exercises/read-diskstats/solution.sh",
+      "check": "exercises/read-diskstats/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "fio-job-file",
+      "title": "Write a fio job",
+      "prompt": "Read the workload description in `~/lessons/io/requirements.txt` (it's different each time) and write a fio job file `~/lessons/io/job.fio` that matches it. The check runs your job for real, so it must work.",
+      "hints": [
+        "A job file has an optional `[global]` section and at least one job section such as `[mytest]`, each followed by `option=value` lines.",
+        "Check your syntax without doing any I/O: `fio --parse-only ~/lessons/io/job.fio`. Then run it: `fio ~/lessons/io/job.fio`.",
+        "Use `ioengine=libaio`, `direct=1`, `rw`, `bs`, `iodepth` and `size` exactly as the brief says, `runtime=N` plus a `time_based` line, and `filename=/home/learner/lessons/io/fio-data.bin`."
+      ],
+      "setup": "exercises/fio-job-file/setup.sh",
+      "solution": "exercises/fio-job-file/solution.sh",
+      "check": "exercises/fio-job-file/check.sh",
+      "timeoutSeconds": 120
+    }
+  ]
+}

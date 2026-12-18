@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-scripting.loops",
+  "title": "Loops",
+  "level": "intermediate",
+  "module": "shell-scripting",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Looping Constructs (for, C-style for, while, until); Bourne Shell Builtins (break, continue, shift)", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "GNU Bash Reference Manual — Pipelines (subshells, lastpipe); Process Substitution; Here Strings; Filename Expansion (nullglob)", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "bash(1) for bash 5.2 — the read builtin (-r, IFS, exit status at end of file)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "ShellCheck wiki — SC2045: Iterating over ls output is fragile. Use globs.", "url": "https://www.shellcheck.net/wiki/SC2045" },
+    { "title": "wc(1) — -l prints the newline counts", "url": "https://manpages.ubuntu.com/manpages/noble/man1/wc.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "retry",
+      "title": "Try, try again",
+      "prompt": "Write the executable bash script `~/lessons/loops/retry.sh`, called as `retry.sh MAX COMMAND [ARG...]`. It runs the command with its arguments, at most MAX times, and stops at the first success. Before each attempt it prints `attempt 1`, `attempt 2` and so on. It exits with status 0 if the command succeeded and 1 if every attempt failed; with a MAX of 0 it makes no attempts and exits with 1. Arguments with spaces must reach the command unchanged.",
+      "hints": [
+        "Save MAX, then `shift` it away: what's left in `\"$@\"` is exactly the command and its arguments.",
+        "Count attempts with `for (( attempt = 1; attempt <= max; attempt++ ))`. Inside, `if \"$@\"; then exit 0; fi` runs the command and stops on success.",
+        "`max=$1; shift`, then the loop that prints `attempt $attempt` and runs `\"$@\"`, and `exit 1` after the loop. Quote `\"$@\"`, or `test -d 'dir with space'` breaks."
+      ],
+      "setup": "exercises/retry/setup.sh",
+      "solution": "exercises/retry/solution.sh",
+      "check": "exercises/retry/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "line-stats",
+      "title": "Line statistics",
+      "prompt": "Write the executable bash script `~/lessons/loops/linestats.sh`. It reads the file given as its argument line by line and prints one line: `lines=N blank=B longest=L`, where N counts every line (including a last line without a newline), B counts the empty lines, and L is the length of the longest line exactly as it appears in the file, leading spaces and backslashes included. An empty file gives `lines=0 blank=0 longest=0`. If the file can't be read, print an error on standard error and exit with status 1.",
+      "hints": [
+        "Use a `while … read … done < \"$file\"` loop and keep three counters. `${#line}` is a line's length.",
+        "`IFS=` keeps leading spaces and `-r` keeps backslashes. `read` fails on a last line without a newline, so add `|| [[ -n $line ]]` to the loop condition.",
+        "`while IFS= read -r line || [[ -n $line ]]; do (( lines += 1 )); [[ -z $line ]] && (( blank += 1 )); (( ${#line} > longest )) && longest=${#line}; done < \"$1\"`, after checking `[[ -r $1 ]]`."
+      ],
+      "setup": "exercises/line-stats/setup.sh",
+      "solution": "exercises/line-stats/solution.sh",
+      "check": "exercises/line-stats/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "fix-total",
+      "title": "Fix the vanishing total",
+      "prompt": "`~/lessons/loops/total.sh` should add up the whole numbers in a file, one per line, and print `total=` followed by the sum. It always prints `total=0`. Fix it so that it prints the right total, also when the file's last line has no newline and when the file is empty.",
+      "hints": [
+        "Run it on a small file and add `echo \"$total\"` inside the loop: the loop *does* add up. So where does the value go?",
+        "The loop is the last part of a pipeline, so it runs in a subshell. Feed the file to the loop with a redirection instead of `cat … |`.",
+        "Remove `cat \"$1\" |` and end the loop with `done < \"$1\"`. To include a last line without a newline, use `while read -r n || [[ -n $n ]]`."
+      ],
+      "setup": "exercises/fix-total/setup.sh",
+      "solution": "exercises/fix-total/solution.sh",
+      "check": "exercises/fix-total/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

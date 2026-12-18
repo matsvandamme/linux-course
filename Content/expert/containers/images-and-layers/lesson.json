@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "containers.images-and-layers",
+  "title": "Images and layers",
+  "level": "expert",
+  "module": "containers",
+  "prerequisites": [],
+  "estimatedMinutes": 24,
+  "environment": {
+    "lab": "sys-admin",
+    "capabilities": [
+      "SYS_ADMIN"
+    ]
+  },
+  "sources": [
+    {
+      "title": "OCI Image Format Specification: image-layout.md (oci-layout, index.json, blobs)",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/image-layout.md"
+    },
+    {
+      "title": "OCI Image Format Specification: manifest.md (config and layers descriptors, layer media types)",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/manifest.md"
+    },
+    {
+      "title": "OCI Image Format Specification: config.md (architecture, os, rootfs.diff_ids)",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/config.md"
+    },
+    {
+      "title": "OCI Image Format Specification: descriptor.md (mediaType, digest, size)",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/descriptor.md"
+    },
+    {
+      "title": "OCI Image Format Specification: layer.md (changesets, whiteouts, applying layers)",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/layer.md"
+    },
+    {
+      "title": "OCI Image Format Specification: media-types.md",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/media-types.md"
+    },
+    {
+      "title": "Linux kernel documentation: Overlay Filesystem (lowerdir, upperdir, workdir, whiteouts, copy up)",
+      "url": "https://docs.kernel.org/filesystems/overlayfs.html"
+    },
+    {
+      "title": "Docker docs: OverlayFS storage driver (how overlay2 uses layers, copy-up and whiteouts)",
+      "url": "https://docs.docker.com/engine/storage/drivers/overlayfs-driver/"
+    },
+    {
+      "title": "mount(8): mounting tmpfs and overlay filesystems",
+      "url": "https://man7.org/linux/man-pages/man8/mount.8.html"
+    },
+    {
+      "title": "tar(1) GNU tar manual: reproducible archives (--sort, --owner, --mtime)",
+      "url": "https://www.gnu.org/software/tar/manual/html_node/Reproducibility.html"
+    },
+    {
+      "title": "Linux kernel source: fs/overlayfs/params.c (\"filesystem on %s not supported as upperdir\")",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/fs/overlayfs/params.c"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "oci-layout",
+      "title": "Build an OCI image",
+      "prompt": "Build an OCI image layout in `~/lessons/images-and-layers/image` with **one layer** that contains the file `/etc/ct-token`, holding the single line from `~/lessons/images-and-layers/token.txt`. The folder needs `oci-layout`, `index.json` and `blobs/sha256/`, with every blob named by its SHA-256, correct `digest` and `size` values in each descriptor, a config whose `architecture` matches this machine (`dpkg --print-architecture`) and whose `rootfs.diff_ids` match the layer.",
+      "hints": [
+        "Make the layer first: put `etc/ct-token` in a folder and pack it with `tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 -C <folder> -cf layer.tar .`.",
+        "Work from the bottom up: layer, then config (it contains the layer's digest as diff_id), then manifest (contains the config's and the layer's digests and sizes), then `index.json` (the manifest's). Hash the final file, then move it to `blobs/sha256/<hash>`.",
+        "With `jq -n --arg ... --argjson ...` you can build each JSON file without typos. The layer's media type is `application/vnd.oci.image.layer.v1.tar`. When you're done, check every blob with `for f in blobs/sha256/*; do sha256sum < $f; done` and compare with the names."
+      ],
+      "setup": "exercises/oci-layout/setup.sh",
+      "solution": "exercises/oci-layout/solution.sh",
+      "check": "exercises/oci-layout/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "overlay-copy-up",
+      "title": "Copy-up and whiteout",
+      "prompt": "`~/lessons/images-and-layers/overlay-task.txt` names a read-only lower layer (`layers/base`) with three files. Mount an **overlay** on `~/lessons/images-and-layers/merged` that uses `layers/base` as `lowerdir`, with an `upperdir` and a `workdir` that you create in the same lesson folder, and **absolute paths** in the options. Then, in the merged view, append the given line to the file to edit and delete the file to remove. Leave the overlay mounted.",
+      "hints": [
+        "Create the empty directories `upper`, `work` and `merged` in `~/lessons/images-and-layers`. The overlay needs all three.",
+        "`sudo mount -t overlay overlay -o lowerdir=<abs>/layers/base,upperdir=<abs>/upper,workdir=<abs>/work <abs>/merged` mounts it. Write the full paths (`$HOME/lessons/images-and-layers/...`), because the mount table records them as typed.",
+        "Make the changes through `merged`, not through `layers/base`: `echo LINE | tee -a merged/<file>` and `rm merged/<file>` (use `sudo` if you get permission errors)."
+      ],
+      "setup": "exercises/overlay-copy-up/setup.sh",
+      "solution": "exercises/overlay-copy-up/solution.sh",
+      "check": "exercises/overlay-copy-up/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

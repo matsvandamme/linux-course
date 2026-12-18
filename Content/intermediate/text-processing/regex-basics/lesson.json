@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "text-processing.regex-basics",
+  "title": "Regular expressions",
+  "level": "intermediate",
+  "module": "text-processing",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "regex(7), Linux man-pages: POSIX.2 regular expressions, basic vs extended, bracket expressions", "url": "https://man7.org/linux/man-pages/man7/regex.7.html" },
+    { "title": "GNU grep manual (3.11) — Regular Expressions: character classes, back-references, basic vs extended, problematic expressions", "url": "https://www.gnu.org/software/grep/manual/grep.html" },
+    { "title": "POSIX.1-2017 Base Definitions, chapter 9 Regular Expressions", "url": "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap09.html" },
+    { "title": "grep(1) for Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/grep.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "valid-codes",
+      "title": "Only the valid codes",
+      "prompt": "`~/lessons/regex-basics/codes.txt` lists product codes, but not all of them are valid. A valid line is **exactly** two upper-case letters, a dash and four digits, such as `KT-0457`, with nothing else on the line. Write every valid line, in its original order, to `~/lessons/regex-basics/valid.txt`.",
+      "hints": [
+        "Look at `codes.txt` first: some lines are almost right, and some have a valid code inside a longer line.",
+        "Use classes and intervals: `[[:upper:]]\\{2\\}` is two capitals and `[[:digit:]]\\{4\\}` four digits. Anchor both ends with `^` and `$`.",
+        "Run `grep '^[[:upper:]]\\{2\\}-[[:digit:]]\\{4\\}$' codes.txt > valid.txt` inside `~/lessons/regex-basics`."
+      ],
+      "setup": "exercises/valid-codes/setup.sh",
+      "solution": "exercises/valid-codes/solution.sh",
+      "check": "exercises/valid-codes/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "doubled-words",
+      "title": "Catch the doubled words",
+      "prompt": "Some lines of `~/lessons/regex-basics/draft.txt` contain a doubled word, a whole word followed by one space and the same word again, as in `to to`. Write exactly those lines, in their original order, to `~/lessons/regex-basics/doubles.txt`. Watch out for look-alikes such as `this is`, which are not doubled words.",
+      "hints": [
+        "A group `\\(…\\)` remembers what it matched, and `\\1` matches the same text again.",
+        "`\\([[:alpha:]][[:alpha:]]*\\) \\1` finds doubled words but also `this is`. Add the word boundaries `\\<` and `\\>`.",
+        "Run `grep '\\<\\([[:alpha:]][[:alpha:]]*\\) \\1\\>' draft.txt > doubles.txt` inside `~/lessons/regex-basics`."
+      ],
+      "setup": "exercises/doubled-words/setup.sh",
+      "solution": "exercises/doubled-words/solution.sh",
+      "check": "exercises/doubled-words/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

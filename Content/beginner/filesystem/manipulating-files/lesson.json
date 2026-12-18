@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "filesystem.manipulating-files",
+  "title": "Creating, copying, moving and deleting",
+  "level": "beginner",
+  "module": "filesystem",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — cp, mv, rm, rmdir, mkdir and touch invocation; Treating / specially", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "GNU Bash Reference Manual — 3.5.8 Filename Expansion and Pattern Matching", "url": "https://www.gnu.org/software/bash/manual/bash.html#Filename-Expansion" },
+    { "title": "tree(1), tree 2.1.1 (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/tree.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.3 Perform basic file management (file globbing, cp, mv, rm, rmdir)", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "faithful-copy",
+      "title": "A faithful copy",
+      "prompt": "Make a complete copy of the folder `~/lessons/manipulating-files/project`, named `project-backup` and placed next to it. Every file in the copy must keep its **original modification time**.",
+      "hints": [
+        "Copying a folder needs a recursive copy, but plain `cp -r` gives every copy today's date.",
+        "`cp` has an *archive* option that copies recursively and preserves timestamps, permissions and links.",
+        "Run `cd ~/lessons/manipulating-files` and then `cp -a project project-backup`. If a wrong `project-backup` exists, remove it with `rm -r project-backup` first."
+      ],
+      "setup": "exercises/faithful-copy/setup.sh",
+      "solution": "exercises/faithful-copy/solution.sh",
+      "check": "exercises/faithful-copy/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "sort-the-inbox",
+      "title": "Sort the inbox",
+      "prompt": "`~/lessons/manipulating-files/inbox` is full of photos and notes. Create two folders in `~/lessons/manipulating-files`, `photos` and `notes`. Then move every photo (names ending in `.jpg` **or** `.JPG`) into `photos`, and every `.txt` file into `notes`.",
+      "hints": [
+        "Create both folders first with `mkdir`, so that `mv` has somewhere to put the files.",
+        "Globs are case-sensitive: `*.jpg` and `*.JPG` are two patterns. You can give `mv` both at once, or use a bracket pattern such as `*.[jJ][pP][gG]`.",
+        "Run `cd ~/lessons/manipulating-files`, `mkdir photos notes`, `mv inbox/*.jpg inbox/*.JPG photos/` and `mv inbox/*.txt notes/`."
+      ],
+      "setup": "exercises/sort-the-inbox/setup.sh",
+      "solution": "exercises/sort-the-inbox/solution.sh",
+      "check": "exercises/sort-the-inbox/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "clean-the-build",
+      "title": "Clean the build",
+      "prompt": "In `~/lessons/manipulating-files/build`, delete every file whose name **ends in** `.tmp`, both in `build` and in `build/cache`. Then remove the empty `cache` folder. Keep everything else.",
+      "hints": [
+        "Preview first: inside `~/lessons/manipulating-files/build`, `ls *.tmp cache/*.tmp` shows exactly what a glob would hand to `rm`. Notice that `notes.tmp.txt` doesn't end in `.tmp`.",
+        "`rm` accepts several globs at once, and `rmdir` removes a folder once it's empty.",
+        "Run `cd ~/lessons/manipulating-files/build`, then `rm *.tmp cache/*.tmp` and `rmdir cache`."
+      ],
+      "setup": "exercises/clean-the-build/setup.sh",
+      "solution": "exercises/clean-the-build/solution.sh",
+      "check": "exercises/clean-the-build/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

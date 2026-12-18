@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "containers.container-runtimes",
+  "title": "Container runtimes",
+  "level": "expert",
+  "module": "containers",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "OCI Runtime Specification: config.md (ociVersion, root, mounts, process, hostname)",
+      "url": "https://github.com/opencontainers/runtime-spec/blob/main/config.md"
+    },
+    {
+      "title": "OCI Runtime Specification: config-linux.md (namespaces, cgroups resources, seccomp, masked and readonly paths, ID mappings)",
+      "url": "https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md"
+    },
+    {
+      "title": "OCI Runtime Specification: runtime.md (state, lifecycle, create/start/kill/delete)",
+      "url": "https://github.com/opencontainers/runtime-spec/blob/main/runtime.md"
+    },
+    {
+      "title": "OCI Image Format Specification: image-layout.md (from an image layout to a runtime bundle)",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/image-layout.md"
+    },
+    {
+      "title": "runc README: a CLI tool for spawning and running containers according to the OCI specification; runc spec; bundles",
+      "url": "https://github.com/opencontainers/runc"
+    },
+    {
+      "title": "containerd README: the container lifecycle, image transfer and storage, supervision",
+      "url": "https://github.com/containerd/containerd"
+    },
+    {
+      "title": "containerd documentation: Runtime v2 (shim and runtime engine architecture, containerd-shim-runc-v2)",
+      "url": "https://github.com/containerd/containerd/blob/main/docs/runtime-v2.md"
+    },
+    {
+      "title": "crun README: an OCI container runtime fully written in C",
+      "url": "https://github.com/containers/crun"
+    },
+    {
+      "title": "Podman README: managing OCI containers and pods, rootless containers",
+      "url": "https://github.com/containers/podman"
+    },
+    {
+      "title": "Docker docs: Rootless mode (newuidmap and newgidmap, /etc/subuid and /etc/subgid, 65,536 IDs)",
+      "url": "https://docs.docker.com/engine/security/rootless/"
+    },
+    {
+      "title": "Docker docs: Docker Desktop Virtual Machine Manager (the Linux VM that runs containers)",
+      "url": "https://docs.docker.com/desktop/features/vmm/"
+    },
+    {
+      "title": "user_namespaces(7): uid_map, writing mappings, unprivileged mapping of the caller's own ID",
+      "url": "https://man7.org/linux/man-pages/man7/user_namespaces.7.html"
+    },
+    {
+      "title": "newuidmap(1) and subuid(5)",
+      "url": "https://man7.org/linux/man-pages/man1/newuidmap.1.html"
+    },
+    {
+      "title": "Docker docs: Seccomp security profiles for Docker (unshare is gated by CAP_SYS_ADMIN)",
+      "url": "https://docs.docker.com/engine/security/seccomp/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "uid-mapping",
+      "title": "Rootless ID arithmetic",
+      "prompt": "Read `~/lessons/container-runtimes/mapping.txt`. It describes the `uid_map` of a rootless container for the user `learner`, which uses the subordinate range from `/etc/subuid`. Write `host=` (which host uid a given container uid becomes) and `highest=` (the highest container uid the second mapping line covers) into `~/lessons/container-runtimes/mapping-answer.txt`, one per line.",
+      "hints": [
+        "`cat /etc/subuid` shows `user:first:count`. The second line of the map starts at inside uid 1, so inside uid 1 is the host uid `first`.",
+        "Inside uid N (N is at least 1) maps to host uid `first + N - 1`.",
+        "The second line covers `count` ids, starting at inside uid 1, so the last inside uid is `count`."
+      ],
+      "setup": "exercises/uid-mapping/setup.sh",
+      "solution": "exercises/uid-mapping/solution.sh",
+      "check": "exercises/uid-mapping/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "write-config",
+      "title": "Write a runtime config",
+      "prompt": "Write `~/lessons/container-runtimes/bundle/config.json` for the bundle that setup prepared (its `rootfs` folder is already there), following `~/lessons/container-runtimes/task.txt`: hostname, memory and process limits, the command, the exact capability sets, a read-only root, `no_new_privs`, a `/proc` mount, and the five namespaces. Start from `example-config.json` if you like. No runtime will run it: the check validates the structure with `jq`.",
+      "hints": [
+        "Copy the example: `cp ~/lessons/container-runtimes/example-config.json ~/lessons/container-runtimes/bundle/config.json`, then edit the values the task names with your editor.",
+        "Memory is `linux.resources.memory.limit` **in bytes** (MiB times 1048576), and the process cap is `linux.resources.pids.limit`. Namespace types are spelled `pid`, `network`, `mount`, `ipc`, `uts`. Capability names are in capitals, like `CAP_KILL`.",
+        "`process.args` is a list: `[\"/bin/sleep\", \"1234\"]`, with the program and each argument as separate strings. Check your result with `jq . config.json`."
+      ],
+      "setup": "exercises/write-config/setup.sh",
+      "solution": "exercises/write-config/solution.sh",
+      "check": "exercises/write-config/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

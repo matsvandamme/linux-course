@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "storage.filesystem-internals",
+  "title": "Filesystem internals",
+  "level": "advanced",
+  "module": "storage",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Linux kernel documentation — ext4 High Level Design: Blocks, Block Groups, Flexible Block Groups, superblock backups", "url": "https://docs.kernel.org/filesystems/ext4/blockgroup.html" },
+    { "title": "Linux kernel documentation — ext4 Super Block", "url": "https://docs.kernel.org/filesystems/ext4/super.html" },
+    { "title": "Linux kernel documentation — ext4 The Contents of inode.i_block (extent tree, 32768-block extents)", "url": "https://docs.kernel.org/filesystems/ext4/ifork.html" },
+    { "title": "Linux kernel documentation — ext4 Extended Attributes (in-inode and block storage)", "url": "https://docs.kernel.org/filesystems/ext4/attributes.html" },
+    { "title": "Linux kernel documentation — ext4 Journal (jbd2)", "url": "https://docs.kernel.org/filesystems/ext4/journal.html" },
+    { "title": "Linux kernel documentation — ext4 General Information: data=ordered/writeback/journal (data=journal deprecated)", "url": "https://docs.kernel.org/admin-guide/ext4.html" },
+    { "title": "debugfs(8), e2fsprogs 1.47.0: stat, ls -p, imap, ex, blocks, logdump, ea_list", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/debugfs.8.html" },
+    { "title": "dumpe2fs(8), e2fsprogs 1.47.0", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/dumpe2fs.8.html" },
+    { "title": "xattr(7): extended attribute namespaces and permissions", "url": "https://man7.org/linux/man-pages/man7/xattr.7.html" },
+    { "title": "setfattr(1) and getfattr(1), attr 2.5.2", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/getfattr.1.html" },
+    { "title": "LPIC-1 v5.0, objective 104.2 Maintain the integrity of filesystems", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.2/" }
+  ],
+  "exercises": [
+    {
+      "id": "backup-superblock",
+      "title": "Where's the backup?",
+      "prompt": "`~/lessons/filesystem-internals/groups.img` is an ext4 filesystem with more than one block group. Find the block number of its **first backup superblock** and write that number, and nothing else, into `~/lessons/filesystem-internals/backup.txt`.",
+      "hints": [
+        "`dumpe2fs` without `-h` lists every block group and what it contains.",
+        "Filter its output with `grep -i superblock`. The first line is the primary; you want the first *backup*.",
+        "Run `dumpe2fs ~/lessons/filesystem-internals/groups.img 2>/dev/null | grep 'Backup superblock'`, then write the first number to `backup.txt` with `echo NUMBER > ~/lessons/filesystem-internals/backup.txt`."
+      ],
+      "setup": "exercises/backup-superblock/setup.sh",
+      "solution": "exercises/backup-superblock/solution.sh",
+      "check": "exercises/backup-superblock/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "find-the-inode",
+      "title": "Find a file's inode",
+      "prompt": "Inside the ext4 image `~/lessons/filesystem-internals/office.img` is a file `/projects/plan.txt`. Find its **inode number** and write it, and nothing else, into `~/lessons/filesystem-internals/inode.txt`.",
+      "hints": [
+        "You can't mount the image, but `debugfs` reads it directly. `-R` runs one request.",
+        "`debugfs -R 'stat /projects/plan.txt' IMAGE` starts with `Inode: N`. `ls -l /projects` inside debugfs shows it too.",
+        "Run `debugfs -R 'stat /projects/plan.txt' ~/lessons/filesystem-internals/office.img | head -n 1`, then `echo N > ~/lessons/filesystem-internals/inode.txt` with the number it shows."
+      ],
+      "setup": "exercises/find-the-inode/setup.sh",
+      "solution": "exercises/find-the-inode/solution.sh",
+      "check": "exercises/find-the-inode/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "tag-with-xattr",
+      "title": "Approve with an xattr",
+      "prompt": "`~/lessons/filesystem-internals/budget.ods` carries the extended attribute `user.status=draft`. Mark it approved: **add** the attribute `user.approved-by` with the value `finance`, and **remove** `user.status`.",
+      "hints": [
+        "`getfattr -d ~/lessons/filesystem-internals/budget.ods` shows its current `user.` attributes.",
+        "`setfattr -n NAME -v VALUE FILE` sets an attribute and `setfattr -x NAME FILE` removes one. The `user.` prefix is part of the name.",
+        "Run `setfattr -n user.approved-by -v finance ~/lessons/filesystem-internals/budget.ods`, then `setfattr -x user.status ~/lessons/filesystem-internals/budget.ods`."
+      ],
+      "setup": "exercises/tag-with-xattr/setup.sh",
+      "solution": "exercises/tag-with-xattr/solution.sh",
+      "check": "exercises/tag-with-xattr/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

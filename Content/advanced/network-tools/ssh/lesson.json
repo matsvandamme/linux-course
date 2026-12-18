@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "network-tools.ssh",
+  "title": "SSH",
+  "level": "advanced",
+  "module": "network-tools",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "ssh(1), Ubuntu 24.04 (OpenSSH 9.6p1): host key checking, remote commands, -n, -t, -A, -G, SSH_ASKPASS, ~/.ssh/config permissions", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ssh.1.html" },
+    { "title": "ssh-keygen(1): -t, -C, -f, -N, -l, -F, -R; Ed25519 as the default key type", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ssh-keygen.1.html" },
+    { "title": "ssh_config(5): Host, HostName, User, Port, IdentityFile, StrictHostKeyChecking, HashKnownHosts, first value wins", "url": "https://manpages.ubuntu.com/manpages/noble/man5/ssh_config.5.html" },
+    { "title": "sshd(8): AUTHORIZED_KEYS FILE FORMAT, SSH_KNOWN_HOSTS FILE FORMAT, permissions", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sshd.8.html" },
+    { "title": "sshd_config(5): StrictModes", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sshd_config.5.html" },
+    { "title": "ssh-copy-id(1)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ssh-copy-id.1.html" },
+    { "title": "ssh-agent(1) and ssh-add(1)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ssh-agent.1.html" },
+    { "title": "OpenSSH 9.5 release notes: ssh-keygen generates Ed25519 keys by default", "url": "https://www.openssh.com/txt/release-9.5" }
+  ],
+  "exercises": [
+    {
+      "id": "trust-peer",
+      "title": "Trust the peer's host key",
+      "prompt": "Connect to `peer` with `ssh` (the password is `learner`). Before you answer the host key question, check that the fingerprint matches the one of `/etc/ssh/ssh_host_ed25519_key.pub` in your own container. When you're done, `~/.ssh/known_hosts` must hold peer's real host key under the name `peer`.",
+      "hints": [
+        "`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` prints the fingerprint to expect.",
+        "Run `ssh peer`, compare the `SHA256:` fingerprint it shows, and answer `yes`. Type `exit` to come back.",
+        "If an old, wrong key for peer is in the way, remove it with `ssh-keygen -R peer` and connect again."
+      ],
+      "setup": "exercises/trust-peer/setup.sh",
+      "solution": "exercises/trust-peer/solution.sh",
+      "check": "exercises/trust-peer/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "key-login",
+      "title": "Log in with a key",
+      "prompt": "Create an Ed25519 key pair in `~/.ssh` and install its public key on `peer`, so that `ssh peer` logs you in **without a password**. The check runs `ssh -o BatchMode=yes peer true` as you, which never asks for a password.",
+      "hints": [
+        "`ssh-keygen -t ed25519` creates `~/.ssh/id_ed25519` and `~/.ssh/id_ed25519.pub`. Press Return to accept the file name.",
+        "`ssh-copy-id peer` logs in once with the password `learner` and appends your public key to peer's `~/.ssh/authorized_keys`.",
+        "Run `ssh-keygen -t ed25519`, then `ssh-copy-id peer`, then test with `ssh peer hostname`."
+      ],
+      "setup": "exercises/key-login/setup.sh",
+      "solution": "exercises/key-login/solution.sh",
+      "check": "exercises/key-login/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "config-alias",
+      "title": "A short name for the peer",
+      "prompt": "Add a `Host coursepeer` block to `~/.ssh/config` so that `ssh coursepeer` connects to `peer` as the user `learner` with your key, without a password.",
+      "hints": [
+        "A `Host` line names the alias, and the indented lines below it set `HostName` and `User`.",
+        "Check what ssh makes of it with `ssh -G coursepeer`, and keep the file private with `chmod 600 ~/.ssh/config`.",
+        "Add the lines `Host coursepeer`, `    HostName peer` and `    User learner` to `~/.ssh/config`, then run `ssh coursepeer hostname`."
+      ],
+      "setup": "exercises/config-alias/setup.sh",
+      "solution": "exercises/config-alias/solution.sh",
+      "check": "exercises/config-alias/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

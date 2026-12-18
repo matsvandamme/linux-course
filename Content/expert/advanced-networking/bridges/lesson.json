@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-networking.bridges",
+  "title": "Bridges",
+  "level": "expert",
+  "module": "advanced-networking",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "net-lab",
+    "capabilities": [
+      "NET_ADMIN",
+      "SYS_ADMIN"
+    ]
+  },
+  "sources": [
+    {
+      "title": "ip-link(8) — type bridge, master, netns",
+      "url": "https://man7.org/linux/man-pages/man8/ip-link.8.html"
+    },
+    {
+      "title": "bridge(8) — bridge fdb and bridge link",
+      "url": "https://man7.org/linux/man-pages/man8/bridge.8.html"
+    },
+    {
+      "title": "veth(4) — virtual Ethernet device pairs",
+      "url": "https://man7.org/linux/man-pages/man4/veth.4.html"
+    },
+    {
+      "title": "Docker documentation — Bridge network driver",
+      "url": "https://docs.docker.com/engine/network/drivers/bridge/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "three-on-a-bridge",
+      "title": "Three namespaces, one bridge",
+      "prompt": "Read `~/lessons/bridges/three-on-a-bridge.txt`. Connect the three namespaces it lists with **one Linux bridge**: a veth pair per namespace, one end plugged into the bridge, the other in the namespace with the address from the file. Every namespace must be able to ping the other two.",
+      "hints": [
+        "Make the bridge with `ip link add NAME type bridge` and switch it on. Each namespace gets its own veth pair.",
+        "Move one end of each pair into its namespace, put the other end in the bridge with `ip link set END master BRIDGE`, address the namespace end and switch every interface on.",
+        "For each namespace: `sudo ip link add P type veth peer name Q`, `sudo ip link set Q netns NS`, `sudo ip link set P master BRIDGE up`, `sudo ip -n NS addr add ADDRESS/24 dev Q`, `sudo ip -n NS link set Q up`."
+      ],
+      "setup": "exercises/three-on-a-bridge/setup.sh",
+      "solution": "exercises/three-on-a-bridge/solution.sh",
+      "check": "exercises/three-on-a-bridge/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "which-port",
+      "title": "Which port leads where",
+      "prompt": "Read `~/lessons/bridges/which-port.txt`. It names a namespace attached to the bridge `an-bwbr`. Find out which **port of the bridge** (an interface in the container) leads to it, and write the port's name to `~/lessons/bridges/port.txt`.",
+      "hints": [
+        "The bridge's forwarding table maps MAC addresses to ports. Start with the namespace interface's MAC address: `sudo ip -n NAMESPACE link show`.",
+        "`bridge fdb show br an-bwbr` lists the table. Find the line with that MAC address: the word after `dev` is the port.",
+        "If the MAC address isn't in the table, ping something from that namespace first, then look again."
+      ],
+      "setup": "exercises/which-port/setup.sh",
+      "solution": "exercises/which-port/solution.sh",
+      "check": "exercises/which-port/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "host-address",
+      "title": "The container joins the network",
+      "prompt": "Read `~/lessons/bridges/host-address.txt`. The bridge it names connects two namespaces, but the container itself isn't on their network. Give the container the address the file lists, on that bridge, so it can reach both namespaces.",
+      "hints": [
+        "The container's own side of the network is the bridge interface itself.",
+        "Addresses are added with `ip addr add ADDRESS/PREFIX dev INTERFACE`, here with the bridge as the interface.",
+        "Run `sudo ip addr add ADDRESS/24 dev an-bhbr`, then test with `ping -c1 ADDRESS-OF-A-NAMESPACE`."
+      ],
+      "setup": "exercises/host-address/setup.sh",
+      "solution": "exercises/host-address/solution.sh",
+      "check": "exercises/host-address/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "security-internals.seccomp",
+  "title": "seccomp",
+  "level": "expert",
+  "module": "security-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    {
+      "title": "Linux kernel: Seccomp BPF (SECure COMPuting with filters): return actions, precedence, inheritance, architecture check, pointer limitation",
+      "url": "https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html"
+    },
+    {
+      "title": "seccomp(2): strict and filter mode, no_new_privs or CAP_SYS_ADMIN, EACCES and EINVAL, filters run in reverse order of addition",
+      "url": "https://man7.org/linux/man-pages/man2/seccomp.2.html"
+    },
+    {
+      "title": "Linux kernel: No New Privileges Flag",
+      "url": "https://www.kernel.org/doc/html/latest/userspace-api/no_new_privs.html"
+    },
+    {
+      "title": "prctl(2): PR_SET_NO_NEW_PRIVS, PR_SET_SECCOMP, PR_GET_SECCOMP",
+      "url": "https://man7.org/linux/man-pages/man2/prctl.2.html"
+    },
+    {
+      "title": "proc_pid_status(5): Seccomp, Seccomp_filters and NoNewPrivs",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    },
+    {
+      "title": "setpriv(1): --no-new-privs",
+      "url": "https://man7.org/linux/man-pages/man1/setpriv.1.html"
+    },
+    {
+      "title": "Docker docs: Seccomp security profiles for Docker (the default profile is an allowlist)",
+      "url": "https://docs.docker.com/engine/security/seccomp/"
+    },
+    {
+      "title": "moby/profiles: seccomp/default.json, Docker's default seccomp profile (read for this lesson)",
+      "url": "https://github.com/moby/profiles/blob/main/seccomp/default.json"
+    },
+    {
+      "title": "sudo: the 'no new privileges' flag message (observed in the course container)",
+      "url": "https://www.sudo.ws/docs/man/sudo.man/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "filter-count",
+      "title": "Read a process's seccomp state",
+      "prompt": "A process called `si-jailed` is running. Read its seccomp state from `/proc/<pid>/status` and write **three numbers on one line**, separated by spaces, into `~/lessons/seccomp/jailed.txt`: its `Seccomp` mode, its `Seccomp_filters` count and its `NoNewPrivs` flag, in that order.",
+      "hints": [
+        "`pgrep -x si-jailed` gives the process ID. Then look at `/proc/<pid>/status`.",
+        "`grep -E '^(Seccomp|Seccomp_filters|NoNewPrivs):' /proc/<pid>/status` prints the three lines. The number after each colon is what you want.",
+        "Run `pid=$(pgrep -x si-jailed)` and `awk '/^(Seccomp|Seccomp_filters|NoNewPrivs):/ { print $2 }' /proc/$pid/status`. The values come out in the order NoNewPrivs, Seccomp, Seccomp_filters: reorder them when you write the file."
+      ],
+      "setup": "exercises/filter-count/setup.sh",
+      "solution": "exercises/filter-count/solution.sh",
+      "check": "exercises/filter-count/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "no-new-privs",
+      "title": "See what no_new_privs switches off",
+      "prompt": "`/usr/local/bin/si-idcheck` is a setuid program owned by the user `si-svc`; it prints the user IDs it runs with. Run it normally and again under `setpriv --no-new-privs`. Write the **effective user ID** it reported in each case into `~/lessons/seccomp/nnp.txt`, as two numbers on one line: the normal run first, the `no_new_privs` run second.",
+      "hints": [
+        "`si-idcheck` prints `uid=… euid=…`. The `euid` is the effective user ID.",
+        "`setpriv --no-new-privs si-idcheck` runs the same program in a process that can't gain privileges through `execve`.",
+        "Run both, note the two `euid` values (for example `2345 1000`) and write them with `echo '2345 1000' > ~/lessons/seccomp/nnp.txt`, using your own numbers."
+      ],
+      "setup": "exercises/no-new-privs/setup.sh",
+      "solution": "exercises/no-new-privs/solution.sh",
+      "check": "exercises/no-new-privs/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "block-a-syscall",
+      "title": "Write your own seccomp filter",
+      "prompt": "In `~/lessons/seccomp/filter` read `TASK.txt`: it names a system call and an error. Edit `filter.c` (the `TODO` line) so that `install_filter()` makes that system call fail with that error while every other system call still works. Build it with `gcc -Wall -o sandbox main.c filter.c` and run `./sandbox` to see the result.",
+      "hints": [
+        "A classic BPF filter loads the syscall number, compares it with `SYS_<name>` using `BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, value, jump_if_true, jump_if_false)`, and returns a verdict with `BPF_STMT(BPF_RET | BPF_K, action)`.",
+        "Two instructions replace the `TODO` line: the compare, with `0` instructions to skip on a match and `1` to skip the next instruction otherwise, then the return of `SECCOMP_RET_ERRNO | <errno>`.",
+        "For `getppid` and `EACCES`: `BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SYS_getppid, 0, 1),` followed by `BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA)),`. Use the names from your own `TASK.txt`."
+      ],
+      "setup": "exercises/block-a-syscall/setup.sh",
+      "solution": "exercises/block-a-syscall/solution.sh",
+      "check": "exercises/block-a-syscall/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

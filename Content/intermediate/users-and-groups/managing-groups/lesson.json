@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.managing-groups",
+  "title": "Managing groups",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "groupadd(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/groupadd.8.html" },
+    { "title": "groupdel(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/groupdel.8.html" },
+    { "title": "usermod(8), Ubuntu 24.04 manual (-G and -a)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/usermod.8.html" },
+    { "title": "gpasswd(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/gpasswd.1.html" },
+    { "title": "gshadow(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/gshadow.5.html" },
+    { "title": "newgrp(1) and sg(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/newgrp.1.html" },
+    { "title": "credentials(7), Linux man-pages: supplementary group IDs are per-process and inherited", "url": "https://man7.org/linux/man-pages/man7/credentials.7.html" },
+    { "title": "ps(1), procps-ng (supgrp format specifier)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ps.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "create-devs",
+      "title": "A group for the developers",
+      "prompt": "Create a group called `devs`, and make the existing users `alice` and `bob` members of it. Their own primary groups must stay as they are.",
+      "hints": [
+        "`groupadd` creates the group. Adding members is a separate step.",
+        "Add each user with `sudo gpasswd -a USER devs`, or with `sudo usermod -aG devs USER`.",
+        "Run `sudo groupadd devs`, then `sudo gpasswd -a alice devs` and `sudo gpasswd -a bob devs`."
+      ],
+      "setup": "exercises/create-devs/setup.sh",
+      "solution": "exercises/create-devs/solution.sh",
+      "check": "exercises/create-devs/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "keep-groups",
+      "title": "Add without taking away",
+      "prompt": "`carol` is a member of `audio` and `video`. Add her to the group `projects` as well, **without** removing her from the groups she's already in.",
+      "hints": [
+        "Check where she starts with `id -nG carol`.",
+        "`usermod -G` on its own replaces her whole list. You need the option that appends.",
+        "Run `sudo usermod -aG projects carol`, then `id -nG carol` to confirm."
+      ],
+      "setup": "exercises/keep-groups/setup.sh",
+      "solution": "exercises/keep-groups/solution.sh",
+      "check": "exercises/keep-groups/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "group-admin",
+      "title": "Delegate a group",
+      "prompt": "Make `erin` an **administrator** of the group `qa`, so that she can add and remove its members with `gpasswd` herself, without `sudo`.",
+      "hints": [
+        "Group administrators are stored in `/etc/gshadow`, not `/etc/group`.",
+        "One of `gpasswd`'s options sets the list of administrators.",
+        "Run `sudo gpasswd -A erin qa`, then `sudo getent gshadow qa` to see her in field 3."
+      ],
+      "setup": "exercises/group-admin/setup.sh",
+      "solution": "exercises/group-admin/solution.sh",
+      "check": "exercises/group-admin/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

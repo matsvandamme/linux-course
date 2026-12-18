@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "process-internals.fork-and-exec",
+  "title": "fork, exec and wait",
+  "level": "expert",
+  "module": "process-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "fork(2), Linux man-pages 6.7 — inherited attributes, copy-on-write, glibc wrapper uses clone(2)",
+      "url": "https://man7.org/linux/man-pages/man2/fork.2.html"
+    },
+    {
+      "title": "execve(2), Linux man-pages 6.7 — what is and isn't preserved across exec",
+      "url": "https://man7.org/linux/man-pages/man2/execve.2.html"
+    },
+    {
+      "title": "wait(2), Linux man-pages 6.7 — WIFEXITED, WEXITSTATUS, WIFSIGNALED, WTERMSIG, zombies",
+      "url": "https://man7.org/linux/man-pages/man2/wait.2.html"
+    },
+    {
+      "title": "exec(3) — execvp() searches PATH",
+      "url": "https://man7.org/linux/man-pages/man3/exec.3.html"
+    },
+    {
+      "title": "strace(1) — -f, -e trace=process, -o, -q",
+      "url": "https://man7.org/linux/man-pages/man1/strace.1.html"
+    },
+    {
+      "title": "Linux kernel documentation — Yama LSM, ptrace_scope",
+      "url": "https://docs.kernel.org/admin-guide/LSM/Yama.html"
+    },
+    {
+      "title": "Michael Kerrisk, The Linux Programming Interface (No Starch Press, 2010), ch. 24–27 Process Creation, Termination, Monitoring Child Processes, Program Execution",
+      "url": "https://man7.org/tlpi/"
+    },
+    {
+      "title": "bash(1) — EXIT STATUS: 128+N for a fatal signal, 127 for command not found",
+      "url": "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "write-a-launcher",
+      "title": "Write a launcher",
+      "prompt": "Write a C program `~/lessons/fork-and-exec/launch.c` and compile it to `~/lessons/fork-and-exec/launch`. Run as `./launch COMMAND [ARGUMENTS...]`, it must:\n\n1. `fork()` a child;\n2. in the child, `execvp()` the command with its arguments (and `_exit(127)` if that fails);\n3. in the parent, `waitpid()` for the child and print **one last line**: `exited N` if the child exited with status N, or `killed by signal N` if signal N killed it.\n\nFor example, `./launch sh -c 'exit 5'` ends with `exited 5`, and `./launch sh -c 'kill -TERM $$'` ends with `killed by signal 15`. The check runs your binary with several commands and also traces it with strace.",
+      "hints": [
+        "Start from a copy: `cp forkdemo.c launch.c`. The structure is the same; only the command and the output change.",
+        "`main(int argc, char *argv[])` receives the command line. `argv[1]` is the command, and `&argv[1]` is already a NULL-terminated argument list, exactly what `execvp(argv[1], &argv[1])` wants.",
+        "In the parent: `if (WIFEXITED(status)) printf(\"exited %d\\n\", WEXITSTATUS(status)); else if (WIFSIGNALED(status)) printf(\"killed by signal %d\\n\", WTERMSIG(status));`. Then compile with `gcc -Wall -o launch launch.c`."
+      ],
+      "setup": "exercises/write-a-launcher/setup.sh",
+      "solution": "exercises/write-a-launcher/solution.sh",
+      "check": "exercises/write-a-launcher/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "count-the-children",
+      "title": "Count the children",
+      "prompt": "The program `~/lessons/fork-and-exec/bin/pi-spawner` starts some child processes, waits for them and prints only a summary. One of its children fails. Use `strace` to find out **how many children** it creates and **the exit status of the one that fails**, and write them into `~/lessons/fork-and-exec/children.txt` as two lines:\n\n```text\nchildren=N\nstatus=S\n```",
+      "hints": [
+        "Run `strace -f -e trace=process ~/lessons/fork-and-exec/bin/pi-spawner`, or add `-o spawner.trace` to read the trace at your own pace.",
+        "Each `clone(…)` made by pi-spawner's own PID (the one on the first `execve` line) is one child. Each child ends with `exit_group(N)`.",
+        "Count the parent's `clone` lines with `grep -c`, and look for the one child whose `exit_group()` argument isn't 0. Write `children=` and `status=` lines into `children.txt`."
+      ],
+      "setup": "exercises/count-the-children/setup.sh",
+      "solution": "exercises/count-the-children/solution.sh",
+      "check": "exercises/count-the-children/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

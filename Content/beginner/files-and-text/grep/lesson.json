@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "files-and-text.grep",
+  "title": "Searching text with grep",
+  "level": "beginner",
+  "module": "files-and-text",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU grep manual (grep 3.11, as installed in the container) — Matching Control, General Output Control, File and Directory Selection, Exit Status", "url": "https://www.gnu.org/software/grep/manual/grep.html" },
+    { "title": "GNU grep manual — Regular Expressions: Character Classes and Bracket Expressions, Anchoring, Basic vs Extended", "url": "https://www.gnu.org/software/grep/manual/grep.html#Regular-Expressions" },
+    { "title": "grep(1), Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/grep.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.7 Search text files using regular expressions", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "count-failures",
+      "title": "Count the failed logins",
+      "prompt": "`~/lessons/grep/auth.log` is a week of SSH login records. Count how many lines contain `Failed password`, then create an empty file in `~/lessons/grep` named `failed-` followed by that number, for example `failed-12`.",
+      "hints": [
+        "You don't need to see the lines themselves, only how many there are.",
+        "`grep -c` prints the number of matching lines. The pattern contains a space, so quote it.",
+        "Run `grep -c 'Failed password' ~/lessons/grep/auth.log`, then `touch ~/lessons/grep/failed-N` with that number."
+      ],
+      "setup": "exercises/count-failures/setup.sh",
+      "solution": "exercises/count-failures/solution.sh",
+      "check": "exercises/count-failures/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "whole-word",
+      "title": "The nut allergy",
+      "prompt": "Exactly one recipe somewhere under `~/lessons/grep/recipes` mentions the allergen `nut` as a word of its own; others only contain words like *nutmeg* or *coconut*. Find it, then create an empty file inside `~/lessons/grep/allergy` with the same name as that recipe file, for example `fish-pie.txt`.",
+      "hints": [
+        "The recipes are spread over several subfolders, so search the whole tree with `-r`.",
+        "Plain `grep -r nut` also matches *nutmeg* and *coconut*. Add `-w` to match whole words only.",
+        "Run `grep -rw nut ~/lessons/grep/recipes`, then `touch ~/lessons/grep/allergy/NAME.txt` using the file name before the colon, without its folders."
+      ],
+      "setup": "exercises/whole-word/setup.sh",
+      "solution": "exercises/whole-word/solution.sh",
+      "check": "exercises/whole-word/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "product-codes",
+      "title": "Valid product codes",
+      "prompt": "Each line of `~/lessons/grep/codes.txt` should be a product code: **three capital letters, a dash and four digits**, and nothing else on the line, like `ABC-1234`. Many lines are near misses. Count the valid lines with a regular expression, then create an empty file in `~/lessons/grep` named `valid-` followed by the count.",
+      "hints": [
+        "`[A-Z]` matches one capital letter and `[0-9]` one digit; repeat them as many times as you need.",
+        "Anchor the pattern with `^` at the start and `$` at the end, or near misses like `XABC-1234` and `ABC-12345` slip in.",
+        "Run `grep -c '^[A-Z][A-Z][A-Z]-[0-9][0-9][0-9][0-9]$' ~/lessons/grep/codes.txt`, then `touch ~/lessons/grep/valid-N`."
+      ],
+      "setup": "exercises/product-codes/setup.sh",
+      "solution": "exercises/product-codes/solution.sh",
+      "check": "exercises/product-codes/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

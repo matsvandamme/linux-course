@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "id": "kernel-and-boot.initramfs",
+  "title": "Building an initramfs",
+  "level": "expert",
+  "module": "kernel-and-boot",
+  "prerequisites": [],
+  "estimatedMinutes": 25,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "Ramfs, rootfs and initramfs, Linux kernel documentation — rootfs, unpacking the cpio archive, /init, the /dev/console example",
+      "url": "https://docs.kernel.org/filesystems/ramfs-rootfs-initramfs.html"
+    },
+    {
+      "title": "Using the initial RAM disk (initrd), Linux kernel documentation — boot sequence, switching the root",
+      "url": "https://docs.kernel.org/admin-guide/initrd.html"
+    },
+    {
+      "title": "The kernel's command-line parameters, Linux kernel documentation — rdinit=, init=",
+      "url": "https://www.kernel.org/doc/Documentation/admin-guide/kernel-parameters.txt"
+    },
+    {
+      "title": "Microcode loading, Linux kernel documentation (x86) — early microcode in an uncompressed cpio prepended to the initrd",
+      "url": "https://docs.kernel.org/arch/x86/microcode.html"
+    },
+    {
+      "title": "initramfs-tools(7), Ubuntu 24.04 — hooks, boot scripts, break=",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man7/initramfs-tools.7.html"
+    },
+    {
+      "title": "initramfs.conf(5), Ubuntu 24.04 — MODULES, BUSYBOX, COMPRESS",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man5/initramfs.conf.5.html"
+    },
+    {
+      "title": "unmkinitramfs(8) and lsinitramfs(8), Ubuntu 24.04 — extracting and listing initramfs images, early segment support",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/unmkinitramfs.8.html"
+    },
+    {
+      "title": "GNU cpio manual — -o, -i, -t, -H newc, -R (options checked against cpio 2.15 in this image)",
+      "url": "https://www.gnu.org/software/cpio/manual/cpio.html"
+    },
+    {
+      "title": "BusyBox project — the multi-call binary and applet symlinks (behaviour observed with --help, --install and strace in the busybox-static 1.36.1 package of this image)",
+      "url": "https://busybox.net/"
+    },
+    {
+      "title": "bootup(7), systemd — bootup in the initrd, /etc/initrd-release, switching root",
+      "url": "https://man7.org/linux/man-pages/man7/bootup.7.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "inspect-sample",
+      "title": "Take an initramfs apart",
+      "prompt": "`~/lessons/initramfs/sample.img` is an initramfs image built the way Ubuntu builds them on x86: an uncompressed early cpio with CPU microcode, followed by a compressed main archive. Inspect it and write `~/lessons/initramfs/answers.txt` with three lines:\n\n```text\ncompression: gzip, xz or zstd (of the main archive)\nmodules: the kernel modules inside, names only, separated by commas\nmicrocode: the microcode file's name without .bin\n```",
+      "hints": [
+        "`lsinitramfs ~/lessons/initramfs/sample.img` lists the files of both parts. Modules end in `.ko`; the microcode is a `.bin` file under `kernel/x86/microcode/`.",
+        "`file` only identifies the first, plain-cpio part. Find where it ends with `cpio -t < sample.img` (it prints a block count on stderr), skip that many 512-byte blocks with `dd`, and run `file -` on the rest.",
+        "For example: `blocks=$(cpio -t < sample.img 2>&1 >/dev/null | awk '/blocks/ {print $1}')`, then `dd if=sample.img bs=512 skip=$blocks status=none | file -b -`. Write the answer as gzip, xz or zstd (file says gzip, XZ or Zstandard)."
+      ],
+      "setup": "exercises/inspect-sample/setup.sh",
+      "solution": "exercises/inspect-sample/solution.sh",
+      "check": "exercises/inspect-sample/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "build-initramfs",
+      "title": "Build a minimal initramfs",
+      "prompt": "Build an initramfs at `~/lessons/initramfs/kb.cpio.gz`: a gzip-compressed cpio archive in `newc` format that unpacks to this layout:\n\n- `/init`: an executable script, owned by root in the archive, whose interpreter is inside the archive. It must mount `proc` on `/proc`, `sysfs` on `/sys` and `devtmpfs` on `/dev`, print (with `echo`) the line from `~/lessons/initramfs/banner.txt`, and end with an `exec` of a shell.\n- `/bin/busybox`: the static BusyBox from `/usr/bin/busybox`.\n- empty directories `/dev`, `/proc` and `/sys`, and a character device `/dev/console` (major 5, minor 1).\n\nThe check unpacks the archive and inspects it; it doesn't run it.",
+      "hints": [
+        "Work in a folder such as `~/lessons/initramfs/root`: create `bin`, `dev`, `proc`, `sys`, copy `/usr/bin/busybox` to `bin/`, and write `init` with a `#!/bin/busybox sh` first line. `chmod +x` it.",
+        "Start `init` with `/bin/busybox --install -s /bin` so that bare `mount` and `sh` work, and make the device node with `sudo mknod root/dev/console c 5 1` before packing.",
+        "Pack from inside the tree: `cd ~/lessons/initramfs/root && find . | cpio -o -H newc -R 0:0 | gzip -9 > ../kb.cpio.gz`."
+      ],
+      "setup": "exercises/build-initramfs/setup.sh",
+      "solution": "exercises/build-initramfs/solution.sh",
+      "check": "exercises/build-initramfs/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "filesystem.listing",
+  "title": "Listing in depth",
+  "level": "beginner",
+  "module": "filesystem",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — ls: What information is listed, Sorting the output, Formatting file timestamps", "url": "https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html" },
+    { "title": "GNU Coreutils manual — File timestamps; stat and touch invocation", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "mount(8), util-linux (Ubuntu 24.04) — relatime", "url": "https://manpages.ubuntu.com/manpages/noble/man8/mount.8.html" },
+    { "title": "file(1), file 5.45 (Ubuntu 24.04) — filesystem, magic and language tests", "url": "https://manpages.ubuntu.com/manpages/noble/man1/file.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.3 Perform basic file management", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "spot-the-pipe",
+      "title": "Spot the named pipe",
+      "prompt": "`~/lessons/listing/mystery` holds six entries with meaningless names: files, directories, a symbolic link and one **named pipe**. Find the named pipe, then create an empty file with the same name in `~/lessons/listing/answers`.",
+      "hints": [
+        "The first character of each line of `ls -l` is the file type.",
+        "Run `ls -l ~/lessons/listing/mystery` and look for the line that starts with `p`.",
+        "If that line ends in `cedar`, run `touch ~/lessons/listing/answers/cedar`."
+      ],
+      "setup": "exercises/spot-the-pipe/setup.sh",
+      "solution": "exercises/spot-the-pipe/solution.sh",
+      "check": "exercises/spot-the-pipe/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "back-in-time",
+      "title": "Back in time",
+      "prompt": "Set the **modification time** of `~/lessons/listing/report.txt` to 1 January 2000 at 12:00, without changing its contents.",
+      "hints": [
+        "`touch` doesn't only create files: with `-d` it sets a file's timestamps to the date you describe.",
+        "Quote the date, because it contains a space: `'2000-01-01 12:00'`.",
+        "Run `touch -d '2000-01-01 12:00' ~/lessons/listing/report.txt`, then check with `ls -l` or `stat`."
+      ],
+      "setup": "exercises/back-in-time/setup.sh",
+      "solution": "exercises/back-in-time/solution.sh",
+      "check": "exercises/back-in-time/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "true-type",
+      "title": "Judge by contents, not by name",
+      "prompt": "Exactly one file in `~/lessons/listing/downloads` really contains **gzip-compressed data**, whatever its name suggests. Find it, then create an empty file with the same name in `~/lessons/listing/answers`.",
+      "hints": [
+        "The names are no help here. `file` looks inside each file.",
+        "`file` accepts many files at once: `cd ~/lessons/listing/downloads`, then `file *`.",
+        "If `file` reports `song.mp3: gzip compressed data`, run `touch ~/lessons/listing/answers/song.mp3`."
+      ],
+      "setup": "exercises/true-type/setup.sh",
+      "solution": "exercises/true-type/solution.sh",
+      "check": "exercises/true-type/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

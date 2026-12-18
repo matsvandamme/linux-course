@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "building-and-debugging.elf-and-linking",
+  "title": "ELF files and linking",
+  "level": "expert",
+  "module": "building-and-debugging",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "elf(5), Ubuntu 24.04: section and program header tables, .bss, .data, .rodata (read inside the container)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/elf.5.html"
+    },
+    {
+      "title": "ld.so(8), Ubuntu 24.04: library search order, DT_RPATH and DT_RUNPATH, $ORIGIN, LD_DEBUG",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/ld.so.8.html"
+    },
+    {
+      "title": "ldd(1), Ubuntu 24.04: how ldd works, its security warning and the objdump -p alternative",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/ldd.1.html"
+    },
+    {
+      "title": "nm(1), Ubuntu 24.04: symbol type letters",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/nm.1.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "undefined-symbols",
+      "title": "What does this object still need?",
+      "prompt": "`~/lessons/elf-and-linking/needs/plugin.o` is an object file whose source you don't have. List the **undefined** symbols it needs from elsewhere, one name per line, in `~/lessons/elf-and-linking/needs/undefined.txt`.",
+      "hints": [
+        "`nm` lists an object file's symbols. Each line has a one-letter type; undefined symbols have the letter `U` and no address.",
+        "`nm -u` shows only the undefined symbols. You want just their names, without the `U` and the blank where the address would be.",
+        "Run `nm -u ~/lessons/elf-and-linking/needs/plugin.o | awk '{ print $NF }' > ~/lessons/elf-and-linking/needs/undefined.txt`."
+      ],
+      "setup": "exercises/undefined-symbols/setup.sh",
+      "solution": "exercises/undefined-symbols/solution.sh",
+      "check": "exercises/undefined-symbols/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "dynamic-section",
+      "title": "Read a program's dynamic section",
+      "prompt": "`~/lessons/elf-and-linking/runpath/chime` uses a private library. Write `~/lessons/elf-and-linking/runpath/dynamic.txt` with three lines: `needed:` (the soname of the library it needs besides the C library), `runpath:` (the directory in its RUNPATH entry) and `prints:` (the tone name it plays when you run it). Don't run `ldd` on it; read the file with `readelf`.",
+      "hints": [
+        "`readelf -d chime` prints the dynamic section. Look for the `NEEDED` and `RUNPATH` entries; the soname and the path are in square brackets.",
+        "The program has two `NEEDED` entries. One is `libc.so.6`; the other is the one you want. Then run `./chime` and copy the name after `plays`.",
+        "The file looks like `needed: libtone….so.2`, `runpath: /home/learner/lessons/elf-and-linking/runpath/lib-…` and `prints: tone-…`, with the values taken from `readelf -d` and from the program's output."
+      ],
+      "setup": "exercises/dynamic-section/setup.sh",
+      "solution": "exercises/dynamic-section/solution.sh",
+      "check": "exercises/dynamic-section/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "go-static",
+      "title": "Link the same program both ways",
+      "prompt": "In `~/lessons/elf-and-linking/static`, build `greeter.c` twice: as `greeter` (the normal, dynamically linked build) and as `greeter-static` (statically linked, with no shared libraries needed).",
+      "hints": [
+        "The default is dynamic linking. Check the result with `file greeter` and `readelf -d greeter | grep NEEDED`.",
+        "gcc has a link option, `-static`, which copies the library code into the program instead of recording a NEEDED entry.",
+        "Run `gcc -o greeter greeter.c` and `gcc -static -o greeter-static greeter.c`."
+      ],
+      "setup": "exercises/go-static/setup.sh",
+      "solution": "exercises/go-static/solution.sh",
+      "check": "exercises/go-static/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "performance.strace",
+  "title": "Tracing system calls",
+  "level": "expert",
+  "module": "performance",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "strace(1) — options -c -S -f -ff -o -p -e (trace, status) -T -tt -r -y -yy -s -q",
+      "url": "https://man7.org/linux/man-pages/man1/strace.1.html"
+    },
+    {
+      "title": "ptrace(2) — syscall-enter and syscall-exit stops; access mode checks (CAP_SYS_PTRACE)",
+      "url": "https://man7.org/linux/man-pages/man2/ptrace.2.html"
+    },
+    {
+      "title": "errno(3) — error names (ENOENT, EACCES, ECONNREFUSED, EAGAIN, EPERM)",
+      "url": "https://man7.org/linux/man-pages/man3/errno.3.html"
+    },
+    {
+      "title": "connect(2) — ECONNREFUSED, ENETUNREACH, ETIMEDOUT",
+      "url": "https://man7.org/linux/man-pages/man2/connect.2.html"
+    },
+    {
+      "title": "Docker's default seccomp profile (ptrace is allowed)",
+      "url": "https://github.com/moby/profiles/blob/main/seccomp/default.json"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "missing-config",
+      "title": "Find what it can't open",
+      "prompt": "`~/lessons/strace/bin/pf-report` prints `cannot load its configuration` and exits with an error, without saying where it looked. Use `strace` to find out what it tries to open, and change the **system** (not the program) so that it succeeds. Press Check when `pf-report` runs without error.",
+      "hints": [
+        "Run it under `strace` and keep only failed file operations: `strace -f -e trace=%file -e status=failed ~/lessons/strace/bin/pf-report`.",
+        "Several calls fail. The harmless ones come first (the dynamic loader, an optional file in your home directory). The one that matters is the last failure before the program writes its message.",
+        "It tries to open a file under `/etc` whose directory doesn't exist. Create the directory and an ordinary readable file with that name; `sudo mkdir -p` and `sudo tee` will do (any content is fine)."
+      ],
+      "setup": "exercises/missing-config/setup.sh",
+      "solution": "exercises/missing-config/solution.sh",
+      "check": "exercises/missing-config/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "closed-port",
+      "title": "Find the missing service",
+      "prompt": "`~/lessons/strace/bin/pf-fetch` says `could not reach the service`. Use `strace` to find which address and port it connects to, and why that fails. Then start something that listens there and **leave it running**, so that `pf-fetch` succeeds.",
+      "hints": [
+        "Only the network calls matter: `strace -e trace=%network ~/lessons/strace/bin/pf-fetch`. Look at the `connect` line.",
+        "`sin_port=htons(NNNNN)` is the port and `sin_addr=` the address. `ECONNREFUSED` means that nothing is listening there.",
+        "Start a listener in the background that keeps accepting connections: `nc -lk 127.0.0.1 NNNNN &`, or `python3 -m http.server NNNNN --bind 127.0.0.1 &`. Check with `ss -ltn`."
+      ],
+      "setup": "exercises/closed-port/setup.sh",
+      "solution": "exercises/closed-port/solution.sh",
+      "check": "exercises/closed-port/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "count-syscalls",
+      "title": "Summarise the calls",
+      "prompt": "`~/lessons/strace/bin/pf-crunch` does its work by calling one system call over and over. Run it under `strace -c` and save the summary table to `~/lessons/strace/summary.txt`. The check traces the program itself and compares which call dominates.",
+      "hints": [
+        "`strace -c` prints the table when the program ends, to standard error. Use `-o FILE` to put it in a file.",
+        "`strace -c -S calls -o ~/lessons/strace/summary.txt ~/lessons/strace/bin/pf-crunch` sorts by the number of calls, so the top row is the answer.",
+        "Run `head ~/lessons/strace/summary.txt` to check the file: it should start with a `% time` header line and the busiest call should have tens of thousands of calls."
+      ],
+      "setup": "exercises/count-syscalls/setup.sh",
+      "solution": "exercises/count-syscalls/solution.sh",
+      "check": "exercises/count-syscalls/check.sh",
+      "timeoutSeconds": 90
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "package-management.dpkg-queries",
+  "title": "Querying installed packages",
+  "level": "intermediate",
+  "module": "package-management",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "dpkg-query(1), Ubuntu 24.04: --list states, --listfiles, --search, --show and --showformat", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg-query.1.html" },
+    { "title": "dpkg(1), Ubuntu 24.04: /var/lib/dpkg/status, package states and selections", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html" },
+    { "title": "apt-cache(8), Ubuntu 24.04: policy", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt-cache.8.html" },
+    { "title": "apt-mark(8), Ubuntu 24.04: auto, manual, showauto, showmanual, hold, unhold, showhold", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt-mark.8.html" },
+    { "title": "Ubuntu Server documentation — Package management (dpkg -l, -L, -S)", "url": "https://ubuntu.com/server/docs/how-to/software/package-management/" },
+    { "title": "Debian wiki — UsrMerge (/bin as a symlink to /usr/bin and dpkg's file database)", "url": "https://wiki.debian.org/UsrMerge" }
+  ],
+  "exercises": [
+    {
+      "id": "who-owns",
+      "title": "Whose file is this?",
+      "prompt": "`~/lessons/dpkg-queries/question.txt` names a program on this system. Find out which **package** installed it, then create an empty file named after that package inside `~/lessons/dpkg-queries/answer`.",
+      "hints": [
+        "Read the question with `cat ~/lessons/dpkg-queries/question.txt`.",
+        "`dpkg -S` followed by a full path tells you which package owns that file. The package name is the part before the colon.",
+        "If `dpkg -S` says `coreutils: /usr/bin/ls`, you'd run `touch ~/lessons/dpkg-queries/answer/coreutils`."
+      ],
+      "setup": "exercises/who-owns/setup.sh",
+      "solution": "exercises/who-owns/solution.sh",
+      "check": "exercises/who-owns/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "keep-dependency",
+      "title": "Keep the orphan",
+      "prompt": "`libtext-charwidth-perl` is installed but marked as automatically installed, and nothing needs it any more, so `apt autoremove` would delete it. You want to keep it for your own Perl scripts. Change its mark so that `autoremove` leaves it alone, **without** reinstalling anything.",
+      "hints": [
+        "`apt-mark showauto libtext-charwidth-perl` confirms the current mark.",
+        "`apt-mark` can switch a package between `auto` and `manual`. Changing a mark needs `sudo`.",
+        "Run `sudo apt-mark manual libtext-charwidth-perl`."
+      ],
+      "setup": "exercises/keep-dependency/setup.sh",
+      "solution": "exercises/keep-dependency/solution.sh",
+      "check": "exercises/keep-dependency/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "hold-package",
+      "title": "Hold it there",
+      "prompt": "Put the installed package `sl` **on hold**, so that upgrades leave it at its current version.",
+      "hints": [
+        "Holds are another job for `apt-mark`.",
+        "Afterwards, `dpkg -l sl` should start with `hi`, and `apt-mark showhold` should list it.",
+        "Run `sudo apt-mark hold sl`."
+      ],
+      "setup": "exercises/hold-package/setup.sh",
+      "solution": "exercises/hold-package/solution.sh",
+      "check": "exercises/hold-package/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

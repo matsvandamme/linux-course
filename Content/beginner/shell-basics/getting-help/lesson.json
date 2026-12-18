@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-basics.getting-help",
+  "title": "Getting help",
+  "level": "beginner",
+  "module": "shell-basics",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "man(1), man-db — manual sections and default search order",
+      "url": "https://manpages.debian.org/bookworm/man-db/man.1.en.html"
+    },
+    {
+      "title": "GNU Bash Reference Manual — Bash Builtin Commands (help, type)",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html"
+    },
+    {
+      "title": "bash type builtin source (type.def): message formats and lookup order",
+      "url": "https://sources.debian.org/src/bash/5.3-2/builtins/type.def"
+    },
+    {
+      "title": "ps(1) — procps-ng",
+      "url": "https://www.man7.org/linux/man-pages/man1/ps.1.html"
+    },
+    {
+      "title": "Docker forum: restoring man pages in Ubuntu 24.04 images (unminimize)",
+      "url": "https://forums.docker.com/t/unminimize-command-missing-from-nginx-debian-images/144140"
+    },
+    {
+      "title": "William Shotts, The Linux Command Line, 3rd ed., Part I “Working with Commands”",
+      "url": "https://nostarch.com/linux-command-line-3e"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "file-format-section",
+      "title": "Find the right section",
+      "prompt": "Manual pages are grouped into numbered sections. Find the section for *file formats and conventions*, then create an empty file in `~/lessons/getting-help` named `section-` followed by that number, for example `section-9`.",
+      "hints": [
+        "The manual for `man` itself lists the sections near the top. Run `man man`.",
+        "Look for the line that says *File formats and conventions*. Press `q` to leave the manual.",
+        "It's section 5: run `touch ~/lessons/getting-help/section-5`."
+      ],
+      "setup": "exercises/file-format-section/setup.sh",
+      "solution": "exercises/file-format-section/solution.sh",
+      "check": "exercises/file-format-section/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "find-by-description",
+      "title": "Search the manuals",
+      "prompt": "One command's manual describes it as a tool to *report a snapshot of the current processes*. Search the manuals to find its name, then create an empty file with that name inside `~/lessons/getting-help/answer`.",
+      "hints": [
+        "`man -k`, also known as `apropos`, searches the short descriptions of every manual page.",
+        "Search for a distinctive word from the description, such as `man -k snapshot`.",
+        "It's `ps`: run `touch ~/lessons/getting-help/answer/ps`."
+      ],
+      "setup": "exercises/find-by-description/setup.sh",
+      "solution": "exercises/find-by-description/solution.sh",
+      "check": "exercises/find-by-description/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "spot-the-builtins",
+      "title": "Spot the builtins",
+      "prompt": "Of `cd`, `ls`, `pwd`, `echo` and `cat`, some are built into bash and some are not. Use `type` to find out. For **each builtin**, create an empty file with its name inside `~/lessons/getting-help/builtins`.",
+      "hints": [
+        "`type` accepts several names at once: `type cd ls pwd echo cat`.",
+        "Only the lines that say *is a shell builtin* count. An alias is not a builtin.",
+        "The builtins are `cd`, `pwd` and `echo`: run `touch ~/lessons/getting-help/builtins/{cd,pwd,echo}` or create the three files one by one."
+      ],
+      "setup": "exercises/spot-the-builtins/setup.sh",
+      "solution": "exercises/spot-the-builtins/solution.sh",
+      "check": "exercises/spot-the-builtins/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

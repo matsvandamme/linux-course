@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "system-tour.users-and-uptime",
+  "title": "Who is here and for how long?",
+  "level": "beginner",
+  "module": "system-tour",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "uptime(1), procps-ng 4.0.4 in Ubuntu 24.04: load average definition", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/uptime.1.html" },
+    { "title": "w(1), procps-ng 4.0.4 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/w.1.html" },
+    { "title": "who(1) and users(1), GNU coreutils 9.4 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/who.1.html" },
+    { "title": "last(1), util-linux 2.39 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/last.1.html" },
+    { "title": "proc_loadavg(5), Linux man-pages", "url": "https://man7.org/linux/man-pages/man5/proc_loadavg.5.html" },
+    { "title": "Linux kernel source, kernel/sched/loadavg.c: exponentially decaying average of runnable and uninterruptible tasks", "url": "https://github.com/torvalds/linux/blob/master/kernel/sched/loadavg.c" },
+    { "title": "Linux kernel source, include/linux/sched/loadavg.h: LOAD_FREQ, 5-second sampling", "url": "https://github.com/torvalds/linux/blob/master/include/linux/sched/loadavg.h" },
+    { "title": "The /proc filesystem (kernel documentation): /proc/loadavg and /proc/uptime", "url": "https://docs.kernel.org/filesystems/proc.html" },
+    { "title": "utmp(5), Linux man-pages: utmp and wtmp records", "url": "https://man7.org/linux/man-pages/man5/utmp.5.html" },
+    { "title": "timeout(1) and yes(1), GNU coreutils manual", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" }
+  ],
+  "exercises": [
+    {
+      "id": "boot-time",
+      "title": "When did it start?",
+      "prompt": "Find out **when** this system booted and write it into `~/lessons/users-and-uptime/booted.txt`, in the form `uptime -s` uses: date, a space, then the time.",
+      "hints": [
+        "`uptime` on its own says *how long*. One of its options says *since when*.",
+        "`uptime -s` prints the boot date and time. Save it with `>`.",
+        "Run `uptime -s > ~/lessons/users-and-uptime/booted.txt`."
+      ],
+      "setup": "exercises/boot-time/setup.sh",
+      "solution": "exercises/boot-time/solution.sh",
+      "check": "exercises/boot-time/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "raise-the-load",
+      "title": "Raise the load",
+      "prompt": "Make the **1-minute load average** reach at least `1.00` with busy processes of your own. Press **Check** while they're still running, then stop them with `pkill yes`.",
+      "hints": [
+        "Each `yes > /dev/null` keeps one CPU busy, and every busy process adds about 1 to the load over time.",
+        "Start two of them in the background: run `timeout 300 yes > /dev/null &` twice.",
+        "Run `uptime` every few seconds. Once the first load number is 1.00 or more, press Check."
+      ],
+      "setup": "exercises/raise-the-load/setup.sh",
+      "solution": "exercises/raise-the-load/solution.sh",
+      "check": "exercises/raise-the-load/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

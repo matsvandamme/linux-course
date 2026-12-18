@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "namespaces-and-cgroups.namespaces-intro",
+  "title": "Namespaces you're already in",
+  "level": "expert",
+  "module": "namespaces-and-cgroups",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "namespaces(7): types, /proc/pid/ns links, lifetime", "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html" },
+    { "title": "pid_namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" },
+    { "title": "user_namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/user_namespaces.7.html" },
+    { "title": "cgroup_namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/cgroup_namespaces.7.html" },
+    { "title": "lsns(8)", "url": "https://man7.org/linux/man-pages/man8/lsns.8.html" },
+    { "title": "Linux kernel source: include/linux/proc_ns.h (PROC_*_INIT_INO, the initial namespaces' inode numbers)", "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/proc_ns.h" }
+  ],
+  "exercises": [
+    {
+      "id": "net-inode",
+      "title": "Name your network namespace",
+      "prompt": "Every namespace has an inode number that acts as its identity. Find the inode number of your container's **network** namespace and write just that number into `~/lessons/namespaces-intro/net-ns.txt`.",
+      "hints": [
+        "Namespaces are exposed as symbolic links in `/proc/self/ns/`. Look at `ls -l /proc/self/ns/net`.",
+        "The link text looks like `net:[4026533102]`. The inode is the number between the brackets. `readlink /proc/self/ns/net` prints just the link text.",
+        "`stat -L -c %i /proc/self/ns/net > ~/lessons/namespaces-intro/net-ns.txt` follows the link and prints only the inode number."
+      ],
+      "setup": "exercises/net-inode/setup.sh",
+      "solution": "exercises/net-inode/solution.sh",
+      "check": "exercises/net-inode/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "shared-with-vm",
+      "title": "The namespace you share",
+      "prompt": "Namespaces that the Linux VM itself booted with have small, fixed inode numbers (they start with `4026531`). Among your container's namespaces, find the one that is still the VM's **initial** namespace and write its type (for example `uts`) into `~/lessons/namespaces-intro/shared.txt`.",
+      "hints": [
+        "Compare the inode numbers of all the links in `/proc/self/ns`. Most are large and unique to the container.",
+        "The odd one out has an inode starting with `4026531`. Run `ls -l /proc/self/ns` and look for it.",
+        "It is the one that Docker doesn't create for ordinary containers: the `user` namespace. Write it with `echo user > ~/lessons/namespaces-intro/shared.txt`, after confirming the number yourself."
+      ],
+      "setup": "exercises/shared-with-vm/setup.sh",
+      "solution": "exercises/shared-with-vm/solution.sh",
+      "check": "exercises/shared-with-vm/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

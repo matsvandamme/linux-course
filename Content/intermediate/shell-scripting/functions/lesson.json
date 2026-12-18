@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-scripting.functions",
+  "title": "Functions",
+  "level": "intermediate",
+  "module": "shell-scripting",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Shell Functions (local variables, dynamic scoping, return, positional parameters)", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "GNU Bash Reference Manual — Special Parameters ($@, $*, $#); Bourne Shell Builtins (return, shift); Command Execution Environment (subshells)", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "bash(1) for bash 5.2, as installed in the course image (man bash)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "ShellCheck wiki — SC2155: Declare and assign separately to avoid masking return values", "url": "https://www.shellcheck.net/wiki/SC2155" }
+  ],
+  "exercises": [
+    {
+      "id": "max-function",
+      "title": "A function with local variables",
+      "prompt": "Create the library `~/lessons/functions/lib.sh` and define a function `max` in it. `max` prints the largest of its whole-number arguments, however many there are (negative numbers included), and returns status 0. Called without arguments, it prints nothing and returns status 1. It must not create or change any variable outside itself. The check sources `lib.sh`, so the file should only define functions.",
+      "hints": [
+        "Start with the first argument as the best so far, `shift` it away, then loop over `\"$@\"` and compare with `(( n > best ))`.",
+        "Declare `best` and the loop variable with `local`, or the check will see them leak into the caller. Begin with `(( $# > 0 )) || return 1`.",
+        "`max() { (( $# > 0 )) || return 1; local best=$1 n; shift; for n in \"$@\"; do if (( n > best )); then best=$n; fi; done; echo \"$best\"; }`, spread over several lines."
+      ],
+      "setup": "exercises/max-function/setup.sh",
+      "solution": "exercises/max-function/solution.sh",
+      "check": "exercises/max-function/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "is-port",
+      "title": "Answer with a return status",
+      "prompt": "Add a function `is_port` to `~/lessons/functions/lib.sh`. It returns status **0** when its argument is a whole number from 1 to 65535, and **1** otherwise (`0`, `65536`, `-1`, `abc`, `80a`, `8 0`, an empty string…). It prints nothing at all, not even an error message.",
+      "hints": [
+        "A function's status is that of its last command, so a test like `[[ … ]] && (( … ))` can be the whole body.",
+        "Check that the value is made of digits only *before* comparing it as a number, or `abc` makes the comparison print an error. A regex with `=~` does that.",
+        "`is_port() { [[ $1 =~ ^[0-9]+$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 )); }`. `10#` keeps a leading zero from meaning octal."
+      ],
+      "setup": "exercises/is-port/setup.sh",
+      "solution": "exercises/is-port/solution.sh",
+      "check": "exercises/is-port/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "join-by",
+      "title": "Join with a separator",
+      "prompt": "Add a function `join_by` to `~/lessons/functions/lib.sh`. Called as `join_by SEPARATOR ITEM...`, it prints the items joined by the separator, then a newline: `join_by , a b c` prints `a,b,c` and `join_by ' - ' 'x y' z` prints `x y - z`. With only a separator it prints an empty line. Items may contain spaces or `*`, and the separator is plain text, even when it's `%` or `\\n`. Keep its variables local.",
+      "hints": [
+        "Save the separator, `shift` it away, and build the result in a local variable: start with the first item, then append `$sep$item` for each of the others.",
+        "Print the result with `printf '%s\\n' \"$out\"`. Never put the separator into printf's format string, where `%` and `\\n` have special meanings.",
+        "`local sep=$1 out=\"\" item; shift; if (( $# > 0 )); then out=$1; shift; fi; for item in \"$@\"; do out+=$sep$item; done; printf '%s\\n' \"$out\"`."
+      ],
+      "setup": "exercises/join-by/setup.sh",
+      "solution": "exercises/join-by/solution.sh",
+      "check": "exercises/join-by/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "network-tools.http",
+  "title": "HTTP from the command line",
+  "level": "advanced",
+  "module": "network-tools",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "curl(1) man page (curl 8.5.0 in Ubuntu 24.04): -I, -i, -v, -L, -o, -O, -d, -X, -H, -w, -f, exit codes", "url": "https://curl.se/docs/manpage.html" },
+    { "title": "Everything curl — Redirects", "url": "https://everything.curl.dev/http/redirects.html" },
+    { "title": "Everything curl — Write out (-w variables)", "url": "https://everything.curl.dev/usingcurl/verbose/writeout.html" },
+    { "title": "Everything curl — Request method (why -X HEAD is wrong)", "url": "https://everything.curl.dev/http/modify/method.html" },
+    { "title": "wget(1), Ubuntu 24.04 (GNU Wget 1.21.4): -O, -q, --spider, --max-redirect, exit status", "url": "https://manpages.ubuntu.com/manpages/noble/man1/wget.1.html" },
+    { "title": "RFC 9110, HTTP Semantics — methods (section 9) and status codes (section 15)", "url": "https://www.rfc-editor.org/rfc/rfc9110" },
+    { "title": "RFC 9112, HTTP/1.1 — message format, request and status lines, CRLF", "url": "https://www.rfc-editor.org/rfc/rfc9112" }
+  ],
+  "exercises": [
+    {
+      "id": "save-headers",
+      "title": "Save the response headers",
+      "prompt": "Save the response **headers** of `http://peer/old-page`, and nothing else, in `~/lessons/http/headers.txt`. Don't follow the redirect: the file should start with the 301 status line.",
+      "hints": [
+        "One curl option asks the server for the headers only, with a HEAD request.",
+        "Use `-I`, and redirect the output into the file with `>`.",
+        "Run `curl -I http://peer/old-page > ~/lessons/http/headers.txt`."
+      ],
+      "setup": "exercises/save-headers/setup.sh",
+      "solution": "exercises/save-headers/solution.sh",
+      "check": "exercises/save-headers/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "secret-status",
+      "title": "Just the status code",
+      "prompt": "Find out which status code `http://peer/secret` returns and save **only the three-digit code** in `~/lessons/http/secret-status.txt`.",
+      "hints": [
+        "`-w '%{http_code}\\n'` makes curl print the status code after the transfer.",
+        "Throw the body away with `-o /dev/null` and hide the progress meter with `-s`, so that only the code is left.",
+        "Run `curl -s -o /dev/null -w '%{http_code}\\n' http://peer/secret > ~/lessons/http/secret-status.txt`."
+      ],
+      "setup": "exercises/secret-status/setup.sh",
+      "solution": "exercises/secret-status/solution.sh",
+      "check": "exercises/secret-status/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "follow-redirect",
+      "title": "Follow the redirect",
+      "prompt": "Download `http://peer/old-page` into `~/lessons/http/page.html`. The file must contain the **real page** the redirect points to, not the redirect itself.",
+      "hints": [
+        "Without an extra option, curl saves the 301 response's own little HTML page.",
+        "curl follows redirects with `-L`, and `-o` chooses the output file. wget follows redirects by default.",
+        "Run `curl -L -o ~/lessons/http/page.html http://peer/old-page`, or `wget -O ~/lessons/http/page.html http://peer/old-page`."
+      ],
+      "setup": "exercises/follow-redirect/setup.sh",
+      "solution": "exercises/follow-redirect/solution.sh",
+      "check": "exercises/follow-redirect/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

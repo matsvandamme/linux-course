@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "text-processing.sed",
+  "title": "Editing streams with sed",
+  "level": "intermediate",
+  "module": "text-processing",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU sed manual (4.9) — Command-Line Options, The s Command, Addresses, How sed Works", "url": "https://www.gnu.org/software/sed/manual/sed.html" },
+    { "title": "sed(1) for Ubuntu 24.04 (noble)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/sed.1.html" },
+    { "title": "POSIX.1-2017 sed utility", "url": "https://pubs.opengroup.org/onlinepubs/9699919799/utilities/sed.html" }
+  ],
+  "exercises": [
+    {
+      "id": "extract-cert",
+      "title": "Cut out the certificate",
+      "prompt": "`~/lessons/sed/bundle.txt` holds some notes, a private key and a certificate. Write only the certificate to `~/lessons/sed/cert.pem`: every line from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`, both marker lines included, unchanged.",
+      "hints": [
+        "A range address `/start/,/end/` selects a block of lines, and `-n` with `p` prints only the selected lines.",
+        "The private key has BEGIN and END lines too, so the range must start at the line that says CERTIFICATE.",
+        "Run `sed -n '/^-----BEGIN CERTIFICATE-----$/,/^-----END CERTIFICATE-----$/p' bundle.txt > cert.pem` inside `~/lessons/sed`."
+      ],
+      "setup": "exercises/extract-cert/setup.sh",
+      "solution": "exercises/extract-cert/solution.sh",
+      "check": "exercises/extract-cert/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "strip-comments",
+      "title": "Just the settings",
+      "prompt": "Write a copy of `~/lessons/sed/sshd.conf` without its comments and blank lines to `~/lessons/sed/clean.conf`. Delete every line whose first non-blank character is `#`, and every line that is empty or contains only spaces and tabs. Keep all other lines unchanged and in order, and leave `sshd.conf` itself as it is.",
+      "hints": [
+        "The `d` command deletes the lines its address selects. Give `sed` two commands with two `-e` options.",
+        "Some comments and blank lines are indented: `^[[:space:]]*#` and `^[[:space:]]*$` allow for that.",
+        "Run `sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' sshd.conf > clean.conf` inside `~/lessons/sed`."
+      ],
+      "setup": "exercises/strip-comments/setup.sh",
+      "solution": "exercises/strip-comments/solution.sh",
+      "check": "exercises/strip-comments/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "fix-config",
+      "title": "Fix a config in place",
+      "prompt": "Edit `~/lessons/sed/app.conf` in place with `sed`, keeping a backup of the original as `~/lessons/sed/app.conf.bak`. Make three changes and nothing else:\n\n1. every `debug = true` line becomes `debug = false`;\n2. the commented-out `#pool_size = 10` becomes the active setting `pool_size = 10`;\n3. the `port` in the `[server]` section becomes `port = 9090`. The `[database]` port must stay as it is.",
+      "hints": [
+        "`sed -i.bak` edits the file and keeps the original as `app.conf.bak`. Give each change its own `-e`, and run the command only once.",
+        "To limit a substitution to the `[server]` section, put a range address in front of it: from the `[server]` line to the blank line that ends the section.",
+        "Run `sed -i.bak -e 's/^debug = true$/debug = false/' -e 's/^#pool_size/pool_size/' -e '/^\\[server\\]$/,/^$/s/^port = .*/port = 9090/' app.conf` inside `~/lessons/sed`."
+      ],
+      "setup": "exercises/fix-config/setup.sh",
+      "solution": "exercises/fix-config/solution.sh",
+      "check": "exercises/fix-config/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

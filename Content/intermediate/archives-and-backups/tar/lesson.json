@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "archives-and-backups.tar",
+  "title": "Archives with tar",
+  "level": "intermediate",
+  "module": "archives-and-backups",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU tar manual (1.35): Basic tar operations, Appending, Absolute File Names", "url": "https://www.gnu.org/software/tar/manual/tar.html" },
+    { "title": "GNU tar manual: Excluding Some Files", "url": "https://www.gnu.org/software/tar/manual/html_node/exclude.html" },
+    { "title": "GNU tar manual: Handling File Attributes (--same-permissions, --same-owner, --numeric-owner)", "url": "https://www.gnu.org/software/tar/manual/html_node/Attributes.html" },
+    { "title": "GNU tar manual: Absolute File Names", "url": "https://www.gnu.org/software/tar/manual/html_node/absolute.html" },
+    { "title": "tar(1), Ubuntu 24.04 (GNU tar 1.35): --sort, --exclude, --owner, -C, -p", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/tar.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.3 Perform basic file management (tar, cpio, dd)", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "append-day3",
+      "title": "Add to an archive",
+      "prompt": "`~/lessons/tar/journal/journal.tar` holds `day1.txt` and `day2.txt`. `day1.txt` was deleted after it was archived, so it only exists inside the archive now. Add `day3.txt` from the same folder to `journal.tar`, stored as plain `day3.txt`, without losing anything already in it.",
+      "hints": [
+        "Creating the archive again with `-c` would start from nothing, and `day1.txt` can't be recovered from disk.",
+        "tar has a mode that writes new members at the end of an existing archive. Run it from inside the journal folder so the name stays `day3.txt`.",
+        "Run `cd ~/lessons/tar/journal` and then `tar -rf journal.tar day3.txt`."
+      ],
+      "setup": "exercises/append-day3/setup.sh",
+      "solution": "exercises/append-day3/solution.sh",
+      "check": "exercises/append-day3/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "bundle-site",
+      "title": "Leave out the clutter",
+      "prompt": "Create `~/lessons/tar/site.tar` from the folder `~/lessons/tar/site`, with member names that start with `site/`. Leave out every file whose name ends in `.log`, wherever it is, and the whole `site/cache` folder.",
+      "hints": [
+        "Work from `~/lessons/tar` so the member names start with `site/`, and check your result with `tar -tf site.tar`.",
+        "You need two `--exclude` options: one pattern for the log files and one for the cache folder. Put them before the folder name, and leave the trailing slash off the folder.",
+        "Run `cd ~/lessons/tar` and then `tar -cf site.tar --exclude='*.log' --exclude=site/cache site`."
+      ],
+      "setup": "exercises/bundle-site/setup.sh",
+      "solution": "exercises/bundle-site/solution.sh",
+      "check": "exercises/bundle-site/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "keep-modes",
+      "title": "Restore with the right modes",
+      "prompt": "Extract `~/lessons/tar/restore-me.tar` into the empty folder `~/lessons/tar/restored`, so that every file gets **exactly** the permissions recorded in the archive. Use `tar -tvf` first to see what they should be.",
+      "hints": [
+        "Without help, an ordinary user's extraction runs every mode through the umask, which is `0022` here.",
+        "Combine `-C` to choose the folder with the option that keeps the archived permissions.",
+        "Run `tar -xpf ~/lessons/tar/restore-me.tar -C ~/lessons/tar/restored`. If you already extracted once, remove `~/lessons/tar/restored/release` first."
+      ],
+      "setup": "exercises/keep-modes/setup.sh",
+      "solution": "exercises/keep-modes/solution.sh",
+      "check": "exercises/keep-modes/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

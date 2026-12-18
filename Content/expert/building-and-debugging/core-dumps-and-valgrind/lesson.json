@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "building-and-debugging.core-dumps-and-valgrind",
+  "title": "Core dumps and memory errors",
+  "level": "expert",
+  "module": "building-and-debugging",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "core(5), Ubuntu 24.04: when a core file is written, core_pattern, piping to systemd-coredump, coredumpctl (read inside the container)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/core.5.html"
+    },
+    {
+      "title": "signal(7), Ubuntu 24.04: the signals whose default action is Core",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man7/signal.7.html"
+    },
+    {
+      "title": "getrlimit(2) and the bash(1) builtin ulimit: RLIMIT_CORE and the soft and hard limits",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man2/getrlimit.2.html"
+    },
+    {
+      "title": "gcore(1), Ubuntu 24.04: taking a core of a running process (-o, output name)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/gcore.1.html"
+    },
+    {
+      "title": "Valgrind User Manual, Memcheck (the four leak kinds, --leak-check, --track-origins), read from /usr/share/doc/valgrind/html in the container",
+      "url": "https://valgrind.org/docs/manual/mc-manual.html"
+    },
+    {
+      "title": "Valgrind Quick Start (compile with -g; 20 to 30 times slower), read from /usr/share/doc/valgrind/html in the container",
+      "url": "https://valgrind.org/docs/manual/quick-start.html"
+    },
+    {
+      "title": "valgrind(1), Ubuntu 24.04: --error-exitcode, -q",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/valgrind.1.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "post-mortem",
+      "title": "Read a crash from its core file",
+      "prompt": "`~/lessons/core-dumps-and-valgrind/victim/report` crashes with a segmentation fault. Enable core dumps in your shell, run it so that it leaves a **core file** in that folder, then open the core with gdb. Write the function that crashed and the source line to `~/lessons/core-dumps-and-valgrind/victim/postmortem.txt`, as two lines: `function: …` and `line: …`.",
+      "hints": [
+        "Core dumps are off while the shell's core size limit is 0. `ulimit -c` shows it, and `ulimit -c unlimited` raises it for the current shell only. Run `./report` after that, in the `victim` folder.",
+        "gdb takes the program and the core file: `gdb ./report core`. The first thing it prints is the crash location, and `bt` shows the stack.",
+        "Run `cd ~/lessons/core-dumps-and-valgrind/victim && ulimit -c unlimited && ./report`, then `gdb -batch -ex bt ./report core`. Frame #0 shows `function (…) at report.c:LINE`."
+      ],
+      "setup": "exercises/post-mortem/setup.sh",
+      "solution": "exercises/post-mortem/solution.sh",
+      "check": "exercises/post-mortem/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "read-the-leak",
+      "title": "Read valgrind's leak summary",
+      "prompt": "`~/lessons/core-dumps-and-valgrind/leaky/leaky` leaks memory. Run it under `valgrind --leak-check=full` and copy three numbers from the LEAK SUMMARY into `~/lessons/core-dumps-and-valgrind/leaky/lost.txt`, as the lines `definitely: …`, `indirectly: …` and `reachable: …` (bytes only).",
+      "hints": [
+        "valgrind reports to stderr. `valgrind --leak-check=full ./leaky` prints a LEAK SUMMARY at the end, with one line for each kind of leak.",
+        "You need the byte counts of the \"definitely lost\", \"indirectly lost\" and \"still reachable\" lines. Remove thousands separators (`1,024` is `1024`).",
+        "Run `cd ~/lessons/core-dumps-and-valgrind/leaky && valgrind --leak-check=full ./leaky`, and write the three numbers as `definitely: N`, `indirectly: N` and `reachable: N`."
+      ],
+      "setup": "exercises/read-the-leak/setup.sh",
+      "solution": "exercises/read-the-leak/solution.sh",
+      "check": "exercises/read-the-leak/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "fix-the-memory-errors",
+      "title": "Make valgrind happy",
+      "prompt": "`~/lessons/core-dumps-and-valgrind/tally/tally.c` sums the numbers it gets as arguments, but it has memory mistakes: at least one invalid access and at least one leak. Fix `tally.c` so that `valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=9 ./tally 3 1 4` reports no errors and no leaks, and the program prints the same as before.",
+      "hints": [
+        "Compile with `gcc -g -O0 -o tally tally.c` and run `valgrind --leak-check=full --show-leak-kinds=all ./tally 3 1 4`. Each error shows the line and, for heap blocks, where the block was allocated and freed.",
+        "An \"Invalid read\" `0 bytes after a block` means a loop goes one element too far; one `inside a block … free'd` means something uses memory after `free`. Lost blocks need a matching `free` each.",
+        "Make the loop run while `i < n`, move `free(v)` after the last use of `v`, and free everything that was malloc'd: `v`, `r->label` and `r`."
+      ],
+      "setup": "exercises/fix-the-memory-errors/setup.sh",
+      "solution": "exercises/fix-the-memory-errors/solution.sh",
+      "check": "exercises/fix-the-memory-errors/check.sh",
+      "timeoutSeconds": 120
+    }
+  ]
+}

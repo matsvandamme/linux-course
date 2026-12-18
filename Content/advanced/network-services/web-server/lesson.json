@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "network-services.web-server",
+  "title": "Serving a website with nginx",
+  "level": "advanced",
+  "module": "network-services",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "nginx Beginner's Guide (master and worker processes, directives and contexts)",
+      "url": "https://nginx.org/en/docs/beginners_guide.html"
+    },
+    {
+      "title": "nginx: Controlling nginx (signals TERM, INT, QUIT, HUP, USR1; what happens on reload)",
+      "url": "https://nginx.org/en/docs/control.html"
+    },
+    {
+      "title": "nginx: How nginx processes a request (server_name, default server)",
+      "url": "https://nginx.org/en/docs/http/request_processing.html"
+    },
+    {
+      "title": "nginx ngx_http_core_module (listen, root, alias, try_files)",
+      "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html"
+    },
+    {
+      "title": "nginx(8) manual page in the course image (-t, -T, -s signal)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/nginx.8.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "own-site",
+      "title": "Your own server block",
+      "prompt": "Publish the site in `~/lessons/web-server/site` with nginx on **port 8180**:\n\n1. copy the site's files to `/var/www/ns-site`;\n2. write a server block in `/etc/nginx/sites-available/ns-site` that listens on 8180 with `/var/www/ns-site` as its document root;\n3. enable it with a symlink in `/etc/nginx/sites-enabled`, test the configuration and start or reload nginx.\n\n`curl http://localhost:8180/` should then show the site's front page.",
+      "hints": [
+        "Copy with `sudo cp -r ~/lessons/web-server/site/. /var/www/ns-site/` (create the directory first with `sudo mkdir -p /var/www/ns-site`). The workers run as `www-data` and can't read your home directory.",
+        "The server block needs `listen 8180;`, `root /var/www/ns-site;` and `index index.html;`. Write it with `sudo nano /etc/nginx/sites-available/ns-site`.",
+        "Run `sudo ln -s /etc/nginx/sites-available/ns-site /etc/nginx/sites-enabled/`, then `sudo nginx -t`, then `sudo nginx` (or `sudo nginx -s reload` if it's already running)."
+      ],
+      "setup": "exercises/own-site/setup.sh",
+      "solution": "exercises/own-site/solution.sh",
+      "check": "exercises/own-site/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "manual-alias",
+      "title": "A directory under another name",
+      "prompt": "Copy the manual in `~/lessons/web-server/manual` to `/var/www/ns-manual`. Then add a `location` to your port 8180 server block so that the URL `/manual/` serves that directory: `http://localhost:8180/manual/guide.html` must return the manual's `guide.html`, and `/manual/` its `index.html`.",
+      "hints": [
+        "The directory is called `ns-manual` but the URL says `manual`, so appending the URI to a `root` won't find it.",
+        "Inside the server block add `location /manual/ { ... }` with an `alias` that ends in a slash, like the location's prefix.",
+        "Use `location /manual/ { alias /var/www/ns-manual/; }`, then `sudo nginx -t && sudo nginx -s reload`."
+      ],
+      "setup": "exercises/manual-alias/setup.sh",
+      "solution": "exercises/manual-alias/solution.sh",
+      "check": "exercises/manual-alias/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "site-log",
+      "title": "A log of its own",
+      "prompt": "Make the port 8180 server write its access log to `/var/log/nginx/ns-site.access.log`, so that its requests are kept apart from the other sites'.",
+      "hints": [
+        "The directive is `access_log`, and it can go inside a `server` block.",
+        "Add `access_log /var/log/nginx/ns-site.access.log;` inside the port 8180 server block.",
+        "Test and reload: `sudo nginx -t && sudo nginx -s reload`. Then `curl http://localhost:8180/` and `sudo tail -n 1 /var/log/nginx/ns-site.access.log`."
+      ],
+      "setup": "exercises/site-log/setup.sh",
+      "solution": "exercises/site-log/solution.sh",
+      "check": "exercises/site-log/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

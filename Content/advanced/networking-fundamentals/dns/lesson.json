@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "networking-fundamentals.dns",
+  "title": "Name resolution",
+  "level": "advanced",
+  "module": "networking-fundamentals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "nsswitch.conf(5) — Name Service Switch configuration", "url": "https://manpages.ubuntu.com/manpages/noble/man5/nsswitch.conf.5.html" },
+    { "title": "hosts(5) — static table lookup for hostnames", "url": "https://manpages.ubuntu.com/manpages/noble/man5/hosts.5.html" },
+    { "title": "resolv.conf(5) — resolver configuration: nameserver, search, ndots", "url": "https://manpages.ubuntu.com/manpages/noble/man5/resolv.conf.5.html" },
+    { "title": "getent(1) — hosts and ahosts databases, exit status", "url": "https://manpages.ubuntu.com/manpages/noble/man1/getent.1.html" },
+    { "title": "dig(1) — BIND 9.18: @server, type, +short, -x", "url": "https://manpages.ubuntu.com/manpages/noble/man1/dig.1.html" },
+    { "title": "Docker documentation — Networking overview: DNS services, embedded DNS server 127.0.0.11", "url": "https://docs.docker.com/engine/network/" },
+    { "title": "moby source — libnetwork resolver: NAT rules redirecting 127.0.0.11:53", "url": "https://github.com/moby/moby/blob/master/daemon/libnetwork/resolver_unix.go" }
+  ],
+  "exercises": [
+    {
+      "id": "hosts-entry",
+      "title": "A name of your own",
+      "prompt": "Make the name `intranet.course.test` resolve to the **peer's IP address** for every program on this container, by adding a line to `/etc/hosts`. `getent hosts intranet.course.test` should then print the peer's address.",
+      "hints": [
+        "`getent hosts peer` shows the peer's address. A line in `/etc/hosts` is the address, then the name.",
+        "The file belongs to root, and `sudo echo … >> /etc/hosts` fails because your own shell does the `>>`. `sed -i` fails too, because the file is a Docker mount.",
+        "Run `echo \"$(getent hosts peer | awk '{print $1}') intranet.course.test\" | sudo tee -a /etc/hosts`, then `getent hosts intranet.course.test`."
+      ],
+      "setup": "exercises/hosts-entry/setup.sh",
+      "solution": "exercises/hosts-entry/solution.sh",
+      "check": "exercises/hosts-entry/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "mx-target",
+      "title": "Where does the mail go?",
+      "prompt": "Ask the peer's DNS server for the **MX record** of the domain `course.test`, and write the host name it names (without the preference number) to `~/lessons/dns/mx`.",
+      "hints": [
+        "The zone lives on the peer's DNS server, so name it with `@peer`. The record type goes after the domain.",
+        "`+short` prints just the data: a preference number, then a host name.",
+        "Run `dig @peer course.test MX +short`, then `echo HOSTNAME > ~/lessons/dns/mx` with the name after the number."
+      ],
+      "setup": "exercises/mx-target/setup.sh",
+      "solution": "exercises/mx-target/solution.sh",
+      "check": "exercises/mx-target/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "filesystem.links",
+  "title": "Links and inodes",
+  "level": "beginner",
+  "module": "filesystem",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — ln invocation (hard links, symbolic links, relative targets), ls -i, stat, readlink", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "unlink(2) — Linux manual page: a name is deleted; the file goes when the last link and descriptor are gone", "url": "https://man7.org/linux/man-pages/man2/unlink.2.html" },
+    { "title": "find(1), GNU findutils 4.9.0 (Ubuntu 24.04) — -type, -xtype, -samefile", "url": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html" },
+    { "title": "Debian Wiki — UsrMerge: /bin, /sbin and /lib as symbolic links to /usr", "url": "https://wiki.debian.org/UsrMerge" },
+    { "title": "LPIC-1 v5.0, objective 104.6 Create and change hard and symbolic links", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "second-name",
+      "title": "Give a file a second name",
+      "prompt": "Make `~/lessons/links/journal.txt` a **hard link** to `~/lessons/links/diary.txt`, so that both names lead to the same inode.",
+      "hints": [
+        "A hard link is made by `ln` without any option: `ln existing-name new-name`.",
+        "Afterwards, `ls -li` should show the same inode number and a link count of 2 for both names.",
+        "Run `ln ~/lessons/links/diary.txt ~/lessons/links/journal.txt`."
+      ],
+      "setup": "exercises/second-name/setup.sh",
+      "solution": "exercises/second-name/solution.sh",
+      "check": "exercises/second-name/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "current-release",
+      "title": "Point to the newest release",
+      "prompt": "`~/lessons/links/app/releases` holds several releases, each named after its date. Create a **symbolic link** called `current` in `~/lessons/links/app` that points to the newest release.",
+      "hints": [
+        "`ls ~/lessons/links/app/releases` lists the releases; the dates sort naturally, so the newest is the last one.",
+        "A relative target is resolved from the folder that holds the link. From inside `app`, the target is `releases/<name>`, so `cd ~/lessons/links/app` first.",
+        "Run `cd ~/lessons/links/app` and then `ln -s releases/release-YYYY-MM-DD current`, using the newest name. If a wrong `current` already exists, remove it with `rm current` (no trailing slash) first."
+      ],
+      "setup": "exercises/current-release/setup.sh",
+      "solution": "exercises/current-release/solution.sh",
+      "check": "exercises/current-release/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "sweep-broken-links",
+      "title": "Sweep out the broken links",
+      "prompt": "Some of the symbolic links in `~/lessons/links/shortcuts` are broken. Delete **only the broken ones** and keep every link that still works.",
+      "hints": [
+        "`ls -l ~/lessons/links/shortcuts` shows where each link points. Which targets are missing?",
+        "`find ~/lessons/links/shortcuts -xtype l` lists exactly the broken links.",
+        "Delete each one it lists with `rm`, or add `-delete` to the end of that `find` command."
+      ],
+      "setup": "exercises/sweep-broken-links/setup.sh",
+      "solution": "exercises/sweep-broken-links/solution.sh",
+      "check": "exercises/sweep-broken-links/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

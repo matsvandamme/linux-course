@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "networking-fundamentals.ip-addressing",
+  "title": "IP addresses and subnets",
+  "level": "advanced",
+  "module": "networking-fundamentals",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "RFC 1918 — Address Allocation for Private Internets, §3 Private Address Space", "url": "https://www.rfc-editor.org/rfc/rfc1918" },
+    { "title": "RFC 6598 — IANA-Reserved IPv4 Prefix for Shared Address Space (100.64.0.0/10)", "url": "https://www.rfc-editor.org/rfc/rfc6598" },
+    { "title": "IANA IPv4 Special-Purpose Address Registry", "url": "https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml" },
+    { "title": "RFC 4291 — IP Version 6 Addressing Architecture, §2.2 Text Representation, §2.4 Address Type Identification", "url": "https://www.rfc-editor.org/rfc/rfc4291" },
+    { "title": "RFC 5952 — A Recommendation for IPv6 Address Text Representation, §4", "url": "https://www.rfc-editor.org/rfc/rfc5952" },
+    { "title": "RFC 4193 — Unique Local IPv6 Unicast Addresses", "url": "https://www.rfc-editor.org/rfc/rfc4193" },
+    { "title": "IANA Internet Protocol Version 6 Address Space registry", "url": "https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml" },
+    { "title": "ipcalc(1) 0.51, Ubuntu 24.04 (ipcalc --help in the course container)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/ipcalc.1.html" },
+    { "title": "Python ipaddress module — IPv6Address.compressed", "url": "https://docs.python.org/3/library/ipaddress.html" }
+  ],
+  "exercises": [
+    {
+      "id": "subnet-math",
+      "title": "Network address and host count",
+      "prompt": "`~/lessons/ip-addressing/cidr.txt` holds an address with its prefix, drawn at random for you. In the same folder, write its **network address** (just the address, like `10.0.0.0`) to `network.txt`, and the number of **usable host addresses** in that network to `hosts.txt`.",
+      "hints": [
+        "Find the octet where the prefix splits the address. The block size there is 256 minus the mask value in that octet.",
+        "Round the address in that octet down to a multiple of the block size, and set every later octet to 0. The host count is 2 to the power of (32 − prefix), minus 2.",
+        "Check yourself with `ipcalc -n -b $(cat ~/lessons/ip-addressing/cidr.txt)`, then write the **Network** address (without the `/prefix`) and **Hosts/Net**, for example with `echo 10.20.16.0 > ~/lessons/ip-addressing/network.txt`."
+      ],
+      "setup": "exercises/subnet-math/setup.sh",
+      "solution": "exercises/subnet-math/solution.sh",
+      "check": "exercises/subnet-math/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "private-or-not",
+      "title": "Private or not?",
+      "prompt": "`~/lessons/ip-addressing/addresses.txt` lists eight IPv4 addresses. Write the ones that are in the **RFC 1918 private ranges** to `~/lessons/ip-addressing/private.txt`, one per line, and leave the others out.",
+      "hints": [
+        "There are exactly three RFC 1918 ranges: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`.",
+        "`172.16.0.0/12` runs from 172.16 to 172.31 only. Loopback, link-local and `100.64.0.0/10` aren't RFC 1918 either.",
+        "`ipcalc -n -b ADDRESS/8` (or `/12`, `/16`) prints *Private Internet* for RFC 1918 networks. Write the matches with an editor, or `echo ADDRESS >> ~/lessons/ip-addressing/private.txt` for each."
+      ],
+      "setup": "exercises/private-or-not/setup.sh",
+      "solution": "exercises/private-or-not/solution.sh",
+      "check": "exercises/private-or-not/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "shorten-ipv6",
+      "title": "Shorten an IPv6 address",
+      "prompt": "`~/lessons/ip-addressing/ipv6.txt` holds an IPv6 address written out in full. Write its canonical form, as RFC 5952 defines it, to `~/lessons/ip-addressing/short.txt`.",
+      "hints": [
+        "First drop the leading zeros in every group: `0db8` becomes `db8`, and `0000` becomes `0`.",
+        "Then replace the longest run of `0` groups with `::`, once. If two runs are equally long, compress the first. A single `0` group stays as `0`.",
+        "Python prints the canonical form: `python3 -c 'import ipaddress; print(ipaddress.ip_address(\"PASTE-ADDRESS\"))'`. Don't trust `ipcalc` for this: it also compresses single zero groups. Write the result with `echo`."
+      ],
+      "setup": "exercises/shorten-ipv6/setup.sh",
+      "solution": "exercises/shorten-ipv6/solution.sh",
+      "check": "exercises/shorten-ipv6/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

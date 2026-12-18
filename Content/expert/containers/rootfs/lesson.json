@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "containers.rootfs",
+  "title": "Building a root filesystem",
+  "level": "expert",
+  "module": "containers",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "chroot(2): changes the root directory of the calling process; needs CAP_SYS_CHROOT; not a security mechanism", "url": "https://man7.org/linux/man-pages/man2/chroot.2.html" },
+    { "title": "GNU coreutils: chroot invocation (--userspec)", "url": "https://www.gnu.org/software/coreutils/manual/html_node/chroot-invocation.html" },
+    { "title": "BusyBox: applets and the --install option (BusyBox command help)", "url": "https://busybox.net/downloads/BusyBox.html" },
+    { "title": "mknod(1) and mknod(2): creating device files (needs CAP_MKNOD)", "url": "https://man7.org/linux/man-pages/man2/mknod.2.html" },
+    { "title": "ld.so(8): the dynamic loader, and ldd(1)", "url": "https://man7.org/linux/man-pages/man8/ld.so.8.html" },
+    { "title": "OCI Runtime Specification: config.md, root and mounts (the rootfs and what the runtime mounts onto it)", "url": "https://github.com/opencontainers/runtime-spec/blob/main/config.md" },
+    { "title": "capabilities(7): CAP_SYS_CHROOT, CAP_MKNOD, CAP_SYS_ADMIN", "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html" }
+  ],
+  "exercises": [
+    {
+      "id": "build-rootfs",
+      "title": "Build your own rootfs",
+      "prompt": "Build a root filesystem in `~/lessons/rootfs/rootfs` from BusyBox: the directories `bin`, `etc`, `proc`, `sys`, `dev` (plus `tmp` and `root` if you like), `/bin/busybox` with working applet links, and an `/etc/passwd` that lists `root` and the user from `~/lessons/rootfs/user.txt` (with the uid given there). When it's right, `sudo chroot --userspec=<uid>:<uid> ~/lessons/rootfs/rootfs /bin/sh -c 'echo ok; id -un'` prints `ok` and the user's name.",
+      "hints": [
+        "Start with `mkdir -p ~/lessons/rootfs/rootfs/{bin,etc,proc,sys,dev}` and copy `/usr/bin/busybox` into `bin`. Use `sudo` for anything that must run inside the root.",
+        "Create the applet links with `sudo chroot ~/lessons/rootfs/rootfs /bin/busybox --install -s /bin`, so that they point at `/bin/busybox` inside the new root.",
+        "A passwd line has seven fields: `name:x:uid:gid:comment:home:shell`, for example `ct-name:x:2345:2345:guest:/tmp:/bin/sh`. Use the name and uid from `user.txt`."
+      ],
+      "setup": "exercises/build-rootfs/setup.sh",
+      "solution": "exercises/build-rootfs/solution.sh",
+      "check": "exercises/build-rootfs/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "dynamic-binary",
+      "title": "Add a dynamic program",
+      "prompt": "Setup prepared a BusyBox rootfs at `~/lessons/rootfs/dyn-rootfs`. It has no `jq`. Copy `/usr/bin/jq` into it, together with every library and the dynamic loader it needs, at the same paths. When it works, `sudo chroot ~/lessons/rootfs/dyn-rootfs /usr/bin/jq -n 'A * B + C'` prints the result for the numbers in `~/lessons/rootfs/calc.txt`.",
+      "hints": [
+        "`ldd /usr/bin/jq` lists the libraries and the loader. The file `calc.txt` only gives you the numbers to test with.",
+        "`sudo cp --parents /usr/bin/jq ~/lessons/rootfs/dyn-rootfs` copies a file and keeps its directory path. Do the same for every absolute path that `ldd` printed.",
+        "Loop over them: `for f in /usr/bin/jq $(ldd /usr/bin/jq | grep -o '/[^ ]*'); do sudo cp --parents \"$f\" ~/lessons/rootfs/dyn-rootfs; done`."
+      ],
+      "setup": "exercises/dynamic-binary/setup.sh",
+      "solution": "exercises/dynamic-binary/solution.sh",
+      "check": "exercises/dynamic-binary/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

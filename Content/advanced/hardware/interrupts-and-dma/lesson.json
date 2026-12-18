@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "hardware.interrupts-and-dma",
+  "title": "Interrupts, DMA and I/O",
+  "level": "advanced",
+  "module": "hardware",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Linux kernel documentation — Linux generic IRQ handling (core-api/genericirq)", "url": "https://www.kernel.org/doc/html/latest/core-api/genericirq.html" },
+    { "title": "Linux kernel documentation — The irq_domain interrupt number mapping library (core-api/irq/irq-domain)", "url": "https://www.kernel.org/doc/html/latest/core-api/irq/irq-domain.html" },
+    { "title": "Linux kernel documentation — The MSI Driver Guide HOWTO (PCI/msi-howto)", "url": "https://www.kernel.org/doc/html/latest/PCI/msi-howto.html" },
+    { "title": "Linux kernel documentation — Dynamic DMA mapping Guide (core-api/dma-api-howto)", "url": "https://www.kernel.org/doc/html/latest/core-api/dma-api-howto.html" },
+    { "title": "Linux kernel ABI — /sys/kernel/irq (Documentation/ABI/testing/sysfs-kernel-irq)", "url": "https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-kernel-irq" },
+    { "title": "proc_stat(5), Linux man-pages — the intr line", "url": "https://man7.org/linux/man-pages/man5/proc_stat.5.html" },
+    { "title": "Linux kernel source — r_show() hides /proc/iomem and /proc/ioports addresses without CAP_SYS_ADMIN (kernel/resource.c)", "url": "https://github.com/torvalds/linux/blob/master/kernel/resource.c" },
+    { "title": "Moby (Docker Engine) default masked paths, including /proc/interrupts (daemon/pkg/oci/defaults.go)", "url": "https://github.com/moby/moby/blob/master/daemon/pkg/oci/defaults.go" },
+    { "title": "lspci(8), pciutils", "url": "https://man7.org/linux/man-pages/man8/lspci.8.html" },
+    { "title": "Corbet, Rubini and Kroah-Hartman, Linux Device Drivers, 3rd ed., ch. 9 “Communicating with Hardware” and ch. 10 “Interrupt Handling”", "url": "https://lwn.net/Kernel/LDD3/" }
+  ],
+  "exercises": [
+    {
+      "id": "busiest-irq",
+      "title": "The busiest interrupt",
+      "prompt": "Which numbered IRQ has fired the most times since the VM booted? Read the counters in `/proc/stat` and write that IRQ **number** into `~/lessons/interrupts-and-dma/busiest-irq`.",
+      "hints": [
+        "`grep ^intr /proc/stat` prints one long line of counters.",
+        "The first number after `intr` is the total of all interrupts. The next one is IRQ 0, then IRQ 1, and so on.",
+        "Let awk find the maximum: `awk '/^intr/ { b = 3; for (i = 4; i <= NF; i++) if ($i > $b) b = i; print b - 3 }' /proc/stat`. Field 3 is IRQ 0, hence the `- 3`."
+      ],
+      "setup": "exercises/busiest-irq/setup.sh",
+      "solution": "exercises/busiest-irq/solution.sh",
+      "check": "exercises/busiest-irq/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "disk-irq",
+      "title": "The disk's interrupt",
+      "prompt": "Find the IRQ number that the disk `vda` uses to signal the CPU, and write it into `~/lessons/interrupts-and-dma/disk-irq`.",
+      "hints": [
+        "Interrupts are requested by the driver of `vda`'s parent device. Find that device's name first, as you did in the sysfs lesson.",
+        "`basename $(readlink -f /sys/block/vda/device)` prints a name like `virtio2`. Each `/sys/kernel/irq/N/actions` file names the handlers of IRQ N.",
+        "`grep -x virtio2 /sys/kernel/irq/*/actions` (with your device's name) prints the matching file; the number in its path is the IRQ."
+      ],
+      "setup": "exercises/disk-irq/setup.sh",
+      "solution": "exercises/disk-irq/solution.sh",
+      "check": "exercises/disk-irq/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

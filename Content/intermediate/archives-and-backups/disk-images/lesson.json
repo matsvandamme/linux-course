@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "archives-and-backups.disk-images",
+  "title": "Disk images and verified restores",
+  "level": "intermediate",
+  "module": "archives-and-backups",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual: dd invocation (operands, W+P records, conv=notrunc and sparse, iflag=fullblock)", "url": "https://www.gnu.org/software/coreutils/manual/html_node/dd-invocation.html" },
+    { "title": "GNU Coreutils manual: truncate invocation", "url": "https://www.gnu.org/software/coreutils/manual/html_node/truncate-invocation.html" },
+    { "title": "GNU Coreutils manual: du invocation (--apparent-size)", "url": "https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html" },
+    { "title": "GNU Coreutils manual: sha2 utilities and md5sum invocation (--check)", "url": "https://www.gnu.org/software/coreutils/manual/html_node/md5sum-invocation.html" },
+    { "title": "dd(1), Ubuntu 24.04 (coreutils 9.4)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dd.1.html" },
+    { "title": "mke2fs(8), Ubuntu 24.04 (e2fsprogs 1.47.0)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mke2fs.8.html" },
+    { "title": "CISA: Back Up Business Data (the 3-2-1 rule and recovery tests)", "url": "https://www.cisa.gov/back-business-data" },
+    { "title": "LPIC-1 v5.0, objective 103.3 Perform basic file management (dd)", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "patch-firmware",
+      "title": "Patch an image in place",
+      "prompt": "Write the 16 bytes of `~/lessons/disk-images/patch.bin` into `~/lessons/disk-images/firmware.img`, starting at byte offset **4096**, so that they replace the 16 bytes there. Every other byte must stay as it is, and the image must stay exactly 65536 bytes long.",
+      "hints": [
+        "`dd` can write at an offset with `seek=`, which counts in blocks of `bs` bytes. With `bs=1`, `seek=4096` means byte 4096.",
+        "Without `conv=notrunc`, dd cuts the output file off where it stops writing. If that happens, use Reset Lesson.",
+        "Run `cd ~/lessons/disk-images` and then `dd if=patch.bin of=firmware.img bs=1 seek=4096 conv=notrunc`."
+      ],
+      "setup": "exercises/patch-firmware/setup.sh",
+      "solution": "exercises/patch-firmware/solution.sh",
+      "check": "exercises/patch-firmware/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "sparse-disk",
+      "title": "A big disk that takes no space",
+      "prompt": "Create `~/lessons/disk-images/vm-disk.img`, a blank disk image exactly **1 GiB** (1073741824 bytes) long that takes up almost no real disk space: at most 1 MiB.",
+      "hints": [
+        "Writing a gigabyte of zeros with `dd` would really use a gigabyte. You want a sparse file, which is mostly a hole.",
+        "`truncate -s` sets a file's length and creates the file if needed. `G` means 1024 × 1024 × 1024.",
+        "Run `truncate -s 1G ~/lessons/disk-images/vm-disk.img`."
+      ],
+      "setup": "exercises/sparse-disk/setup.sh",
+      "solution": "exercises/sparse-disk/solution.sh",
+      "check": "exercises/sparse-disk/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "verified-restore",
+      "title": "Restore, and prove it",
+      "prompt": "`~/lessons/disk-images/recovery/disk.img` is damaged. `recovery/SHA256SUMS` holds the checksum of the good image, and `recovery/backups/` has two compressed backups. Find the backup that is intact, and restore it to `recovery/disk.img` so that `sha256sum -c SHA256SUMS`, run in `recovery`, reports `OK`.",
+      "hints": [
+        "Don't assume the newest backup is the good one: `gzip -t` tests a compressed file without unpacking it.",
+        "Decompress the good backup to standard output with `gunzip -c` and redirect it over `disk.img`, then check it with `sha256sum -c SHA256SUMS`.",
+        "Run `cd ~/lessons/disk-images/recovery`, then `gunzip -c backups/disk-mon.img.gz > disk.img`, then `sha256sum -c SHA256SUMS`."
+      ],
+      "setup": "exercises/verified-restore/setup.sh",
+      "solution": "exercises/verified-restore/solution.sh",
+      "check": "exercises/verified-restore/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

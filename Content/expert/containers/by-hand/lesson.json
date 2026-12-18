@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "containers.by-hand",
+  "title": "A container by hand",
+  "level": "expert",
+  "module": "containers",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": { "lab": "sys-admin", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "unshare(1): --pid, --fork, --mount, --uts, --ipc, --net, --cgroup, --mount-proc, --propagation", "url": "https://man7.org/linux/man-pages/man1/unshare.1.html" },
+    { "title": "chroot(2): the root directory is not a security boundary", "url": "https://man7.org/linux/man-pages/man2/chroot.2.html" },
+    { "title": "pivot_root(2): restrictions on new_root and put_old, and the usual recipe", "url": "https://man7.org/linux/man-pages/man2/pivot_root.2.html" },
+    { "title": "pid_namespaces(7): the first process is init, signals sent to it from an ancestor namespace, NSpid", "url": "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" },
+    { "title": "mount_namespaces(7): propagation types and mount namespace copies", "url": "https://man7.org/linux/man-pages/man7/mount_namespaces.7.html" },
+    { "title": "cgroup_namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/cgroup_namespaces.7.html" },
+    { "title": "nsenter(1): --root, --wd and joining namespaces", "url": "https://man7.org/linux/man-pages/man1/nsenter.1.html" },
+    { "title": "Linux kernel documentation: Control Group v2 (no internal processes, cgroup.kill, cgroup.events)", "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html" },
+    { "title": "Docker docs: Seccomp security profiles for Docker (pivot_root is denied)", "url": "https://docs.docker.com/engine/security/seccomp/" },
+    { "title": "OCI Runtime Specification: runtime.md and config-linux.md (what a runtime sets up for a container)", "url": "https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md" }
+  ],
+  "exercises": [
+    {
+      "id": "container-up",
+      "title": "Start a container",
+      "prompt": "Start a container by hand and leave it running: a process in its **own PID, UTS and mount namespaces**, whose root directory is `~/lessons/by-hand/rootfs`, and whose hostname is the name in `~/lessons/by-hand/hostname.txt`. Use `sudo unshare ... chroot` and keep the process alive in the background, for example with `exec sleep 3000` as the last command. Your own container's hostname must stay as it was.",
+      "hints": [
+        "You need `--pid --fork`, `--uts` and `--mount` (or `--mount-proc=<rootfs>/proc`) as options for `sudo unshare`.",
+        "Run a shell as the container's first process: `chroot <rootfs> /bin/sh -c 'hostname <name>; exec sleep 3000'`, and put the whole command in the background with `setsid ... </dev/null >/dev/null 2>&1 &` so it survives.",
+        "`sudo unshare --pid --fork --mount --uts --ipc --net --mount-proc=$HOME/lessons/by-hand/rootfs/proc chroot $HOME/lessons/by-hand/rootfs /bin/sh -c \"hostname $(cat ~/lessons/by-hand/hostname.txt); exec sleep 3000\"`, run in the background."
+      ],
+      "setup": "exercises/container-up/setup.sh",
+      "solution": "exercises/container-up/solution.sh",
+      "check": "exercises/container-up/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "limit-it",
+      "title": "Give it a cgroup",
+      "prompt": "`~/lessons/by-hand/limits.txt` names a cgroup and its limits. Create that cgroup under `/sys/fs/cgroup` with those `memory.max` and `pids.max` values, and run a container (own PID namespace, rooted in `~/lessons/by-hand/rootfs`) **inside it**. Leave it running.",
+      "hints": [
+        "`/sys/fs/cgroup` is read-only until you run `sudo mount -o remount,rw /sys/fs/cgroup`. The memory and pids controllers must be enabled in the parent's `cgroup.subtree_control`, which needs the lab's processes moved into a leaf cgroup first.",
+        "Write the limits with `echo VALUE | sudo tee /sys/fs/cgroup/<name>/memory.max`, and the same for `pids.max`.",
+        "Start the container from a root shell that has moved itself into the cgroup: `sudo sh -c 'echo $$ > /sys/fs/cgroup/<name>/cgroup.procs; exec unshare --pid --fork --mount ... chroot <rootfs> /bin/sh -c \"exec sleep 3000\"'`, in the background."
+      ],
+      "setup": "exercises/limit-it/setup.sh",
+      "solution": "exercises/limit-it/solution.sh",
+      "check": "exercises/limit-it/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

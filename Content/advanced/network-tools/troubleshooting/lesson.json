@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "network-tools.troubleshooting",
+  "title": "Troubleshooting connectivity",
+  "level": "advanced",
+  "module": "network-tools",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "ping(8), iputils (Ubuntu 24.04): -c, -W; capabilities and ICMP sockets for unprivileged users", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ping.8.html" },
+    { "title": "tracepath(8), iputils: path and MTU discovery without privileges", "url": "https://manpages.ubuntu.com/manpages/noble/man8/tracepath.8.html" },
+    { "title": "traceroute(1): TTL probes, UDP by default, three probes per hop", "url": "https://manpages.ubuntu.com/manpages/noble/man1/traceroute.db.1.html" },
+    { "title": "mtr(8): --report, -c, -n", "url": "https://manpages.ubuntu.com/manpages/noble/man8/mtr.8.html" },
+    { "title": "nc(1), netcat-openbsd: -z, -v, -w", "url": "https://man.openbsd.org/nc.1" },
+    { "title": "curl(1): exit codes 6, 7, 28; --connect-timeout; -w timing variables", "url": "https://curl.se/docs/manpage.html" },
+    { "title": "RFC 9293, Transmission Control Protocol: reset generation for segments to a closed port (section 3.5.2)", "url": "https://www.rfc-editor.org/rfc/rfc9293" },
+    { "title": "RFC 5737, IPv4 address blocks reserved for documentation (TEST-NET-3)", "url": "https://www.rfc-editor.org/rfc/rfc5737" },
+    { "title": "RFC 6761, Special-use domain names (.invalid)", "url": "https://www.rfc-editor.org/rfc/rfc6761" }
+  ],
+  "exercises": [
+    {
+      "id": "path-report",
+      "title": "A path report for the ticket",
+      "prompt": "Save an `mtr` **report** for the path to `peer` in `~/lessons/troubleshooting/mtr-peer.txt`.",
+      "hints": [
+        "mtr's report mode runs a fixed number of cycles, prints a table and exits.",
+        "`--report` turns on report mode and `-c` sets the number of cycles. Redirect the output into the file.",
+        "Run `mtr --report -c 5 peer > ~/lessons/troubleshooting/mtr-peer.txt`."
+      ],
+      "setup": "exercises/path-report/setup.sh",
+      "solution": "exercises/path-report/solution.sh",
+      "check": "exercises/path-report/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "open-ports",
+      "title": "Which ports are open?",
+      "prompt": "Of the TCP ports 21, 22, 25, 53, 80, 443 and 8080 on `peer`, find the ones that are **open**. Write their numbers into `~/lessons/troubleshooting/open-ports.txt`, one per line.",
+      "hints": [
+        "`nc -zv peer PORT` reports `succeeded` for an open port and `Connection refused` for a closed one.",
+        "nc accepts several ports at once: `nc -zv -w 3 peer 21 22 25 53 80 443 8080`.",
+        "Write each port that said `succeeded` on its own line, for example with `printf '%s\\n' 22 … > ~/lessons/troubleshooting/open-ports.txt`."
+      ],
+      "setup": "exercises/open-ports/setup.sh",
+      "solution": "exercises/open-ports/solution.sh",
+      "check": "exercises/open-ports/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "diagnose-ticket",
+      "title": "Refused or timed out?",
+      "prompt": "Read the ticket in `~/lessons/troubleshooting/ticket.txt`. Test the connection it describes, and write your diagnosis, the single word `refused` or `timeout`, into `~/lessons/troubleshooting/diagnosis.txt`.",
+      "hints": [
+        "Use `nc -zv` with a short timeout, such as `-w 5`, on the address and port from the ticket.",
+        "An immediate `Connection refused` means the host answered with a reset. A wait followed by `timed out` means nothing answered.",
+        "Run `nc -zv -w 5 ADDRESS PORT`, then `echo refused > ~/lessons/troubleshooting/diagnosis.txt` or `echo timeout > …`, depending on what nc said."
+      ],
+      "setup": "exercises/diagnose-ticket/setup.sh",
+      "solution": "exercises/diagnose-ticket/solution.sh",
+      "check": "exercises/diagnose-ticket/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

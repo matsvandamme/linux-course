@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "system-tour.proc-and-sys",
+  "title": "A first look at /proc and /sys",
+  "level": "beginner",
+  "module": "system-tour",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "The /proc filesystem (kernel documentation, Documentation/filesystems/proc.rst)", "url": "https://docs.kernel.org/filesystems/proc.html" },
+    { "title": "sysfs — the filesystem for exporting kernel objects (Documentation/filesystems/sysfs.rst)", "url": "https://docs.kernel.org/filesystems/sysfs.html" },
+    { "title": "proc(5), Linux man-pages: a pseudo-filesystem providing an interface to kernel data structures", "url": "https://man7.org/linux/man-pages/man5/proc.5.html" },
+    { "title": "proc_pid(5) and /proc/self, Linux man-pages", "url": "https://man7.org/linux/man-pages/man5/proc_pid.5.html" },
+    { "title": "proc_pid_cwd(5), Linux man-pages: access governed by ptrace access mode", "url": "https://man7.org/linux/man-pages/man5/proc_pid_cwd.5.html" },
+    { "title": "proc_meminfo(5) and proc_uptime(5), Linux man-pages", "url": "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html" },
+    { "title": "sysfs(5), Linux man-pages", "url": "https://man7.org/linux/man-pages/man5/sysfs.5.html" },
+    { "title": "findmnt(8), util-linux 2.39 in Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/findmnt.8.html" },
+    { "title": "tini — a tiny but valid init for containers", "url": "https://github.com/krallin/tini" },
+    { "title": "LPIC-1 v5.0, objective 101.1: /proc/, /sys/ and a conceptual understanding of sysfs", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "mem-total",
+      "title": "Ask the kernel directly",
+      "prompt": "Read the `MemTotal` value from `/proc/meminfo` and write just the number (in kB, digits only) into `~/lessons/proc-and-sys/memtotal.txt`.",
+      "hints": [
+        "`head -n 3 /proc/meminfo` shows `MemTotal` on the first line.",
+        "Copy only the digits, not the `MemTotal:` label or the `kB`.",
+        "Run `echo NUMBER > ~/lessons/proc-and-sys/memtotal.txt` with the number you read."
+      ],
+      "setup": "exercises/mem-total/setup.sh",
+      "solution": "exercises/mem-total/solution.sh",
+      "check": "exercises/mem-total/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "mystery-process",
+      "title": "Where is the mystery process?",
+      "prompt": "A process of yours is sleeping somewhere on the system. Its PID is in `~/lessons/proc-and-sys/mystery.pid`. Find its **current working directory** through `/proc` and write the full path into `~/lessons/proc-and-sys/cwd.txt`.",
+      "hints": [
+        "`cat ~/lessons/proc-and-sys/mystery.pid` gives you the PID. The process's folder is `/proc/` followed by that number.",
+        "Inside it, `cwd` is a link to the working directory. `readlink /proc/PID/cwd` prints where it points.",
+        "If `mystery.pid` holds `123`, run `readlink /proc/123/cwd > ~/lessons/proc-and-sys/cwd.txt`, using your own number."
+      ],
+      "setup": "exercises/mystery-process/setup.sh",
+      "solution": "exercises/mystery-process/solution.sh",
+      "check": "exercises/mystery-process/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

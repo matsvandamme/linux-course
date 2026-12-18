@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "pipes-and-redirection.heredocs",
+  "title": "Here-docs and process substitution",
+  "level": "intermediate",
+  "module": "pipes-and-redirection",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — 3.6.6 Here Documents (quoted delimiters, <<-) and 3.6.7 Here Strings", "url": "https://www.gnu.org/software/bash/manual/html_node/Redirections.html" },
+    { "title": "GNU Bash Reference Manual — 3.5.6 Process Substitution", "url": "https://www.gnu.org/software/bash/manual/html_node/Process-Substitution.html" },
+    { "title": "GNU Bash Reference Manual — 3.2.3 Pipelines (each command runs in its own subshell)", "url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" },
+    { "title": "proc_pid_fd(5) — /proc/pid/fd and /dev/fd", "url": "https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html" },
+    { "title": "GNU Coreutils manual — comm invocation; cat -T", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" }
+  ],
+  "exercises": [
+    {
+      "id": "config-with-vars",
+      "title": "A config file with values filled in",
+      "prompt": "Use a here-document to create `~/lessons/heredocs/app.conf` with exactly these four lines, letting the shell fill in the values:\n\n- `[app]`\n- `user = ` followed by your user name, from `whoami`\n- `home = ` followed by your home directory, from `$HOME`\n- `token = ` followed by the contents of `~/lessons/heredocs/token.txt`",
+      "hints": [
+        "Start with `cat > app.conf <<EOF` inside `~/lessons/heredocs`, type the four lines, and finish with a line containing only `EOF`.",
+        "With an unquoted delimiter, `$HOME`, `$(whoami)` and `$(cat token.txt)` are replaced by their values.",
+        "The lines are `[app]`, `user = $(whoami)`, `home = $HOME` and `token = $(cat token.txt)`."
+      ],
+      "setup": "exercises/config-with-vars/setup.sh",
+      "solution": "exercises/config-with-vars/solution.sh",
+      "check": "exercises/config-with-vars/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "literal-script",
+      "title": "Generate a script, dollars intact",
+      "prompt": "Use a here-document to create `~/lessons/heredocs/greet.sh` containing exactly these two lines, with every `$` kept as written:\n\n```text\n#!/bin/bash\necho \"Hello, $1! Today is $(date +%A).\"\n```",
+      "hints": [
+        "Try it with `<<EOF` first and look at the result with `cat greet.sh`. What happened to `$1`?",
+        "Quoting the delimiter word turns off every expansion in the here-document.",
+        "Run `cat > greet.sh <<'EOF'` in `~/lessons/heredocs`, type the two lines, then a line with only `EOF`."
+      ],
+      "setup": "exercises/literal-script/setup.sh",
+      "solution": "exercises/literal-script/solution.sh",
+      "check": "exercises/literal-script/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "missing-packages",
+      "title": "What still needs installing?",
+      "prompt": "`~/lessons/heredocs/required.txt` lists the packages a project needs and `installed.txt` lists what's installed, both unsorted. Without creating any sorted copies, write the names that are required but **not** installed to `~/lessons/heredocs/missing.txt`, sorted, one per line.",
+      "hints": [
+        "`comm` compares two sorted files; `comm -23 a b` shows the lines that are only in `a`.",
+        "Give `comm` the sorted lists as file names with `<(sort file)`.",
+        "Run `comm -23 <(sort required.txt) <(sort installed.txt) > missing.txt` in `~/lessons/heredocs`."
+      ],
+      "setup": "exercises/missing-packages/setup.sh",
+      "solution": "exercises/missing-packages/solution.sh",
+      "check": "exercises/missing-packages/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

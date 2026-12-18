@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "users-and-groups.password-policy",
+  "title": "Passwords, aging and PAM",
+  "level": "intermediate",
+  "module": "users-and-groups",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "shadow(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/shadow.5.html" },
+    { "title": "crypt(5), libxcrypt, Ubuntu 24.04 manual (hash prefixes, yescrypt)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/crypt.5.html" },
+    { "title": "mkpasswd(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/mkpasswd.1.html" },
+    { "title": "chage(1), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man1/chage.1.html" },
+    { "title": "chpasswd(8), Ubuntu 24.04 manual (-c, PAM)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/chpasswd.8.html" },
+    { "title": "login.defs(5), Ubuntu 24.04 manual (ENCRYPT_METHOD, PASS_MAX_DAYS)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/login.defs.5.html" },
+    { "title": "pam(7), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man7/pam.7.html" },
+    { "title": "pam.d(5), Ubuntu 24.04 manual (types and control values)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/pam.d.5.html" },
+    { "title": "pam_unix(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/pam_unix.8.html" },
+    { "title": "pam_pwquality(8), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man8/pam_pwquality.8.html" },
+    { "title": "pwquality.conf(5), Ubuntu 24.04 manual", "url": "https://manpages.ubuntu.com/manpages/noble/man5/pwquality.conf.5.html" },
+    { "title": "NIST SP 800-63B, Digital Identity Guidelines: Authentication (memorized secrets)", "url": "https://pages.nist.gov/800-63-3/sp800-63b.html" }
+  ],
+  "exercises": [
+    {
+      "id": "ageing-alice",
+      "title": "An ageing policy for alice",
+      "prompt": "Give `alice` a password ageing policy: she must change her password at least every **90** days, may change it at most once a day (a minimum age of **1** day), and gets **14** days of warning before it expires.",
+      "hints": [
+        "`chage` sets one shadow field per option. See the table in the lesson.",
+        "You need `-M` for the maximum, `-m` for the minimum and `-W` for the warning period.",
+        "Run `sudo chage -m 1 -M 90 -W 14 alice`, then `sudo chage -l alice` to check."
+      ],
+      "setup": "exercises/ageing-alice/setup.sh",
+      "solution": "exercises/ageing-alice/solution.sh",
+      "check": "exercises/ageing-alice/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "force-change",
+      "title": "A temporary password",
+      "prompt": "An administrator has just set a temporary password for `bob`. Make sure he has to choose a new password the next time he logs in, without locking or changing his current one.",
+      "hints": [
+        "Field 3 of a shadow line, the date of the last change, has a special value for this.",
+        "Setting the last-change day to `0` forces a change at the next login. `chage -d` sets that field, and `passwd -e` does the same.",
+        "Run `sudo chage -d 0 bob`."
+      ],
+      "setup": "exercises/force-change/setup.sh",
+      "solution": "exercises/force-change/solution.sh",
+      "check": "exercises/force-change/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "quality-rules",
+      "title": "Twelve characters and a digit",
+      "prompt": "Configure `pam_pwquality` so that new passwords must be **at least 12 characters long** and contain **at least one digit**. Put your settings in a file of your own in `/etc/security/pwquality.conf.d/`, for example `50-local.conf` (editing `/etc/security/pwquality.conf` works too). The check tries real password changes as `carol`.",
+      "hints": [
+        "Two settings are needed: one for the length and one for digits.",
+        "A negative `dcredit` means \"at least this many digits\". Files in the `.d` directory are read in sorted order and need the `.conf` ending.",
+        "Run `printf 'minlen = 12\\ndcredit = -1\\n' | sudo tee /etc/security/pwquality.conf.d/50-local.conf`."
+      ],
+      "setup": "exercises/quality-rules/setup.sh",
+      "solution": "exercises/quality-rules/solution.sh",
+      "check": "exercises/quality-rules/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

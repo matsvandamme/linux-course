@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-networking.network-namespaces",
+  "title": "Network namespaces and veth pairs",
+  "level": "expert",
+  "module": "advanced-networking",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "net-lab", "capabilities": ["NET_ADMIN", "SYS_ADMIN"] },
+  "sources": [
+    { "title": "ip-netns(8) — process network namespace management", "url": "https://man7.org/linux/man-pages/man8/ip-netns.8.html" },
+    { "title": "network_namespaces(7) — what a network namespace isolates", "url": "https://man7.org/linux/man-pages/man7/network_namespaces.7.html" },
+    { "title": "veth(4) — virtual Ethernet device pairs", "url": "https://man7.org/linux/man-pages/man4/veth.4.html" },
+    { "title": "ip-link(8) — link types, netns, peer name", "url": "https://man7.org/linux/man-pages/man8/ip-link.8.html" },
+    { "title": "unshare(1) — util-linux, the --net option and persistent namespaces", "url": "https://man7.org/linux/man-pages/man1/unshare.1.html" },
+    { "title": "Docker documentation — Bridge network driver", "url": "https://docs.docker.com/engine/network/drivers/bridge/" }
+  ],
+  "exercises": [
+    {
+      "id": "loopback-up",
+      "title": "A namespace without loopback",
+      "prompt": "Read `~/lessons/network-namespaces/loopback-up.txt`. A web server runs inside the namespace it names, but `127.0.0.1` doesn't work there yet. Fix that, fetch the page from inside the namespace and save what it returns in `~/lessons/network-namespaces/token.txt`.",
+      "hints": [
+        "Commands run inside a namespace with `sudo ip netns exec NAMESPACE COMMAND`.",
+        "A new namespace's `lo` is down. Switch it on with `ip link set lo up`, run inside the namespace.",
+        "Run `sudo ip netns exec NAMESPACE ip link set lo up`, then `sudo ip netns exec NAMESPACE curl -s http://127.0.0.1:PORT/ > ~/lessons/network-namespaces/token.txt`."
+      ],
+      "setup": "exercises/loopback-up/setup.sh",
+      "solution": "exercises/loopback-up/solution.sh",
+      "check": "exercises/loopback-up/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "connect-two",
+      "title": "Two namespaces, one cable",
+      "prompt": "Read `~/lessons/network-namespaces/connect-two.txt`. Connect the two namespaces it names with a **veth pair**, give each end the address listed there, switch both ends on, and make the namespaces able to ping each other.",
+      "hints": [
+        "Create the pair in the container's namespace with `ip link add A type veth peer name B`, then move each end into its namespace with `ip link set A netns NS1`.",
+        "Addresses go on with `ip -n NAMESPACE addr add ADDRESS/24 dev LINK`, and each end needs `ip -n NAMESPACE link set LINK up`.",
+        "Run `sudo ip link add an-x type veth peer name an-y`, move them, address them, bring both up, and test with `sudo ip netns exec NS1 ping -c1 ADDRESS-OF-NS2`."
+      ],
+      "setup": "exercises/connect-two/setup.sh",
+      "solution": "exercises/connect-two/solution.sh",
+      "check": "exercises/connect-two/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "serve-in-namespace",
+      "title": "A server in its own network",
+      "prompt": "Read `~/lessons/network-namespaces/serve-in-namespace.txt`. The two namespaces it lists are already connected. Start a web server on port `8080` **inside the server namespace**, serving the folder `~/lessons/network-namespaces/site`, and leave it running.",
+      "hints": [
+        "`sudo ip netns exec NAMESPACE COMMAND` runs a command inside a namespace.",
+        "`python3 -m http.server 8080 --directory FOLDER` serves a folder on port 8080. Add `&` to keep your terminal free.",
+        "Run `sudo ip netns exec NAMESPACE python3 -m http.server 8080 --directory ~/lessons/network-namespaces/site &`, then try `sudo ip netns exec CLIENT curl http://SERVER-ADDRESS:8080/`."
+      ],
+      "setup": "exercises/serve-in-namespace/setup.sh",
+      "solution": "exercises/serve-in-namespace/solution.sh",
+      "check": "exercises/serve-in-namespace/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

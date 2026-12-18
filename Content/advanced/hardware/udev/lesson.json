@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "hardware.udev",
+  "title": "udev and device naming",
+  "level": "advanced",
+  "module": "hardware",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "udev(7), systemd — rules files, operators, keys and substitutions", "url": "https://man7.org/linux/man-pages/man7/udev.7.html" },
+    { "title": "udevadm(8), systemd — info, test, verify, monitor, trigger, settle", "url": "https://man7.org/linux/man-pages/man8/udevadm.8.html" },
+    { "title": "systemd.link(5) and systemd.net-naming-scheme(7) — predictable network interface names", "url": "https://man7.org/linux/man-pages/man7/systemd.net-naming-scheme.7.html" },
+    { "title": "systemd 255 (Ubuntu 24.04) rules file 60-persistent-storage.rules, read in the course image", "url": "https://github.com/systemd/systemd/blob/v255/rules.d/60-persistent-storage.rules.in" },
+    { "title": "Linux kernel documentation — Rules on how to access information in sysfs", "url": "https://www.kernel.org/doc/html/latest/admin-guide/sysfs-rules.html" },
+    { "title": "LPIC-1 Exam 101 objectives, 101.1 (conceptual understanding of sysfs, udev and dbus)", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" },
+    { "title": "Brian Ward, How Linux Works, 3rd ed., ch. 3 “Devices” (3.5 udev)", "url": "https://nostarch.com/howlinuxworks3" }
+  ],
+  "exercises": [
+    {
+      "id": "fix-the-rule",
+      "title": "Fix a broken rule",
+      "prompt": "`~/lessons/udev/70-hw-course.rules` should give the disk `vda` an extra name, `course-disk`, but it contains three mistakes. Fix the rule so that `udevadm verify` accepts the file and the rule still matches block device `vda` and **adds** the symlink `course-disk`.",
+      "hints": [
+        "Run `udevadm verify ~/lessons/udev/70-hw-course.rules` and fix what it reports, then run it again: it may stop at the first mistake on a line.",
+        "Matching uses `==`, assigning uses `=` or `+=`, and keys are separated by a comma and a space.",
+        "The fixed line is `SUBSYSTEM==\"block\", KERNEL==\"vda\", SYMLINK+=\"course-disk\"`. Edit the file with `nano`."
+      ],
+      "setup": "exercises/fix-the-rule/setup.sh",
+      "solution": "exercises/fix-the-rule/solution.sh",
+      "check": "exercises/fix-the-rule/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "pci-path-rule",
+      "title": "Name a disk by where it's attached",
+      "prompt": "Install a rule as `/etc/udev/rules.d/99-hw-main-disk.rules` that gives the **whole disk** attached to `vda`'s PCI controller the symlink `main-disk`. Match the controller's PCI address with `KERNELS`, not the name `vda`, and make sure the partition `vda1` does **not** get the link. Test it with `udevadm test` as yourself, without `sudo`.",
+      "hints": [
+        "`udevadm info -a /sys/block/vda` walks up from the disk. The PCI controller is the parent whose `KERNELS==` looks like `0000:00:06.0`.",
+        "`KERNELS` matches any ancestor, so the partition `vda1` matches too. Add `ENV{DEVTYPE}==\"disk\"`, which only whole disks have.",
+        "Something like `SUBSYSTEM==\"block\", ENV{DEVTYPE}==\"disk\", KERNELS==\"0000:00:06.0\", SYMLINK+=\"main-disk\"` (with your address). Save it with `sudo nano /etc/udev/rules.d/99-hw-main-disk.rules`, then run `udevadm test /sys/class/block/vda 2>/dev/null | grep DEVLINKS`."
+      ],
+      "setup": "exercises/pci-path-rule/setup.sh",
+      "solution": "exercises/pci-path-rule/solution.sh",
+      "check": "exercises/pci-path-rule/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-networking.routing-and-nat",
+  "title": "Routing and NAT",
+  "level": "expert",
+  "module": "advanced-networking",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": {
+    "lab": "net-lab",
+    "capabilities": [
+      "NET_ADMIN",
+      "SYS_ADMIN"
+    ]
+  },
+  "sources": [
+    {
+      "title": "ip-route(8) — routes, via, default, ip route get",
+      "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+    },
+    {
+      "title": "ip-netns(8) — ip netns exec and /etc/netns/NAME",
+      "url": "https://man7.org/linux/man-pages/man8/ip-netns.8.html"
+    },
+    {
+      "title": "network_namespaces(7) — what a namespace isolates, including /proc/sys/net",
+      "url": "https://man7.org/linux/man-pages/man7/network_namespaces.7.html"
+    },
+    {
+      "title": "Linux kernel documentation — IP sysctls: ip_forward",
+      "url": "https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html"
+    },
+    {
+      "title": "Linux kernel documentation — net sysctls: devconf_inherit_init_net",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/sysctl/net.html"
+    },
+    {
+      "title": "nft(8) — NAT statements, chain types (Ubuntu 24.04 man page in the lab; the nftables wiki blocks automated fetches)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/nft.8.html"
+    },
+    {
+      "title": "Docker documentation — Bridge network driver (outbound masquerading)",
+      "url": "https://docs.docker.com/engine/network/drivers/bridge/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "route-between",
+      "title": "A router in the middle",
+      "prompt": "Read `~/lessons/routing-and-nat/route-between.txt`. Three namespaces sit in a line, and the middle one is meant to be a router. Make the left and the right namespace able to ping each other: they need routes, and the router needs forwarding.",
+      "hints": [
+        "Each end only knows its own network. A `default` route `via` the router's address on that network tells it where to send everything else.",
+        "The router starts with `net.ipv4.ip_forward=0`. `/proc/sys` is read-only here, so change it inside a private mount namespace: `sudo ip netns exec ROUTER sh -c 'mount -o remount,rw /proc/sys && sysctl -w net.ipv4.ip_forward=1'`.",
+        "Run `sudo ip -n LEFT route add default via ROUTER-ADDRESS-ON-LEFT-NETWORK` and the same for the right namespace, then the forwarding command, then ping from one end to the other."
+      ],
+      "setup": "exercises/route-between/setup.sh",
+      "solution": "exercises/route-between/solution.sh",
+      "check": "exercises/route-between/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "masquerade-out",
+      "title": "Masquerade a namespace",
+      "prompt": "Read `~/lessons/routing-and-nat/masquerade-out.txt`. Let the namespace it names fetch `http://PEER/status` from the peer's web server, with the container as its router: give the namespace a default route, and add a **masquerade** rule in an nftables table of your own called `an-nat`. Leave Docker's `ip nat` table alone.",
+      "hints": [
+        "The namespace needs a default route via the container's end of the veth pair. The container already forwards packets.",
+        "Create `table ip an-nat`, a chain of `type nat hook postrouting priority srcnat; policy accept;` in it, and a rule that matches the namespace's network and `oifname \"eth0\"` with the statement `masquerade`.",
+        "Run `sudo nft add table ip an-nat`, `sudo nft add chain ip an-nat postrouting '{ type nat hook postrouting priority srcnat; policy accept; }'` and `sudo nft add rule ip an-nat postrouting ip saddr NETWORK/24 oifname \"eth0\" masquerade`, then test with `sudo ip netns exec NS curl http://PEER/status`."
+      ],
+      "setup": "exercises/masquerade-out/setup.sh",
+      "solution": "exercises/masquerade-out/solution.sh",
+      "check": "exercises/masquerade-out/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "dns-in-namespace",
+      "title": "A resolver for the namespace",
+      "prompt": "Read `~/lessons/routing-and-nat/dns-in-namespace.txt`. The namespace it names already reaches the peer through NAT, but can't resolve names. Make `sudo ip netns exec NAMESPACE curl http://www.course.test/status` work by giving that namespace a resolver of its own.",
+      "hints": [
+        "`ip netns exec` bind-mounts files from `/etc/netns/NAMESPACE/` over the files of `/etc` with the same name.",
+        "Create `/etc/netns/NAMESPACE/resolv.conf` with a `nameserver` line. The container's `127.0.0.11` won't do: it doesn't exist inside the namespace. The peer runs DNS for `course.test`.",
+        "Run `sudo mkdir -p /etc/netns/NAMESPACE` and `echo \"nameserver $(getent hosts peer | awk '{print $1}')\" | sudo tee /etc/netns/NAMESPACE/resolv.conf`."
+      ],
+      "setup": "exercises/dns-in-namespace/setup.sh",
+      "solution": "exercises/dns-in-namespace/solution.sh",
+      "check": "exercises/dns-in-namespace/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

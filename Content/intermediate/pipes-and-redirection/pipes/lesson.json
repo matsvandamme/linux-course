@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "pipes-and-redirection.pipes",
+  "title": "Pipes and filters",
+  "level": "intermediate",
+  "module": "pipes-and-redirection",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — 3.2.3 Pipelines (|&, exit status, pipefail, each command in its own subshell)", "url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" },
+    { "title": "GNU Bash Reference Manual — Bash Variables (PIPESTATUS) and Exit Status (128+N)", "url": "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
+    { "title": "pipe(7) — I/O on pipes, end-of-file, SIGPIPE/EPIPE and pipe capacity", "url": "https://man7.org/linux/man-pages/man7/pipe.7.html" },
+    { "title": "signal(7) — SIGPIPE is signal 13, default action Term", "url": "https://man7.org/linux/man-pages/man7/signal.7.html" },
+    { "title": "proc_pid_fd(5) — pipe descriptors read as pipe:[inode]", "url": "https://man7.org/linux/man-pages/man5/proc_pid_fd.5.html" },
+    { "title": "GNU Coreutils manual — tee, sort, uniq, cut and head invocation", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" }
+  ],
+  "exercises": [
+    {
+      "id": "top-three",
+      "title": "The three busiest addresses",
+      "prompt": "`~/lessons/pipes/access.log` is a web server log; the first field of each line is the client's IP address. Build a pipeline that writes the **three addresses that appear most often**, most frequent first, one per line, into `~/lessons/pipes/top3.txt`. Lines may keep the counts from `uniq -c`.",
+      "hints": [
+        "Start with `cut -d' ' -f1 access.log` and add one stage at a time, looking at the output each time.",
+        "Sort the addresses, count them with `uniq -c`, then sort the counts with `sort -rn`.",
+        "Run `cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -n 3 > top3.txt` in `~/lessons/pipes`."
+      ],
+      "setup": "exercises/top-three/setup.sh",
+      "solution": "exercises/top-three/solution.sh",
+      "check": "exercises/top-three/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "tee-snapshot",
+      "title": "Save the list, count the list",
+      "prompt": "With **one pipeline**, save the distinct IP addresses from `~/lessons/pipes/access.log`, sorted and each listed once, to `~/lessons/pipes/ips.txt`, and write **how many** there are to `~/lessons/pipes/ip-count.txt`.",
+      "hints": [
+        "`sort -u` sorts and drops duplicates in one step.",
+        "Put `tee ips.txt` in the middle of the pipeline, and let the stream carry on into `wc -l`.",
+        "Run `cut -d' ' -f1 access.log | sort -u | tee ips.txt | wc -l > ip-count.txt` in `~/lessons/pipes`."
+      ],
+      "setup": "exercises/tee-snapshot/setup.sh",
+      "solution": "exercises/tee-snapshot/solution.sh",
+      "check": "exercises/tee-snapshot/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "fail-loudly",
+      "title": "Make a failing pipeline fail",
+      "prompt": "`~/lessons/pipes/report.sh LOGFILE` summarises the `ERROR` lines of a log. Try `./report.sh app.log` and `./report.sh nothing.log`: the second one fails, yet the script exits 0. Edit `report.sh` so that it exits **non-zero** whenever any stage of its pipeline fails, and still exits 0 with the same report for `app.log`. Keep the pipeline itself unchanged.",
+      "hints": [
+        "Check with `./report.sh nothing.log; echo $?`. Which command's status does the script report?",
+        "One shell option makes a pipeline report the status of the stage that failed. Turn it on near the top of the script.",
+        "Open the script with `nano report.sh` and add the line `set -o pipefail` right after `#!/bin/bash`."
+      ],
+      "setup": "exercises/fail-loudly/setup.sh",
+      "solution": "exercises/fail-loudly/solution.sh",
+      "check": "exercises/fail-loudly/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

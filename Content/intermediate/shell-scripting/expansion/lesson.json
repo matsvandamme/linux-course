@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-scripting.expansion",
+  "title": "Variables, quoting and expansion",
+  "level": "intermediate",
+  "module": "shell-scripting",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Quoting; Shell Expansions (order of expansions, Brace, Tilde, Shell Parameter Expansion, Command Substitution, Arithmetic Expansion, Word Splitting, Filename Expansion, Quote Removal)", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "GNU Bash Reference Manual — Special Parameters, Shell Arithmetic, Arrays", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "bash(1) for bash 5.2, as installed in the course image (man bash)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "ShellCheck wiki — SC2086: Double quote to prevent globbing and word splitting", "url": "https://www.shellcheck.net/wiki/SC2086" }
+  ],
+  "exercises": [
+    {
+      "id": "file-parts",
+      "title": "Take a path apart",
+      "prompt": "Write the executable bash script `~/lessons/expansion/parts.sh`. Given one path as its argument, it prints four lines: the **directory** (everything before the last `/`), the **file name** (everything after it), the file name **without its last extension**, and that **extension**. For `/home/learner/photos/holiday.beach.jpg` that's `/home/learner/photos`, `holiday.beach.jpg`, `holiday.beach` and `jpg`. Without an argument, it must print an error on standard error and exit with a non-zero status. The check tries names with spaces, `*` and a leading dash.",
+      "hints": [
+        "`${path##*/}` keeps what follows the last slash, and `${path%/*}` what comes before it. Apply `%` and `##` with `.` to the file name in the same way.",
+        "Quote every expansion, and print with `printf '%s\\n'` rather than `echo`, so that `*`, double spaces and a name like `-n` come out unchanged.",
+        "Start with `path=${1:?usage: parts.sh PATH}` and `name=${path##*/}`, then `printf '%s\\n' \"${path%/*}\" \"$name\" \"${name%.*}\" \"${name##*.}\"`."
+      ],
+      "setup": "exercises/file-parts/setup.sh",
+      "solution": "exercises/file-parts/solution.sh",
+      "check": "exercises/file-parts/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "rectangle",
+      "title": "Defaults and arithmetic",
+      "prompt": "Write the executable bash script `~/lessons/expansion/rect.sh`. Called as `rect.sh WIDTH HEIGHT` with whole numbers, it prints one line like `area=12 perimeter=14`. When HEIGHT is missing **or empty**, the shape is a square: `rect.sh 5` prints `area=25 perimeter=20`. Without any argument, it prints an error on standard error and exits with a non-zero status.",
+      "hints": [
+        "Compute with `$(( … ))`. The perimeter is twice the sum of width and height.",
+        "`${2:-$1}` uses the width when the height is unset *or empty*. Without the colon, an empty height would be used as it is.",
+        "`width=${1:?usage: rect.sh WIDTH [HEIGHT]}`, `height=${2:-$width}`, then `echo \"area=$(( width * height )) perimeter=$(( 2 * (width + height) ))\"`."
+      ],
+      "setup": "exercises/rectangle/setup.sh",
+      "solution": "exercises/rectangle/solution.sh",
+      "check": "exercises/rectangle/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "array-args",
+      "title": "Arguments in an array",
+      "prompt": "Write the executable bash script `~/lessons/expansion/args.sh`. It stores its arguments in an array and prints `count=` followed by their number, then `last=` followed by the last argument, then every argument on its own line between square brackets. For `args.sh a b 'c d'` the output is `count=3`, `last=c d`, `[a]`, `[b]`, `[c d]`. Arguments may be empty or contain spaces, `*` or a leading dash.",
+      "hints": [
+        "`args=(\"$@\")` copies the arguments into an array, keeping each one intact.",
+        "`${#args[@]}` is the count and `${args[-1]}` the last element. `printf '[%s]\\n' \"${args[@]}\"` repeats its format for every element.",
+        "Use `printf 'count=%s\\n' \"${#args[@]}\"` and `printf 'last=%s\\n' \"${args[-1]}\"`: `echo` would swallow a last argument of `-n`."
+      ],
+      "setup": "exercises/array-args/setup.sh",
+      "solution": "exercises/array-args/solution.sh",
+      "check": "exercises/array-args/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

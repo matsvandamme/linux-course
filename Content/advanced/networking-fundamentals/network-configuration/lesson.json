@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "networking-fundamentals.network-configuration",
+  "title": "Network configuration files",
+  "level": "advanced",
+  "module": "networking-fundamentals",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Netplan documentation — YAML configuration reference (network, version, renderer, ethernets, routes, nameservers)", "url": "https://netplan.readthedocs.io/en/stable/netplan-yaml/" },
+    { "title": "netplan-generate(8) — file locations and precedence", "url": "https://netplan.readthedocs.io/en/stable/netplan-generate/" },
+    { "title": "netplan-apply(8) and netplan-try(8)", "url": "https://netplan.readthedocs.io/en/stable/netplan-try/" },
+    { "title": "systemd.network(5) — systemd 255, Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/man5/systemd.network.5.html" },
+    { "title": "systemd.syntax(7) — sections, Key=value, comments", "url": "https://manpages.ubuntu.com/manpages/noble/man7/systemd.syntax.7.html" },
+    { "title": "systemd-resolved.service(8) — stub resolver 127.0.0.53 and /etc/resolv.conf modes", "url": "https://manpages.ubuntu.com/manpages/noble/man8/systemd-resolved.service.8.html" },
+    { "title": "nmcli(1) — NetworkManager command-line client", "url": "https://manpages.ubuntu.com/manpages/noble/man1/nmcli.1.html" },
+    { "title": "proc_pid_mountinfo(5) — fields of /proc/self/mountinfo", "url": "https://man7.org/linux/man-pages/man5/proc_pid_mountinfo.5.html" },
+    { "title": "Docker documentation — Networking overview: DNS services and /etc/hosts", "url": "https://docs.docker.com/engine/network/" },
+    { "title": "tini — a tiny but valid init for containers", "url": "https://github.com/krallin/tini" }
+  ],
+  "exercises": [
+    {
+      "id": "networkd-file",
+      "title": "Write a .network file",
+      "prompt": "`~/lessons/network-configuration/request.txt` describes a static configuration: an interface, an address with prefix, a gateway and a DNS server. Write it as a systemd-networkd file, **`/etc/systemd/network/50-nf-lab.network`**, with a `[Match]` and a `[Network]` section. (Nothing applies it here; the check reads it the way networkd would.)",
+      "hints": [
+        "`[Match]` needs `Name=` with the interface. `[Network]` takes `Address=` (with the `/24`), `Gateway=` and `DNS=`.",
+        "Section and key names are case-sensitive, and the file belongs in a root-owned directory, so write it with `sudoedit` or `sudo tee`.",
+        "Run `sudoedit /etc/systemd/network/50-nf-lab.network` and type the two sections from the lesson's example, with the values from request.txt."
+      ],
+      "setup": "exercises/networkd-file/setup.sh",
+      "solution": "exercises/networkd-file/solution.sh",
+      "check": "exercises/networkd-file/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "docker-managed",
+      "title": "What Docker mounts",
+      "prompt": "Some files under `/etc` in this container are mounted in by Docker rather than coming from the image. List them, one full path per line, in `~/lessons/network-configuration/managed.txt`.",
+      "hints": [
+        "Every mount point is listed in `/proc/self/mountinfo`; field 5 is where it's mounted.",
+        "You only want the mount points under `/etc/`. `findmnt` can confirm each one.",
+        "Run `awk '$5 ~ \"^/etc/\" { print $5 }' /proc/self/mountinfo > ~/lessons/network-configuration/managed.txt`."
+      ],
+      "setup": "exercises/docker-managed/setup.sh",
+      "solution": "exercises/docker-managed/solution.sh",
+      "check": "exercises/docker-managed/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "network-tools.packet-capture",
+  "title": "Capturing packets",
+  "level": "advanced",
+  "module": "network-tools",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "net", "capabilities": [] },
+  "sources": [
+    { "title": "tcpdump(8), Ubuntu 24.04 (tcpdump 4.99.4): -D, -i, -n, -c, -w, -r, -p, -A, -S, -Z; TCP output format and flags", "url": "https://manpages.ubuntu.com/manpages/noble/man8/tcpdump.8.html" },
+    { "title": "pcap-filter(7): host, net, port, src/dst, protocols, tcp[tcpflags]", "url": "https://manpages.ubuntu.com/manpages/noble/man7/pcap-filter.7.html" },
+    { "title": "tcpdump and libpcap upstream manual pages", "url": "https://www.tcpdump.org/manpages/tcpdump.1.html" },
+    { "title": "RFC 9293, Transmission Control Protocol: connection establishment, the three-way handshake (section 3.5)", "url": "https://www.rfc-editor.org/rfc/rfc9293" }
+  ],
+  "exercises": [
+    {
+      "id": "capture-handshake",
+      "title": "Capture an HTTP connection",
+      "prompt": "Capture an HTTP request to `peer` into the pcap file `~/lessons/packet-capture/http.pcap`. The file must contain the connection's opening **SYN** to port 80, so start the capture before you make the request.",
+      "hints": [
+        "`sudo tcpdump -n -i eth0 -c 10 -w FILE 'tcp port 80 and host peer'` saves ten matching packets in FILE.",
+        "Put `&` after the tcpdump command to run it in the background, then run `curl http://peer/status`, then `wait`.",
+        "Run `sudo tcpdump -n -i eth0 -c 10 -w ~/lessons/packet-capture/http.pcap 'tcp port 80 and host peer' &`, then `curl http://peer/status`, then `wait`."
+      ],
+      "setup": "exercises/capture-handshake/setup.sh",
+      "solution": "exercises/capture-handshake/solution.sh",
+      "check": "exercises/capture-handshake/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "client-port",
+      "title": "Read the client's port",
+      "prompt": "Read `~/lessons/packet-capture/http.pcap` and find the **source port** your side used for the connection, in the opening SYN. Write that number into `~/lessons/packet-capture/client-port.txt`.",
+      "hints": [
+        "`tcpdump -n -r ~/lessons/packet-capture/http.pcap` prints one line per packet. The SYN is the one with `Flags [S]`.",
+        "The source comes before `>`, written as address, a dot and the port, for example `172.19.0.3.59678`.",
+        "Copy the last number of the SYN's source, then run `echo THAT-NUMBER > ~/lessons/packet-capture/client-port.txt`."
+      ],
+      "setup": "exercises/client-port/setup.sh",
+      "solution": "exercises/client-port/solution.sh",
+      "check": "exercises/client-port/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "ssh-only",
+      "title": "Only SSH, please",
+      "prompt": "Capture traffic to `peer`'s SSH port into `~/lessons/packet-capture/ssh.pcap`, using a capture filter so that the file contains **only** packets on TCP port 22, and at least one of them.",
+      "hints": [
+        "The filter `tcp port 22 and host peer` lets only SSH traffic to and from peer through.",
+        "Start the capture in the background with `-c 5` and `&`, then make SSH traffic, for example with `nc -z peer 22` or `ssh peer true`, then `wait`.",
+        "Run `sudo tcpdump -n -i eth0 -c 5 -w ~/lessons/packet-capture/ssh.pcap 'tcp port 22 and host peer' &`, then `nc -z peer 22` (twice if needed), then `wait`."
+      ],
+      "setup": "exercises/ssh-only/setup.sh",
+      "solution": "exercises/ssh-only/solution.sh",
+      "check": "exercises/ssh-only/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

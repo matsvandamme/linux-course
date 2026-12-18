@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "network-services.reverse-proxy",
+  "title": "Reverse proxy",
+  "level": "advanced",
+  "module": "network-services",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "nginx ngx_http_proxy_module (proxy_pass with and without a URI, proxy_set_header defaults, proxy_read_timeout, proxy_connect_timeout, $proxy_add_x_forwarded_for)",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+    },
+    {
+      "title": "nginx ngx_http_upstream_module (upstream, weighted round-robin)",
+      "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html"
+    },
+    {
+      "title": "nginx Beginner's Guide — Setting Up a Simple Proxy Server",
+      "url": "https://nginx.org/en/docs/beginners_guide.html"
+    },
+    {
+      "title": "RFC 9110 HTTP Semantics, 15.6.3 502 Bad Gateway and 15.6.5 504 Gateway Timeout",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "proxy-to-backend",
+      "title": "Put nginx in front",
+      "prompt": "Write a server block in `/etc/nginx/sites-available/ns-proxy` that listens on **port 8280** and passes every request, with its URI unchanged, to the backend on `127.0.0.1:9280`. Enable it, test and reload, so that `curl http://localhost:8280/hello` shows the backend's reply for `/hello`.",
+      "hints": [
+        "The backend is already running. `curl http://127.0.0.1:9280/hello` shows what it answers.",
+        "Inside `location / { ... }`, `proxy_pass http://127.0.0.1:9280;` forwards the request. Without a path after the port, the URI is passed on as it came.",
+        "Link it with `sudo ln -s /etc/nginx/sites-available/ns-proxy /etc/nginx/sites-enabled/`, then `sudo nginx -t` and `sudo nginx -s reload` (or `sudo nginx` if nginx isn't running)."
+      ],
+      "setup": "exercises/proxy-to-backend/setup.sh",
+      "solution": "exercises/proxy-to-backend/solution.sh",
+      "check": "exercises/proxy-to-backend/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "forward-headers",
+      "title": "Tell the backend who asked",
+      "prompt": "Extend your port 8280 proxy so that the backend receives the **Host header the client sent** and an **X-Forwarded-For** header with the client's address. `curl -H 'Host: shop.lab.test' http://localhost:8280/` should then show `Host: shop.lab.test` and `X-Forwarded-For: 127.0.0.1`.",
+      "hints": [
+        "By default nginx sends `Host: $proxy_host`, the address from `proxy_pass`. `proxy_set_header` replaces a header.",
+        "`$host` holds the client's host name, and `$proxy_add_x_forwarded_for` appends the client's address to any X-Forwarded-For it sent.",
+        "Add `proxy_set_header Host $host;` and `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` next to `proxy_pass`, then test and reload."
+      ],
+      "setup": "exercises/forward-headers/setup.sh",
+      "solution": "exercises/forward-headers/solution.sh",
+      "check": "exercises/forward-headers/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "strip-prefix",
+      "title": "Strip a prefix",
+      "prompt": "On the same port 8280 server, make requests under `/api/` reach the backend **without** the `/api` prefix: `http://localhost:8280/api/items/42` must arrive at the backend as `/items/42`.",
+      "hints": [
+        "You need a second location, `location /api/ { ... }`, with its own `proxy_pass`.",
+        "When `proxy_pass` contains a URI, even just `/`, that URI replaces the part of the request URI the location matched.",
+        "Use `location /api/ { proxy_pass http://127.0.0.1:9280/; }`, with the trailing slash on both, then test and reload."
+      ],
+      "setup": "exercises/strip-prefix/setup.sh",
+      "solution": "exercises/strip-prefix/solution.sh",
+      "check": "exercises/strip-prefix/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

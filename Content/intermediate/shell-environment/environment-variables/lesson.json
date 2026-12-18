@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-environment.environment-variables",
+  "title": "Environment variables",
+  "level": "intermediate",
+  "module": "shell-environment",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Shell Parameters, Environment, Bash Variables (PATH), Command Search and Execution", "url": "https://tiswww.case.edu/php/chet/bash/bashref.html" },
+    { "title": "bash(1), Ubuntu 24.04 — PARAMETERS, ENVIRONMENT, COMMAND EXECUTION; declare and export builtins", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "env(1), GNU coreutils, Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/man1/env.1.html" },
+    { "title": "printenv(1), GNU coreutils, Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/man1/printenv.1.html" },
+    { "title": "LPIC-1 v5.0, objective 105.1 Customize and use the shell environment", "url": "https://www.lpi.org/our-certifications/exam-102-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "export-to-child",
+      "title": "Pass it down",
+      "prompt": "`~/lessons/environment-variables/report` is a small program that writes down whether `COURSE_LEVEL` is in the environment it receives. Make it receive `COURSE_LEVEL` with the value `intermediate`, and run it with `./report` from that folder.",
+      "hints": [
+        "Try `COURSE_LEVEL=intermediate` on its own line first, then `./report`. The program is a child process, so it only sees exported variables.",
+        "`export` marks a variable for the environment of every command you start afterwards.",
+        "Run `export COURSE_LEVEL=intermediate`, then `cd ~/lessons/environment-variables` and `./report`."
+      ],
+      "setup": "exercises/export-to-child/setup.sh",
+      "solution": "exercises/export-to-child/solution.sh",
+      "check": "exercises/export-to-child/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "extend-path",
+      "title": "Extend PATH safely",
+      "prompt": "The folder `~/lessons/environment-variables/bin` holds a command called `course-tip`. Add that folder to the **end** of your `PATH`, keeping everything that's already there, and then run `course-tip` by its name alone.",
+      "hints": [
+        "Typing `course-tip` now gives `command not found`, because bash only searches the folders listed in `PATH`.",
+        "Build the new value from the old one: `$PATH`, a colon, then the folder. Use `$HOME` rather than `~` inside the quotes.",
+        "Run `PATH=\"$PATH:$HOME/lessons/environment-variables/bin\"`, then `course-tip`."
+      ],
+      "setup": "exercises/extend-path/setup.sh",
+      "solution": "exercises/extend-path/solution.sh",
+      "check": "exercises/extend-path/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

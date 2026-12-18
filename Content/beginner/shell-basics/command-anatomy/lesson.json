@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-basics.command-anatomy",
+  "title": "Commands, options and arguments",
+  "level": "beginner",
+  "module": "shell-basics",
+  "prerequisites": [],
+  "estimatedMinutes": 12,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Shell Operation, Quoting, Word Splitting", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "GNU Coreutils manual — ls, head and mkdir invocation; Common options", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "LPIC-1 v5.0, objective 103.1 Work on the command line", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" },
+    { "title": "William Shotts, The Linux Command Line, 3rd ed., Part I", "url": "https://nostarch.com/linux-command-line-3e" }
+  ],
+  "exercises": [
+    {
+      "id": "space-in-name",
+      "title": "A name with a space",
+      "prompt": "Create **one** empty file named `shopping list.txt`, with the space, in `~/lessons/command-anatomy`.",
+      "hints": [
+        "Without quotes, the shell splits the name at the space and `touch` gets two arguments.",
+        "Put the whole name in quotes, or put a backslash before the space.",
+        "Run `touch ~/lessons/command-anatomy/\"shopping list.txt\"`."
+      ],
+      "setup": "exercises/space-in-name/setup.sh",
+      "solution": "exercises/space-in-name/solution.sh",
+      "check": "exercises/space-in-name/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "nested-folders",
+      "title": "An option changes the behaviour",
+      "prompt": "Inside `~/lessons/command-anatomy`, create the folder path `projects/2026/linux`, all three levels, with a single `mkdir` command.",
+      "hints": [
+        "On its own, `mkdir` refuses to create a folder whose parent doesn't exist yet.",
+        "`mkdir` has an option that creates the missing parent folders too. Look for *parents* in `mkdir --help`.",
+        "Run `mkdir -p ~/lessons/command-anatomy/projects/2026/linux`."
+      ],
+      "setup": "exercises/nested-folders/setup.sh",
+      "solution": "exercises/nested-folders/solution.sh",
+      "check": "exercises/nested-folders/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

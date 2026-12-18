@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-scripting.robust-scripts",
+  "title": "Robust scripts",
+  "level": "intermediate",
+  "module": "shell-scripting",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — The Set Builtin (-e and its exceptions, -u, -E, pipefail); Bourne Shell Builtins (getopts, trap); Signals; Pipelines", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "bash(1) for bash 5.2, as installed in the course image (man bash: getopts, trap, set)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "mktemp(1) — GNU coreutils", "url": "https://manpages.ubuntu.com/manpages/noble/man1/mktemp.1.html" },
+    { "title": "ShellCheck wiki — SC2086: Double quote to prevent globbing and word splitting", "url": "https://www.shellcheck.net/wiki/SC2086" },
+    { "title": "ShellCheck wiki — SC2164: Use cd … || exit in case cd fails", "url": "https://www.shellcheck.net/wiki/SC2164" },
+    { "title": "ShellCheck wiki — SC2045: Iterating over ls output is fragile. Use globs.", "url": "https://www.shellcheck.net/wiki/SC2045" },
+    { "title": "ShellCheck wiki — SC2006: Use $(...) notation instead of legacy backticks", "url": "https://www.shellcheck.net/wiki/SC2006" },
+    { "title": "ShellCheck wiki — SC2155: Declare and assign separately to avoid masking return values", "url": "https://www.shellcheck.net/wiki/SC2155" }
+  ],
+  "exercises": [
+    {
+      "id": "backup-options",
+      "title": "Options with getopts",
+      "prompt": "Write the executable bash script `~/lessons/robust-scripts/mkbackup.sh`, called as `mkbackup.sh [-v] [-s SUFFIX] FILE...`. It copies each FILE to the same name plus SUFFIX (default `.bak`). With `-v`, it prints `FILE -> COPY` for each copy, for example `one.txt -> one.txt.bak`. Parse the options with `getopts`, so bundled options like `-vs.old` and `--` work. With no FILE, an unknown option or `-s` without a value, it prints a usage message on standard error and exits with status **2** without copying anything. A FILE that isn't a regular file gets an error message on standard error; the others are still copied, and the script exits with status **1** at the end.",
+      "hints": [
+        "Start from `opts.sh` in the demo folder: `while getopts ':vs:' opt; do case $opt in … esac; done`, then `shift $(( OPTIND - 1 ))`.",
+        "Handle `:)` and `\\?)` in the `case` with a usage function that prints to `>&2` and exits 2. After the loop, `(( $# > 0 ))` tells you whether any file is left.",
+        "Loop with `for file in \"$@\"`: if `[[ ! -f $file ]]`, print an error, set `status=1` and `continue`; otherwise `cp -- \"$file\" \"$file$suffix\"` and, if verbose, `echo \"$file -> $file$suffix\"`. End with `exit \"$status\"`."
+      ],
+      "setup": "exercises/backup-options/setup.sh",
+      "solution": "exercises/backup-options/solution.sh",
+      "check": "exercises/backup-options/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "temp-cleanup",
+      "title": "Clean up, whatever happens",
+      "prompt": "Write the executable bash script `~/lessons/robust-scripts/work.sh`, called as `work.sh COMMAND [ARG...]`. It creates a temporary directory with `mktemp -d`, prints that directory's path as its **first line** of output, runs the command with its arguments **inside** that directory, and exits with the command's exit status. The directory must be removed however the script ends: success, failure, or a signal such as `SIGTERM` or Control-C. Without a command, it prints a usage message on standard error and exits with status 2, leaving nothing behind.",
+      "hints": [
+        "Check the arguments first, then `tmp=$(mktemp -d)`, print it, `cd` into it and run `\"$@\"`.",
+        "Register the cleanup right after `mktemp` with `trap 'rm -rf \"$tmp\"' EXIT`. bash runs an EXIT trap on a normal end, on `exit`, and when a signal kills the script.",
+        "The last command's status becomes the script's, so `\"$@\"` as the last line passes it on. With `set -e` that still works: the script exits with the failing command's status, and the EXIT trap runs."
+      ],
+      "setup": "exercises/temp-cleanup/setup.sh",
+      "solution": "exercises/temp-cleanup/solution.sh",
+      "check": "exercises/temp-cleanup/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "shellcheck-clean",
+      "title": "Make ShellCheck happy",
+      "prompt": "`~/lessons/robust-scripts/report.sh DIR` prints `NAME: N lines` for every `.log` file in DIR, then `total: T lines`. Try it with `./report.sh logs`: it already breaks on `error log.log`. Fix it until `shellcheck report.sh` reports nothing, while it keeps working: names with spaces, a folder without any `.log` files (just `total: 0 lines`), and a folder that doesn't exist (an error and a non-zero exit status, with no report).",
+      "hints": [
+        "Run `shellcheck report.sh` and read each finding's wiki page. Every one of them points at a real bug.",
+        "Quote the variables, stop when `cd` fails (`cd \"$dir\" || exit 1`), replace the backticks with `$( … )`, and loop over the glob `*.log` instead of `$(ls *.log)`.",
+        "With no `.log` files, the glob stays literal: skip it with `[[ -e $f ]] || continue` at the start of the loop, or set `shopt -s nullglob` before it."
+      ],
+      "setup": "exercises/shellcheck-clean/setup.sh",
+      "solution": "exercises/shellcheck-clean/solution.sh",
+      "check": "exercises/shellcheck-clean/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "containers.container-is-a-process",
+  "title": "A container is a process",
+  "level": "expert",
+  "module": "containers",
+  "prerequisites": [],
+  "estimatedMinutes": 14,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "namespaces(7): the eight namespace types and /proc/<pid>/ns", "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html" },
+    { "title": "cgroup_namespaces(7): why a container sees its own cgroup as the root", "url": "https://man7.org/linux/man-pages/man7/cgroup_namespaces.7.html" },
+    { "title": "capabilities(7): the bounding set and CapBnd in /proc/<pid>/status", "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html" },
+    { "title": "Docker docs: Seccomp security profiles for Docker (default profile, pivot_root denied)", "url": "https://docs.docker.com/engine/security/seccomp/" },
+    { "title": "Docker docs: OverlayFS storage driver (lowerdir, upperdir, merged, workdir, copy-up)", "url": "https://docs.docker.com/engine/storage/drivers/overlayfs-driver/" },
+    { "title": "Linux kernel documentation: Overlay Filesystem", "url": "https://docs.kernel.org/filesystems/overlayfs.html" },
+    { "title": "OCI Runtime Specification: config.md and runtime.md (what a runtime sets up for a container)", "url": "https://github.com/opencontainers/runtime-spec/blob/main/config.md" }
+  ],
+  "exercises": [
+    {
+      "id": "capability-audit",
+      "title": "Which powers does the container hold?",
+      "prompt": "`~/lessons/container-is-a-process/caps.txt` lists six capabilities, one per line. Some are in the bounding set of this container's first process (`CapBnd` in `/proc/1/status`), some aren't. Write the ones the container **does** hold into `~/lessons/container-is-a-process/allowed.txt`, one per line, exactly as they appear in `caps.txt`.",
+      "hints": [
+        "`grep Cap /proc/1/status` shows several masks. The bounding set is the one called `CapBnd`.",
+        "`capsh --decode=<mask>` turns the hexadecimal mask into a comma-separated list of names.",
+        "Compare each line of `caps.txt` with that list, for example `capsh --decode=$(awk '/^CapBnd/ { print $2 }' /proc/1/status) | tr ',' '\\n'`."
+      ],
+      "setup": "exercises/capability-audit/setup.sh",
+      "solution": "exercises/capability-audit/solution.sh",
+      "check": "exercises/capability-audit/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "overlay-root",
+      "title": "Find the writable layer",
+      "prompt": "Your container's root is an overlay mount. Create `~/lessons/container-is-a-process/overlay.txt` with two lines: `upperdir=` followed by this container's upper directory (the container's own writable layer), and `layers=` followed by the number of `lowerdir` entries (the read-only image layers).",
+      "hints": [
+        "`findmnt -no OPTIONS /` prints the mount options of the root, separated by commas.",
+        "Split them into lines with `tr ',' '\\n'` and look for the ones starting with `upperdir=` and `lowerdir=`.",
+        "The lowerdir entries are separated by colons: `findmnt -no OPTIONS / | tr ',' '\\n' | sed -n 's/^lowerdir=//p' | tr ':' '\\n' | wc -l` counts them."
+      ],
+      "setup": "exercises/overlay-root/setup.sh",
+      "solution": "exercises/overlay-root/solution.sh",
+      "check": "exercises/overlay-root/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

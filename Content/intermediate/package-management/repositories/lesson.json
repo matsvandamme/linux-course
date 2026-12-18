@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "package-management.repositories",
+  "title": "Repositories and sources",
+  "level": "intermediate",
+  "module": "package-management",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "sources.list(5), Ubuntu 24.04: deb822 format, Types, URIs, Suites, Components, Enabled, Signed-By, Trusted, flat repositories, file: URIs", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/sources.list.5.html" },
+    { "title": "apt-secure(8), Ubuntu 24.04: Release, InRelease and signature checking", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt-secure.8.html" },
+    { "title": "apt_preferences(5), Ubuntu 24.04: default priorities, NotAutomatic and ButAutomaticUpgrades", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/apt_preferences.5.html" },
+    { "title": "Ubuntu Server documentation — Package management (ubuntu.sources, components)", "url": "https://ubuntu.com/server/docs/how-to/software/package-management/" },
+    { "title": "Ubuntu Project documentation — Package archive: pockets and components", "url": "https://ubuntu.com/project/docs/how-ubuntu-is-made/concepts/package-archive/" },
+    { "title": "DNF command reference", "url": "https://dnf.readthedocs.io/en/latest/command_ref.html" },
+    { "title": "openSUSE Reference — Managing software with command line tools (zypper, rpm)", "url": "https://doc.opensuse.org/documentation/leap/reference/html/book-reference/cha-sw-cl.html" },
+    { "title": "zypper(8), openSUSE Tumbleweed", "url": "https://manpages.opensuse.org/Tumbleweed/zypper/zypper.8.en.html" },
+    { "title": "pacman(8) and pacman.conf(5), Arch Linux", "url": "https://man.archlinux.org/man/pacman.8" },
+    { "title": "Snapcraft documentation — managing updates", "url": "https://snapcraft.io/docs/how-to-guides/manage-snaps/manage-updates/" },
+    { "title": "Flatpak documentation — Introduction", "url": "https://docs.flatpak.org/en/latest/introduction.html" }
+  ],
+  "exercises": [
+    {
+      "id": "drop-backports",
+      "title": "Switch off backports",
+      "prompt": "Edit `/etc/apt/sources.list.d/ubuntu.sources` so that `apt` no longer uses the `noble-backports` suite. Keep `noble`, `noble-updates` and `noble-security` enabled.",
+      "hints": [
+        "The file is owned by root: open it with `sudo nano /etc/apt/sources.list.d/ubuntu.sources`.",
+        "Find the `Suites:` line that lists three suites, and delete only `noble-backports` from it.",
+        "The line should end up as `Suites: noble noble-updates`. Save with Control-O and Return, quit with Control-X, then run `sudo apt update`."
+      ],
+      "setup": "exercises/drop-backports/setup.sh",
+      "solution": "exercises/drop-backports/solution.sh",
+      "check": "exercises/drop-backports/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "local-repo",
+      "title": "Add a signed repository",
+      "prompt": "Use the repository in `/srv/pm-repo`:\n\n1. Install its key, `/srv/pm-repo/pm-archive-keyring.gpg`, as `/etc/apt/keyrings/pm-archive-keyring.gpg`.\n2. Create `/etc/apt/sources.list.d/pm-repo.sources` for the flat repository at `file:/srv/pm-repo`, with a `Signed-By` line naming that key.\n3. Refresh the index and install the package `pm-motd` from the repository.",
+      "hints": [
+        "Copy the key with `sudo cp /srv/pm-repo/pm-archive-keyring.gpg /etc/apt/keyrings/`.",
+        "A flat repository has `Suites: ./` and no `Components` line. Create the file with `sudo nano /etc/apt/sources.list.d/pm-repo.sources`.",
+        "The file needs four lines: `Types: deb`, `URIs: file:/srv/pm-repo`, `Suites: ./` and `Signed-By: /etc/apt/keyrings/pm-archive-keyring.gpg`. Then run `sudo apt update` and `sudo apt install pm-motd`."
+      ],
+      "setup": "exercises/local-repo/setup.sh",
+      "solution": "exercises/local-repo/solution.sh",
+      "check": "exercises/local-repo/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

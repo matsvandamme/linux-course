@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "files-and-text.reading-files",
+  "title": "Reading files",
+  "level": "beginner",
+  "module": "files-and-text",
+  "prerequisites": [],
+  "estimatedMinutes": 14,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — cat, head and tail invocation (coreutils 9.4, as installed in the container)", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "tail(1), Ubuntu 24.04 (noble) — -f, -F, -n +NUM", "url": "https://manpages.ubuntu.com/manpages/noble/man1/tail.1.html" },
+    { "title": "less(1), Ubuntu 24.04 (noble), less 590 — commands and options", "url": "https://manpages.ubuntu.com/manpages/noble/man1/less.1.html" },
+    { "title": "LPIC-1 v5.0, objective 103.2 Process text streams using filters", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "third-ticket",
+      "title": "Third in the queue",
+      "prompt": "`~/lessons/reading-files/tickets.txt` is a support queue with the oldest ticket on line 1. Find the **third** ticket in the queue and create an empty file in `~/lessons/reading-files` named after its ID, for example `TCK-1234`.",
+      "hints": [
+        "You only need the first few lines, so there's no need to print all 300.",
+        "`head -n 3` prints the first three lines; the ID is the first word of the last one.",
+        "Run `head -n 3 ~/lessons/reading-files/tickets.txt`, then `touch ~/lessons/reading-files/TCK-…` with the ID from the third line."
+      ],
+      "setup": "exercises/third-ticket/setup.sh",
+      "solution": "exercises/third-ticket/solution.sh",
+      "check": "exercises/third-ticket/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "search-with-less",
+      "title": "Find the door code",
+      "prompt": "Somewhere in the long `~/lessons/reading-files/handbook.txt` is the door code for the **server room**. Find it with `less`, then create an empty file in `~/lessons/reading-files` named `code-` followed by the code, for example `code-1234`.",
+      "hints": [
+        "Open the file with `less ~/lessons/reading-files/handbook.txt` and search instead of scrolling.",
+        "Type `/door code` and press Return. If the match is for the wrong door, press `n` for the next one.",
+        "Press `q` to leave `less`, then run `touch ~/lessons/reading-files/code-NNNN` with the server room's four digits."
+      ],
+      "setup": "exercises/search-with-less/setup.sh",
+      "solution": "exercises/search-with-less/solution.sh",
+      "check": "exercises/search-with-less/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "end-of-the-log",
+      "title": "The latest backup",
+      "prompt": "`~/lessons/reading-files/backup.log` holds a week of nightly backup runs, and each run ends with a verification code. Find the code of the **latest** run and create an empty file in `~/lessons/reading-files` whose name is exactly that code.",
+      "hints": [
+        "Logs grow at the bottom, so the latest run is at the end of the file.",
+        "`tail` shows the end of a file; `tail -n 1` shows only the very last line.",
+        "Run `tail -n 1 ~/lessons/reading-files/backup.log`, then `touch` a file in the lesson folder named after the code at the end of that line."
+      ],
+      "setup": "exercises/end-of-the-log/setup.sh",
+      "solution": "exercises/end-of-the-log/solution.sh",
+      "check": "exercises/end-of-the-log/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

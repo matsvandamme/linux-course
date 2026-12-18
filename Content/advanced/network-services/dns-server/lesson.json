@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "network-services.dns-server",
+  "title": "Running a DNS server",
+  "level": "advanced",
+  "module": "network-services",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "dnsmasq(8) manual page, version 2.91 in the course image (--port, --listen-address, --bind-interfaces, --no-resolv, --local, --address, --host-record, --cname, --mx-host, --txt-record, --local-ttl, --server, SIGHUP)",
+      "url": "https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html"
+    },
+    {
+      "title": "dig(1) manual page in the course image (-p, -x, +short)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/dig.1.html"
+    },
+    {
+      "title": "RFC 1034 Domain Names — Concepts and Facilities (zones, delegation with NS records, authoritative and recursive service, TTL, SOA)",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+    },
+    {
+      "title": "RFC 6761 Special-Use Domain Names (6.2 test.)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6761.html"
+    },
+    {
+      "title": "RFC 7208 Sender Policy Framework (v=spf1 TXT records)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7208.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a-record",
+      "title": "An address, both ways",
+      "prompt": "Add a record to `~/lessons/dns-server/lab.conf` so that your dnsmasq on 127.0.0.1 port 5353 answers **`www.lab.test` → `10.0.0.80`**, and the reverse lookup of `10.0.0.80` gives `www.lab.test`. Restart dnsmasq so it reads the change.",
+      "hints": [
+        "Follow the example of `router.lab.test` already in the file.",
+        "`host-record=name,address` adds both the A record and the PTR record; `address=` only answers forward queries.",
+        "Add `host-record=www.lab.test,10.0.0.80`, then `sudo pkill -x dnsmasq` and `sudo dnsmasq --conf-file=$HOME/lessons/dns-server/lab.conf`. Test with `dig @127.0.0.1 -p 5353 -x 10.0.0.80 +short`."
+      ],
+      "setup": "exercises/a-record/setup.sh",
+      "solution": "exercises/a-record/solution.sh",
+      "check": "exercises/a-record/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "alias-and-mail",
+      "title": "An alias and a mail server",
+      "prompt": "Extend `lab.conf` so that your server also answers:\n\n- `mail.lab.test` → `10.0.0.25`;\n- an **MX** record for `lab.test` pointing to `mail.lab.test` with preference 10;\n- `shop.lab.test` as a **CNAME** for `www.lab.test`.\n\nRestart dnsmasq afterwards.",
+      "hints": [
+        "You need three more lines: a `host-record=`, an `mx-host=` and a `cname=`.",
+        "The formats are `mx-host=domain,target,preference` and `cname=alias,target`. The CNAME target must be a name dnsmasq knows from a `host-record`.",
+        "Add `host-record=mail.lab.test,10.0.0.25`, `mx-host=lab.test,mail.lab.test,10` and `cname=shop.lab.test,www.lab.test`, then restart dnsmasq."
+      ],
+      "setup": "exercises/alias-and-mail/setup.sh",
+      "solution": "exercises/alias-and-mail/solution.sh",
+      "check": "exercises/alias-and-mail/check.sh",
+      "timeoutSeconds": 45
+    },
+    {
+      "id": "txt-and-ttl",
+      "title": "Text and time to live",
+      "prompt": "Publish a **TXT** record for `lab.test` with the text `v=spf1 mx -all`, and make your server hand out its local records with a **TTL of 300 seconds** instead of 0. Restart dnsmasq afterwards.",
+      "hints": [
+        "The options are `txt-record=` and `local-ttl=`.",
+        "Quote the text in the file: `txt-record=lab.test,\"v=spf1 mx -all\"`.",
+        "Add that line and `local-ttl=300`, restart dnsmasq, and look at the second column of `dig @127.0.0.1 -p 5353 +noall +answer www.lab.test`."
+      ],
+      "setup": "exercises/txt-and-ttl/setup.sh",
+      "solution": "exercises/txt-and-ttl/solution.sh",
+      "check": "exercises/txt-and-ttl/check.sh",
+      "timeoutSeconds": 45
+    }
+  ]
+}

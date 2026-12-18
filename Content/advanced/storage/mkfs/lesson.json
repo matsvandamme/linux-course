@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "storage.mkfs",
+  "title": "Making and checking filesystems",
+  "level": "advanced",
+  "module": "storage",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "mke2fs(8), e2fsprogs 1.47.0 (Ubuntu 24.04): -L (16 bytes), -U, -b, -m, -i, -N, -n, -d", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mke2fs.8.html" },
+    { "title": "e2fsck(8): -n, -f, -y, -p, -b, -B and exit codes", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/e2fsck.8.html" },
+    { "title": "dumpe2fs(8) and tune2fs(8)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/dumpe2fs.8.html" },
+    { "title": "blkid(8), util-linux 2.39: -p low-level probing, -s, -o value", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/blkid.8.html" },
+    { "title": "mkfs.xfs(8), xfsprogs 6.6 (300 MB minimum, 12-character labels); fsck.xfs(8); xfs_growfs(8)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mkfs.xfs.8.html" },
+    { "title": "mkfs.fat(8), dosfstools 4.2: -n volume name up to 11 characters", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mkfs.fat.8.html" },
+    { "title": "mkswap(8) and swapon(8): files with holes are rejected", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/swapon.8.html" },
+    { "title": "Linux kernel documentation — ext4 Block Groups: layout and superblock backups", "url": "https://docs.kernel.org/filesystems/ext4/blockgroup.html" },
+    { "title": "LPIC-1 v5.0, objectives 104.1 and 104.2", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.2/" }
+  ],
+  "exercises": [
+    {
+      "id": "labelled-ext4",
+      "title": "A labelled ext4 filesystem",
+      "prompt": "`~/lessons/mkfs/archive.img` is an empty 64 MiB image. Make an **ext4** filesystem in it that fills the image, has the label `archive`, and reserves **no** blocks for root.",
+      "hints": [
+        "`mkfs.ext4` takes the image file as its target. Look at its options for a label and for the reserved-blocks percentage.",
+        "`-L` sets the label and `-m` the percentage of blocks reserved for root.",
+        "Run `mkfs.ext4 -L archive -m 0 ~/lessons/mkfs/archive.img`, then `blkid ~/lessons/mkfs/archive.img` to confirm."
+      ],
+      "setup": "exercises/labelled-ext4/setup.sh",
+      "solution": "exercises/labelled-ext4/solution.sh",
+      "check": "exercises/labelled-ext4/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "repair-image",
+      "title": "Rescue a damaged filesystem",
+      "prompt": "`~/lessons/mkfs/broken.img` holds an ext4 filesystem with 1 KiB blocks whose primary superblock has been wiped. Repair it so that `e2fsck -fn` finds no errors, **without** losing the files inside, such as `secret.txt`.",
+      "hints": [
+        "`dumpe2fs -h ~/lessons/mkfs/broken.img` shows the damage. Don't run `mkfs`: that would make a new, empty filesystem.",
+        "With 1 KiB blocks, the first backup superblock is at block 8193. `e2fsck -b` uses a backup, and `-B` gives the block size.",
+        "Run `e2fsck -fy -b 8193 -B 1024 ~/lessons/mkfs/broken.img`, then `e2fsck -fn ~/lessons/mkfs/broken.img` to confirm."
+      ],
+      "setup": "exercises/repair-image/setup.sh",
+      "solution": "exercises/repair-image/solution.sh",
+      "check": "exercises/repair-image/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "swap-file",
+      "title": "Prepare a swap file",
+      "prompt": "Create `~/lessons/mkfs/swapfile`: exactly **32 MiB**, with no holes, set up as a swap area labelled `spare`, with mode `600` and owned by `root`.",
+      "hints": [
+        "`truncate` makes files with holes, which swap can't use. `dd if=/dev/zero … bs=1M count=32` writes every block.",
+        "Set the mode with `chmod`, write the swap header with `mkswap -L`, and hand the file to root with `sudo chown`.",
+        "Run `cd ~/lessons/mkfs && dd if=/dev/zero of=swapfile bs=1M count=32 && chmod 600 swapfile && mkswap -L spare swapfile && sudo chown root:root swapfile`."
+      ],
+      "setup": "exercises/swap-file/setup.sh",
+      "solution": "exercises/swap-file/solution.sh",
+      "check": "exercises/swap-file/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

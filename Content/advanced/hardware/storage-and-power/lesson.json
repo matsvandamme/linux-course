@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "hardware.storage-and-power",
+  "title": "Disks, sensors and power",
+  "level": "advanced",
+  "module": "hardware",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "lsblk(8), util-linux (Ubuntu 24.04 manual page)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/lsblk.8.html"
+    },
+    {
+      "title": "smartctl(8), smartmontools 7.4",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/smartctl.8.html"
+    },
+    {
+      "title": "sensors(1), lm-sensors",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man1/sensors.1.html"
+    },
+    {
+      "title": "Linux kernel documentation — Naming and data format standards for sysfs files (hwmon/sysfs-interface)",
+      "url": "https://www.kernel.org/doc/html/latest/hwmon/sysfs-interface.html"
+    },
+    {
+      "title": "Linux kernel ABI — /sys/class/hwmon (Documentation/ABI/testing/sysfs-class-hwmon): units of tempY_input, inY_input, fanY_input",
+      "url": "https://github.com/torvalds/linux/blob/master/Documentation/ABI/testing/sysfs-class-hwmon"
+    },
+    {
+      "title": "Linux kernel ABI — /sys/class/power_supply (Documentation/ABI/testing/sysfs-class-power)",
+      "url": "https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-class-power"
+    },
+    {
+      "title": "Moby (Docker Engine) default masked paths: /proc/acpi, /sys/firmware (daemon/pkg/oci/defaults.go)",
+      "url": "https://github.com/moby/moby/blob/master/daemon/pkg/oci/defaults.go"
+    },
+    {
+      "title": "dmidecode(8)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/dmidecode.8.html"
+    },
+    {
+      "title": "LPIC-1 Exam 101 objectives, 101.1 (differentiate between the various types of mass storage devices)",
+      "url": "https://www.lpi.org/our-certifications/exam-101-objectives/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "disk-inventory",
+      "title": "Inventory the disks",
+      "prompt": "For every **whole disk with a non-zero size** (leave out partitions, empty devices and RAM disks), write one line into `~/lessons/storage-and-power/disks.txt`: the disk's name, a space, and `ro` if the kernel marks it read-only or `rw` if not. For example: `sdz rw`.",
+      "hints": [
+        "`lsblk -d` lists only whole disks, and it already leaves out RAM disks. The `RO` column is 1 for read-only.",
+        "Choose the columns you need: `lsblk -d -o NAME,SIZE,RO`. Disks of size `0B` don't count.",
+        "`lsblk -d -n -b -o NAME,SIZE,RO | awk '$2 > 0 { print $1, ($3 == 1 ? \"ro\" : \"rw\") }' > ~/lessons/storage-and-power/disks.txt`"
+      ],
+      "setup": "exercises/disk-inventory/setup.sh",
+      "solution": "exercises/disk-inventory/solution.sh",
+      "check": "exercises/disk-inventory/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "battery-report",
+      "title": "A battery report from /sys",
+      "prompt": "Write a script `~/lessons/storage-and-power/battery.sh` that prints one line per **battery** in `/sys/class/power_supply`, in the form `NAME CAPACITY% STATUS` (for example `BAT0 73% Discharging`), and prints exactly `no battery` if there is none. Supplies of other types, such as `Mains` or `USB`, don't count. So that it can be tested against fake laptops, it must take an optional argument: a directory to use **instead of** `/sys` (the default).",
+      "hints": [
+        "Start with `sysfs=${1:-/sys}` and loop over `\"$sysfs\"/class/power_supply/*`. Each supply has a `type` file.",
+        "For supplies whose `type` is `Battery`, read `capacity` and `status`. Keep a flag so you know whether you printed anything.",
+        "Inside the loop: `[ \"$(cat \"$s/type\")\" = Battery ] || continue`, then `echo \"${s##*/} $(cat \"$s/capacity\")% $(cat \"$s/status\")\"`. After the loop, print `no battery` if the flag is still unset. Test with `bash battery.sh`."
+      ],
+      "setup": "exercises/battery-report/setup.sh",
+      "solution": "exercises/battery-report/solution.sh",
+      "check": "exercises/battery-report/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

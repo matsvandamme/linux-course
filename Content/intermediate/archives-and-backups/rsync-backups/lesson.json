@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "archives-and-backups.rsync-backups",
+  "title": "Backups with rsync",
+  "level": "intermediate",
+  "module": "archives-and-backups",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "rsync(1) man page (rsync 3.2.x): -a, trailing slashes, --delete, --dry-run, --itemize-changes, --whole-file, --link-dest", "url": "https://download.samba.org/pub/rsync/rsync.1" },
+    { "title": "rsync(1), Ubuntu 24.04 (rsync 3.2.8 in the course image)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/rsync.1.html" },
+    { "title": "Andrew Tridgell and Paul Mackerras, The rsync algorithm (technical report TR-CS-96-05)", "url": "https://rsync.samba.org/tech_report/" },
+    { "title": "GNU Coreutils manual: du invocation (hard links counted once)", "url": "https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html" },
+    { "title": "LPIC-1 v5.0, objective 104.6 Create and change hard and symbolic links", "url": "https://www.lpi.org/our-certifications/exam-101-objectives/" }
+  ],
+  "exercises": [
+    {
+      "id": "mirror-website",
+      "title": "An exact mirror",
+      "prompt": "Make `~/lessons/rsync-backups/mirror` an exact copy of `~/lessons/rsync-backups/website`: the same files with the same contents and modification times, and **nothing else**. The mirror currently holds last month's version.",
+      "hints": [
+        "`rsync -a` copies contents and keeps timestamps. Put a trailing slash on the source so you copy what's inside `website`, not the folder itself.",
+        "rsync leaves extra files in the destination alone unless you add `--delete`. Run it with `-n` first to see what it would remove.",
+        "Run `cd ~/lessons/rsync-backups` and then `rsync -a --delete website/ mirror/`."
+      ],
+      "setup": "exercises/mirror-website/setup.sh",
+      "solution": "exercises/mirror-website/solution.sh",
+      "check": "exercises/mirror-website/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "link-snapshot",
+      "title": "A snapshot that shares space",
+      "prompt": "`~/lessons/rsync-backups/snapshots/day1` is yesterday's snapshot of `~/lessons/rsync-backups/data`, and since then only `todo.txt` has changed. Create `snapshots/day2` as a complete snapshot of `data`, in which every **unchanged** file is a hard link to its twin in `day1`.",
+      "hints": [
+        "rsync's `--link-dest` option hard-links files that are unchanged compared with an older snapshot.",
+        "A relative `--link-dest` path is relative to the **destination** folder, so from `snapshots/day2` the old snapshot is `../day1`. An absolute path avoids the confusion.",
+        "Run `cd ~/lessons/rsync-backups` and then `rsync -a --link-dest=../day1 data/ snapshots/day2/`."
+      ],
+      "setup": "exercises/link-snapshot/setup.sh",
+      "solution": "exercises/link-snapshot/solution.sh",
+      "check": "exercises/link-snapshot/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

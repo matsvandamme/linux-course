@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "security.firewall",
+  "title": "Firewalls with nftables and ufw",
+  "level": "advanced",
+  "module": "security",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "net-admin", "capabilities": ["NET_ADMIN"] },
+  "sources": [
+    { "title": "nft(8) — address families, chains (type, hook, priority, policy), sets, verdicts, -c, -f, -j (nftables 1.0.9)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/nft.8.html" },
+    { "title": "nftables wiki — Netfilter hooks", "url": "https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks" },
+    { "title": "nftables wiki — Nftables families", "url": "https://wiki.nftables.org/wiki-nftables/index.php/Nftables_families" },
+    { "title": "nftables wiki — Simple ruleset for a server", "url": "https://wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_server" },
+    { "title": "nftables wiki — Sets", "url": "https://wiki.nftables.org/wiki-nftables/index.php/Sets" },
+    { "title": "nftables wiki — Matching connection tracking stateful metainformation", "url": "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation" },
+    { "title": "ufw(8) — enable, default, allow, limit, status, reset", "url": "https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html" },
+    { "title": "Ubuntu Server documentation — Firewalls (ufw)", "url": "https://documentation.ubuntu.com/server/how-to/security/firewalls/" }
+  ],
+  "exercises": [
+    {
+      "id": "default-drop",
+      "title": "Drop by default",
+      "prompt": "Create the table `inet sec_fw` with a base chain on the **input** hook whose policy is **drop**. From `peer`, port 22 on your container must stay reachable and the admin panel on port 8080 must not. Your own connections out (to `peer`, and name lookups) must keep working. The check tests from the peer.",
+      "hints": [
+        "Start with `sudo nft add table inet sec_fw` and a chain `{ type filter hook input priority filter; policy drop; }`.",
+        "Without `iif \"lo\" accept` and `ct state established,related accept`, the replies to your own connections are dropped too.",
+        "Write the table from the lesson into `~/lessons/firewall/sec_fw.nft` and run `sudo nft -f ~/lessons/firewall/sec_fw.nft`. If you need to start again, `sudo nft delete table inet sec_fw`."
+      ],
+      "setup": "exercises/default-drop/setup.sh",
+      "solution": "exercises/default-drop/solution.sh",
+      "check": "exercises/default-drop/check.sh",
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "egress-set",
+      "title": "Block web traffic out",
+      "prompt": "In table `inet sec_fw`, create a named set `web_ports` of type `inet_service` holding **80** and **443**, and a base chain on the **output** hook (policy accept) with a rule that rejects or drops TCP connections to `@web_ports`, with a **counter**. Afterwards `curl http://peer/` must fail while `ssh learner@peer` still works.",
+      "hints": [
+        "`sudo nft add set inet sec_fw web_ports '{ type inet_service; elements = { 80, 443 }; }'` creates the set.",
+        "The chain is like the input one, with `hook output` and `policy accept`.",
+        "Then `sudo nft add rule inet sec_fw output tcp dport @web_ports counter reject with tcp reset`, and try `curl -m 3 http://peer/`."
+      ],
+      "setup": "exercises/egress-set/setup.sh",
+      "solution": "exercises/egress-set/solution.sh",
+      "check": "exercises/egress-set/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "ufw-instead",
+      "title": "The same with ufw",
+      "prompt": "Replace your hand-written firewall with ufw: delete the table `inet sec_fw`, then make ufw deny incoming traffic by default, allow SSH (22/tcp) and enable it. From `peer`, port 22 must be reachable and port 8080 must not.",
+      "hints": [
+        "`sudo nft delete table inet sec_fw` removes your table, sets and chains in one go.",
+        "`sudo ufw default deny incoming` and `sudo ufw allow 22/tcp` set the policy and the exception.",
+        "Finish with `sudo ufw enable` and check with `sudo ufw status verbose`."
+      ],
+      "setup": "exercises/ufw-instead/setup.sh",
+      "solution": "exercises/ufw-instead/solution.sh",
+      "check": "exercises/ufw-instead/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

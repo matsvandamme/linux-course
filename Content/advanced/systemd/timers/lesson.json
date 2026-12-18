@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "systemd.timers",
+  "title": "Scheduling: timers, cron and at",
+  "level": "advanced",
+  "module": "systemd",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "systemd", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "systemd.timer(5): OnCalendar=, OnBootSec= (mapped to OnStartupSec= in containers), Persistent=, AccuracySec=, Unit=", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html" },
+    { "title": "systemd.time(7): calendar events, shorthands and normalised forms", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html" },
+    { "title": "systemd-analyze(1): calendar, --base-time", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html" },
+    { "title": "systemd-run(1): transient timers with --on-active", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-run.html" },
+    { "title": "crontab(5), Ubuntu 24.04: fields, day-of-month/day-of-week rule, % in commands, /etc/cron.d", "url": "https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html" },
+    { "title": "crontab(1), Ubuntu 24.04: -e, -l, -r, editor selection", "url": "https://manpages.ubuntu.com/manpages/noble/man1/crontab.1.html" },
+    { "title": "at(1), Ubuntu 24.04: at, atq, atrm, time specifications", "url": "https://manpages.ubuntu.com/manpages/noble/man1/at.1.html" }
+  ],
+  "exercises": [
+    {
+      "id": "backup-timer",
+      "title": "A nightly timer",
+      "prompt": "`sd-backup.service` archives your notes. Write `/etc/systemd/system/sd-backup.timer` so that it starts that service **every day at 02:30**, catches up on a run missed while the machine was off, and is enabled and active.",
+      "hints": [
+        "A timer needs a `[Timer]` section with `OnCalendar=` and an `[Install]` section with `WantedBy=timers.target`. Named `sd-backup.timer`, it starts `sd-backup.service` automatically.",
+        "Check your expression with `systemd-analyze calendar '*-*-* 02:30'`. Catching up missed runs is `Persistent=true`.",
+        "After writing the file: `sudo systemctl daemon-reload`, then `sudo systemctl enable --now sd-backup.timer`, then `systemctl list-timers sd-backup.timer`."
+      ],
+      "setup": "exercises/backup-timer/setup.sh",
+      "solution": "exercises/backup-timer/solution.sh",
+      "check": "exercises/backup-timer/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "learner-crontab",
+      "title": "A crontab entry",
+      "prompt": "Add a line to **your own** crontab (as `learner`) that runs `/home/learner/lessons/timers/report.sh` at **07:15 every Monday to Friday**.",
+      "hints": [
+        "Run `crontab -e` without `sudo`, so that the job belongs to `learner`.",
+        "The five fields are minute, hour, day of month, month and day of week. Monday to Friday is `1-5`.",
+        "Add the line `15 7 * * 1-5 /home/learner/lessons/timers/report.sh`, save, and check with `crontab -l`."
+      ],
+      "setup": "exercises/learner-crontab/setup.sh",
+      "solution": "exercises/learner-crontab/solution.sh",
+      "check": "exercises/learner-crontab/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "one-off-at",
+      "title": "Just once, tomorrow",
+      "prompt": "Use `at` to run `/home/learner/lessons/timers/report.sh` **once**, **tomorrow at 09:00**, as `learner`.",
+      "hints": [
+        "`at` reads the commands to run from standard input, and takes the time as its argument.",
+        "`at` understands `09:00 tomorrow`. Run it without `sudo` so the job is yours.",
+        "Run `echo /home/learner/lessons/timers/report.sh | at 09:00 tomorrow`, then `atq`."
+      ],
+      "setup": "exercises/one-off-at/setup.sh",
+      "solution": "exercises/one-off-at/solution.sh",
+      "check": "exercises/one-off-at/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

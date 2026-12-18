@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "package-management.beyond-apt",
+  "title": "Software outside apt",
+  "level": "intermediate",
+  "module": "package-management",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "deb(5), Ubuntu 24.04: the binary package format (debian-binary, control.tar, data.tar)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/deb.5.html" },
+    { "title": "dpkg-deb(1), Ubuntu 24.04: --build, --root-owner-group, --info, --contents, --field", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg-deb.1.html" },
+    { "title": "Debian Policy Manual §5.3 and §5.6 — binary package control fields, Package and Description syntax", "url": "https://www.debian.org/doc/debian-policy/ch-controlfields.html" },
+    { "title": "Debian Policy Manual §9.1 — File system hierarchy and /usr/local", "url": "https://www.debian.org/doc/debian-policy/ch-opersys.html" },
+    { "title": "apt-get(8), Ubuntu 24.04: install and --fix-broken", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/apt-get.8.html" },
+    { "title": "dpkg(1), Ubuntu 24.04: --install, --configure and --purge", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html" },
+    { "title": "Ubuntu Server documentation — Package management (dpkg -i does not resolve dependencies)", "url": "https://ubuntu.com/server/docs/how-to/software/package-management/" },
+    { "title": "GNU Make manual — Overriding Variables", "url": "https://www.gnu.org/software/make/manual/html_node/Overriding.html" }
+  ],
+  "exercises": [
+    {
+      "id": "build-a-deb",
+      "title": "Package it yourself",
+      "prompt": "`~/lessons/beyond-apt/pm-greet` holds the files of a package: a script at `usr/bin/pm-greet`. Add a `DEBIAN/control` file for a package named `pm-greet`, version `1.0`, architecture `all`, build it into `~/lessons/beyond-apt/pm-greet.deb` so that its files belong to root, and install it with `apt`.",
+      "hints": [
+        "Create the folder `~/lessons/beyond-apt/pm-greet/DEBIAN` and write `control` in it with `nano`. It needs `Package`, `Version`, `Architecture`, `Maintainer` and `Description`.",
+        "From `~/lessons/beyond-apt`, run `dpkg-deb --root-owner-group --build pm-greet`.",
+        "Install the file by its path: `sudo apt install ./pm-greet.deb`. Then try `pm-greet`."
+      ],
+      "setup": "exercises/build-a-deb/setup.sh",
+      "solution": "exercises/build-a-deb/solution.sh",
+      "check": "exercises/build-a-deb/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "make-install",
+      "title": "From tarball to /usr/local",
+      "prompt": "`~/lessons/beyond-apt/rot13-1.0.tar.gz` contains the source code of a small C program. Unpack it, build it with `make`, and install it with `PREFIX=/usr/local`, so that `/usr/local/bin/rot13` exists.",
+      "hints": [
+        "Unpack with `tar -xzf rot13-1.0.tar.gz` inside `~/lessons/beyond-apt`, then `cd rot13-1.0` and read the `README`.",
+        "Run `make` as yourself to compile it. Installing into `/usr/local` needs root.",
+        "Run `sudo make install PREFIX=/usr/local`, then test it with `echo Uryyb | rot13`."
+      ],
+      "setup": "exercises/make-install/setup.sh",
+      "solution": "exercises/make-install/solution.sh",
+      "check": "exercises/make-install/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

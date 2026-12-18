@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "storage.partitions",
+  "title": "Partitions",
+  "level": "advanced",
+  "module": "storage",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "sfdisk(8), util-linux 2.39 (Ubuntu 24.04): input formats, shortcuts, --dump, --json",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/sfdisk.8.html"
+    },
+    {
+      "title": "fdisk(8), util-linux 2.39 (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/fdisk.8.html"
+    },
+    {
+      "title": "parted(8), GNU parted 3.6 (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/parted.8.html"
+    },
+    {
+      "title": "partx(8), util-linux 2.39",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/partx.8.html"
+    },
+    {
+      "title": "Wikipedia — GUID Partition Table (summarises UEFI 2.11 §5.3: protective MBR, header at LBA 1, 16,384-byte entry array, backup at the end)",
+      "url": "https://en.wikipedia.org/wiki/GUID_Partition_Table"
+    },
+    {
+      "title": "LPIC-1 v5.0, objective 104.1 Create partitions and filesystems",
+      "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.1/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "gpt-layout",
+      "title": "Lay out a GPT disk",
+      "prompt": "Give `~/lessons/partitions/disk.img` (256 MiB) a **GPT** table with three partitions:\n\n1. 64 MiB, type *EFI System*, named `esp`;\n2. 128 MiB, type *Linux filesystem*, named `root`;\n3. the rest of the disk, type *Linux swap*, named `swap`.\n\nEvery partition must start on a 1 MiB boundary.",
+      "hints": [
+        "`sfdisk` reads the layout from standard input. Start the script with `label: gpt`, then one line per partition with `size=`, `type=` and `name=`.",
+        "The shortcuts are `U` for EFI System, `L` for Linux filesystem and `S` for Linux swap. Leave out `size=` on the last line to use the rest of the disk.",
+        "Run `printf 'label: gpt\\nsize=64MiB, type=U, name=esp\\nsize=128MiB, type=L, name=root\\ntype=S, name=swap\\n' | sfdisk ~/lessons/partitions/disk.img`."
+      ],
+      "setup": "exercises/gpt-layout/setup.sh",
+      "solution": "exercises/gpt-layout/solution.sh",
+      "check": "exercises/gpt-layout/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "clone-table",
+      "title": "Back up and restore a table",
+      "prompt": "`~/lessons/partitions/old.img` has an MBR partition table, and `new.img` next to it is a blank disk of the same size. Copy old.img's partition table onto new.img **exactly**: same disk identifier, and every partition with the same start, size, type and boot flag.",
+      "hints": [
+        "Don't recreate the layout by hand. `sfdisk` can dump a table in a format it can read back.",
+        "`sfdisk -d old.img > old-table.txt` saves the table. Feeding that file to `sfdisk` writes it to another disk.",
+        "Run `cd ~/lessons/partitions && sfdisk -d old.img > old-table.txt && sfdisk new.img < old-table.txt`."
+      ],
+      "setup": "exercises/clone-table/setup.sh",
+      "solution": "exercises/clone-table/solution.sh",
+      "check": "exercises/clone-table/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

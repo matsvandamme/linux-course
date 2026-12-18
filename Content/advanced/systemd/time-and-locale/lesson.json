@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "systemd.time-and-locale",
+  "title": "Time, time zones and locales",
+  "level": "advanced",
+  "module": "systemd",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "systemd", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "timedatectl(1): status, show, set-timezone, set-time, set-ntp, set-local-rtc", "url": "https://www.freedesktop.org/software/systemd/man/latest/timedatectl.html" },
+    { "title": "localtime(5): /etc/localtime as a symlink into /usr/share/zoneinfo; TZ override", "url": "https://www.freedesktop.org/software/systemd/man/latest/localtime.html" },
+    { "title": "tzset(3): the TZ variable and the system time zone", "url": "https://man7.org/linux/man-pages/man3/tzset.3.html" },
+    { "title": "locale(7): categories and the LC_ALL, LC_*, LANG lookup order", "url": "https://man7.org/linux/man-pages/man7/locale.7.html" },
+    { "title": "locale(1)", "url": "https://man7.org/linux/man-pages/man1/locale.1.html" },
+    { "title": "locale-gen(8), Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/man8/locale-gen.8.html" },
+    { "title": "update-locale(8), Ubuntu 24.04", "url": "https://manpages.ubuntu.com/manpages/noble/man8/update-locale.8.html" },
+    { "title": "localectl(1): set-locale", "url": "https://www.freedesktop.org/software/systemd/man/latest/localectl.html" },
+    { "title": "Ubuntu Server docs: Synchronize time using timedatectl and timesyncd", "url": "https://documentation.ubuntu.com/server/how-to/networking/timedatectl-and-timesyncd/" },
+    { "title": "Ubuntu Server docs: About time synchronisation", "url": "https://documentation.ubuntu.com/server/explanation/networking/about-time-synchronisation/" }
+  ],
+  "exercises": [
+    {
+      "id": "set-timezone",
+      "title": "Set the time zone",
+      "prompt": "Set the **system** time zone to `Asia/Kolkata`.",
+      "hints": [
+        "`timedatectl list-timezones` lists the valid names; the system setting needs root.",
+        "`TZ=` only affects one process. The system zone is the `/etc/localtime` symlink, which `timedatectl` manages for you.",
+        "Run `sudo timedatectl set-timezone Asia/Kolkata`, then `timedatectl`."
+      ],
+      "setup": "exercises/set-timezone/setup.sh",
+      "solution": "exercises/set-timezone/solution.sh",
+      "check": "exercises/set-timezone/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "generate-locale",
+      "title": "Generate a locale",
+      "prompt": "Make the German (Germany) UTF-8 locale, `de_DE.UTF-8`, available on this system.",
+      "hints": [
+        "`locale -a` lists the locales that are compiled and ready to use.",
+        "Locales are selected in `/etc/locale.gen` and compiled with `locale-gen`. Ubuntu's `locale-gen` also takes the locale's name directly.",
+        "Run `sudo locale-gen de_DE.UTF-8`, then `locale -a`."
+      ],
+      "setup": "exercises/generate-locale/setup.sh",
+      "solution": "exercises/generate-locale/solution.sh",
+      "check": "exercises/generate-locale/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "system-locale",
+      "title": "The system's default locale",
+      "prompt": "Make British English, `en_GB.UTF-8`, the system's default locale (`LANG`) for new logins. The locale must actually be available.",
+      "hints": [
+        "The system default lives in `/etc/default/locale`. A locale has to be generated before it can be used.",
+        "Generate it with `sudo locale-gen en_GB.UTF-8`, then set it with `update-locale` or `localectl set-locale`.",
+        "Run `sudo locale-gen en_GB.UTF-8` and `sudo update-locale LANG=en_GB.UTF-8`, then `cat /etc/default/locale`."
+      ],
+      "setup": "exercises/system-locale/setup.sh",
+      "solution": "exercises/system-locale/solution.sh",
+      "check": "exercises/system-locale/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

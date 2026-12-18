@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "logs.syslog",
+  "title": "Log files and syslog",
+  "level": "advanced",
+  "module": "logs",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "RFC 5424, The Syslog Protocol — §6.2.1 PRI: facility and severity tables", "url": "https://datatracker.ietf.org/doc/html/rfc5424#section-6.2.1" },
+    { "title": "rsyslog.conf(5), Ubuntu 24.04 — selectors, actions, sync and the minus sign", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/rsyslog.conf.5.html" },
+    { "title": "rsyslogd(8), Ubuntu 24.04 — options (-N) and signals (HUP closes files)", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/rsyslogd.8.html" },
+    { "title": "logger(1), util-linux, Ubuntu 24.04 — -p, -t, -i, -s; facilities and levels", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/logger.1.html" },
+    { "title": "rsyslog documentation — message properties (syslogfacility-text, syslogseverity-text, syslogtag, msg)", "url": "https://docs.rsyslog.com/doc/configuration/properties.html" },
+    { "title": "rsyslog documentation — sysklogd format and its extensions", "url": "https://docs.rsyslog.com/doc/configuration/sysklogd_format.html" },
+    { "title": "Ubuntu 24.04 rsyslog package files: /etc/rsyslog.conf, /etc/rsyslog.d/50-default.conf (read in the course container)", "url": "https://packages.ubuntu.com/noble/rsyslog" }
+  ],
+  "exercises": [
+    {
+      "id": "log-a-warning",
+      "title": "Log with a facility and severity",
+      "prompt": "Use `logger` to send the message `Disk almost full on /backup` to the system log with facility `local0`, severity `warning` and the tag `backup`.",
+      "hints": [
+        "`logger -p` takes a `facility.severity` pair, and `-t` sets the tag.",
+        "Without `-p`, logger uses `user.notice`. Look at `/var/log/logs-course-priorities.log` to see what arrived.",
+        "Run `logger -t backup -p local0.warning 'Disk almost full on /backup'`."
+      ],
+      "setup": "exercises/log-a-warning/setup.sh",
+      "solution": "exercises/log-a-warning/solution.sh",
+      "check": "exercises/log-a-warning/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "route-local5",
+      "title": "Route a facility to its own file",
+      "prompt": "Create the drop-in `/etc/rsyslog.d/60-logs-local5.conf` so that messages with facility `local5` and severity `warning` **or more severe** are written to `/var/log/logs-local5.log`, and less severe `local5` messages are not. Then make `rsyslogd` load it. The check sends its own test messages.",
+      "hints": [
+        "One line is enough: a selector, whitespace, then the file's absolute path.",
+        "A selector like `local5.warning` already includes everything more severe. Validate with `sudo rsyslogd -N1`.",
+        "Write `local5.warning /var/log/logs-local5.log` to the file with `sudo tee`, then restart rsyslogd: `sudo pkill -x rsyslogd`, wait until `pgrep -x rsyslogd` prints nothing, and run `sudo rsyslogd`."
+      ],
+      "setup": "exercises/route-local5/setup.sh",
+      "solution": "exercises/route-local5/solution.sh",
+      "check": "exercises/route-local5/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

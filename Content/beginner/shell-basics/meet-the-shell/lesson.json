@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-basics.meet-the-shell",
+  "title": "Meet the shell",
+  "level": "beginner",
+  "module": "shell-basics",
+  "prerequisites": [],
+  "estimatedMinutes": 10,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Controlling the Prompt; Exit Status", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "Debian/Ubuntu default ~/.bashrc (skel.bashrc, bash 5.2)", "url": "https://sources.debian.org/data/main/b/bash/5.2.37-2/debian/skel.bashrc" },
+    { "title": "bash package in Ubuntu 24.04 (5.2.21)", "url": "https://packages.ubuntu.com/noble/bash" },
+    { "title": "GNU Coreutils manual — touch invocation", "url": "https://www.gnu.org/software/coreutils/manual/coreutils.html" },
+    { "title": "William Shotts, The Linux Command Line, 3rd ed., ch. 1 “What Is the Shell?”", "url": "https://nostarch.com/linux-command-line-3e" }
+  ],
+  "exercises": [
+    {
+      "id": "first-file",
+      "title": "Your first file",
+      "prompt": "Create an empty file called `hello.txt` in your lesson folder, `~/lessons/meet-the-shell`.",
+      "hints": [
+        "`touch` creates an empty file when the name you give it doesn't exist yet.",
+        "Give `touch` the folder and the file name together, joined by a slash.",
+        "Run `touch ~/lessons/meet-the-shell/hello.txt`."
+      ],
+      "setup": "exercises/first-file/setup.sh",
+      "solution": "exercises/first-file/solution.sh",
+      "check": "exercises/first-file/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "name-after-host",
+      "title": "Read a command's answer",
+      "prompt": "Find out this computer's name with `hostname`. Then create an empty file in `~/lessons/meet-the-shell` whose name is exactly that host name.",
+      "hints": [
+        "Run `hostname` on its own first and read what it prints.",
+        "Use `touch` again, with the folder, a slash and the name `hostname` printed.",
+        "Run `touch ~/lessons/meet-the-shell/linuxcourse`."
+      ],
+      "setup": "exercises/name-after-host/setup.sh",
+      "solution": "exercises/name-after-host/solution.sh",
+      "check": "exercises/name-after-host/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-scripting.first-script",
+  "title": "Your first script",
+  "level": "intermediate",
+  "module": "shell-scripting",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Shell Scripts; Command Search and Execution; Exit Status; Bourne Shell Builtins (source, export, hash)", "url": "https://www.gnu.org/software/bash/manual/bash.html" },
+    { "title": "bash(1) for bash 5.2, as installed in the course image (man bash)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "execve(2) — interpreter scripts, the #! line and its length limit", "url": "https://man7.org/linux/man-pages/man2/execve.2.html" },
+    { "title": "exec(3) — execvp() runs /bin/sh when execve() fails with ENOEXEC", "url": "https://man7.org/linux/man-pages/man3/exec.3.html" },
+    { "title": "Ubuntu default ~/.profile (adds ~/bin to PATH), from the bash package's skel files", "url": "https://sources.debian.org/data/main/b/bash/5.2.37-2/debian/skel.profile" }
+  ],
+  "exercises": [
+    {
+      "id": "greet-script",
+      "title": "Write and run a script",
+      "prompt": "Create the script `~/lessons/first-script/greet.sh`. It must start with a bash shebang, be executable, and print exactly `Hello, scripting!` when you run it as `./greet.sh`.",
+      "hints": [
+        "Open the file in an editor such as `nano ~/lessons/first-script/greet.sh`. The first line is the shebang, the second line prints the greeting.",
+        "The script needs two lines: `#!/bin/bash` and an `echo` of the greeting. Then make it executable with `chmod`.",
+        "Write `#!/bin/bash` and `echo \"Hello, scripting!\"` into the file, run `chmod +x ~/lessons/first-script/greet.sh`, then test it with `./greet.sh` from that folder."
+      ],
+      "setup": "exercises/greet-script/setup.sh",
+      "solution": "exercises/greet-script/solution.sh",
+      "check": "exercises/greet-script/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "whereami-command",
+      "title": "Your own command",
+      "prompt": "Create a command called `whereami` (no extension) in `~/bin`. It must be an executable bash script that runs `whoami` and then `pwd`, so that typing `whereami` in any directory prints your user name and that directory. Start a fresh login shell with `exec bash -l` and try it from `/etc`.",
+      "hints": [
+        "Create the folder first with `mkdir -p ~/bin`, then write the script into `~/bin/whereami`.",
+        "The script is three lines: the shebang, `whoami` and `pwd`. Don't forget `chmod +x`.",
+        "Your current shell read `~/.profile` before `~/bin` existed. Run `exec bash -l`, then `cd /etc` and `whereami`. `command -v whereami` should print `/home/learner/bin/whereami`."
+      ],
+      "setup": "exercises/whereami-command/setup.sh",
+      "solution": "exercises/whereami-command/solution.sh",
+      "check": "exercises/whereami-command/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "source-env",
+      "title": "A file to source",
+      "prompt": "Create `~/lessons/first-script/project-env.sh`, a file meant to be **sourced**. When you run `source ~/lessons/first-script/project-env.sh` from any directory, it must export the variable `PROJECT_DIR` set to the full path of `~/lessons/first-script/project`, and change your shell's directory to that folder.",
+      "hints": [
+        "Two lines do the job: an `export` and a `cd`. The file doesn't need the execute bit, and it must not call `exit`.",
+        "Use an absolute path so it works from anywhere. `$HOME` is safer than `~` inside double quotes, where `~` isn't expanded.",
+        "Write `export PROJECT_DIR=\"$HOME/lessons/first-script/project\"` and `cd \"$PROJECT_DIR\"` into the file, then test with `cd /` and `source ~/lessons/first-script/project-env.sh; pwd; printenv PROJECT_DIR`."
+      ],
+      "setup": "exercises/source-env/setup.sh",
+      "solution": "exercises/source-env/solution.sh",
+      "check": "exercises/source-env/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

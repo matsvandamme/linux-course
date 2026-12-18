@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "shell-environment.prompt-and-readline",
+  "title": "Prompt and readline",
+  "level": "intermediate",
+  "module": "shell-environment",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Bash Reference Manual — Controlling the Prompt; Shell Parameter Expansion (${parameter@P}); Bash Builtins (bind)", "url": "https://tiswww.case.edu/php/chet/bash/bashref.html" },
+    { "title": "GNU Readline User Interface — Readline Init File, Init File Syntax, Conditional Init Constructs", "url": "https://tiswww.case.edu/php/chet/readline/rluserman.html" },
+    { "title": "bash(1), Ubuntu 24.04 — PROMPTING, READLINE (Readline Initialization, Variables, Conditional Constructs), bind", "url": "https://manpages.ubuntu.com/manpages/noble/man1/bash.1.html" },
+    { "title": "Debian/Ubuntu default ~/.bashrc (skel.bashrc): the coloured PS1 and the xterm title", "url": "https://sources.debian.org/data/main/b/bash/5.2.37-2/debian/skel.bashrc" },
+    { "title": "ECMA-48, Control Functions for Coded Character Sets — SGR (Select Graphic Rendition)", "url": "https://ecma-international.org/publications-and-standards/standards/ecma-48/" }
+  ],
+  "exercises": [
+    {
+      "id": "custom-prompt",
+      "title": "Your own prompt",
+      "prompt": "Give every new shell a prompt of your own, set in `~/.bashrc`. It must show your user name **in colour**, show only the **last part** of the current directory (`doc` rather than `/usr/share/doc`), and end with `\\$` and a space. Wrap every colour code in `\\[` and `\\]`.",
+      "hints": [
+        "Try candidates at the prompt first: assign `PS1` and the next prompt shows the result. `\\W` is the last part of the directory, and `\\u` your user name.",
+        "A colour is `\\[\\e[1;32m\\]` before the text and `\\[\\e[0m\\]` after it. Use single quotes around the whole value.",
+        "Add `PS1='\\[\\e[1;32m\\]\\u\\[\\e[0m\\]@\\h:\\W\\$ '` as the last line of `~/.bashrc`, then run `source ~/.bashrc`."
+      ],
+      "setup": "exercises/custom-prompt/setup.sh",
+      "solution": "exercises/custom-prompt/solution.sh",
+      "check": "exercises/custom-prompt/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "inputrc-ignore-case",
+      "title": "Case-insensitive completion",
+      "prompt": "Create `~/.inputrc` so that Tab completion **ignores case** in every new shell, while keeping all the settings from `/etc/inputrc`.",
+      "hints": [
+        "The readline variable is `completion-ignore-case`, and inputrc lines that set variables start with `set`.",
+        "Once `~/.inputrc` exists, readline stops reading `/etc/inputrc`, unless your file includes it.",
+        "Put two lines in `~/.inputrc`: `$include /etc/inputrc` and `set completion-ignore-case on`. Then press Control-X Control-R, or open a new shell."
+      ],
+      "setup": "exercises/inputrc-ignore-case/setup.sh",
+      "solution": "exercises/inputrc-ignore-case/solution.sh",
+      "check": "exercises/inputrc-ignore-case/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "performance.method",
+  "title": "A method for performance work",
+  "level": "expert",
+  "module": "performance",
+  "prerequisites": ["processes.monitoring"],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "Brendan Gregg, The USE Method", "url": "https://www.brendangregg.com/usemethod.html" },
+    { "title": "Brendan Gregg, USE Method: Linux Performance Checklist", "url": "https://www.brendangregg.com/USEmethod/use-linux.html" },
+    { "title": "Brendan Gregg, Linux Load Averages: Solving the Mystery", "url": "https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html" },
+    { "title": "proc_loadavg(5) — /proc/loadavg", "url": "https://man7.org/linux/man-pages/man5/proc_loadavg.5.html" },
+    { "title": "proc_stat(5) — /proc/stat, the cpu line", "url": "https://man7.org/linux/man-pages/man5/proc_stat.5.html" },
+    { "title": "Kernel documentation: The /proc filesystem (/proc/stat, iowait caveats)", "url": "https://www.kernel.org/doc/html/latest/filesystems/proc.html" },
+    { "title": "Linux kernel source: kernel/sched/cputime.c, account_guest_time()", "url": "https://github.com/torvalds/linux/blob/master/kernel/sched/cputime.c" },
+    { "title": "top(1) — procps-ng", "url": "https://man7.org/linux/man-pages/man1/top.1.html" },
+    { "title": "vmstat(8) — procps-ng", "url": "https://man7.org/linux/man-pages/man8/vmstat.8.html" },
+    { "title": "mpstat(1) — sysstat", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/mpstat.1.html" },
+    { "title": "pidstat(1) — sysstat", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/pidstat.1.html" },
+    { "title": "Kernel documentation: PSI, Pressure Stall Information", "url": "https://www.kernel.org/doc/html/latest/accounting/psi.html" },
+    { "title": "Kernel documentation: Control Group v2 (cpu.max, cpu.stat)", "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html" }
+  ],
+  "exercises": [
+    {
+      "id": "read-proc-stat",
+      "title": "Do the arithmetic",
+      "prompt": "`~/lessons/method/stat-before.txt` and `stat-after.txt` are two snapshots of `/proc/stat`, taken five seconds apart. Using only the aggregate line labelled `cpu` (not `cpu0`, `cpu1`...), work out what percentage of the interval was **busy** (everything except `idle` and `iowait`), what percentage was **iowait**, and what percentage was **steal**. Write whole percentages to `~/lessons/method/answer.txt` like this:\n\n```text\nbusy=40\niowait=10\nsteal=5\n```",
+      "hints": [
+        "Subtract each field of the *before* line from the same field of the *after* line. The columns after `cpu` are: user, nice, system, idle, iowait, irq, softirq, steal, guest, guest_nice.",
+        "The total is the sum of the first eight differences. Guest time is already counted inside user, so leave guest and guest_nice out. busy is 100 minus the idle and iowait shares.",
+        "`awk` can do it: store `$2..$9` of the `cpu` line of each file, subtract, and print `100 * delta / total` for each field you need."
+      ],
+      "setup": "exercises/read-proc-stat/setup.sh",
+      "solution": "exercises/read-proc-stat/solution.sh",
+      "check": "exercises/read-proc-stat/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "find-the-hogs",
+      "title": "Find the hogs",
+      "prompt": "Three processes named `pf-worker` are running in your container, started as `pf-worker 1`, `pf-worker 2` and `pf-worker 3`. One burns **CPU**, one hammers the **disk** with synchronous writes, and one does nothing (**idle**). They are shuffled each time. Find the PID of each and write them to `~/lessons/method/report.txt`, one per line:\n\n```text\ncpu: 4321\nio: 4322\nidle: 4323\n```",
+      "hints": [
+        "`pgrep -a pf-worker` lists them with their PIDs. Then watch them for a few seconds with `top -b -n 2 -d 3 -u learner` or `pidstat 1 3 -C pf-worker`.",
+        "The CPU hog stands out in `%CPU`. For the other two, `pidstat -d 1 3 -C pf-worker` shows `kB_wr/s`: one writes steadily, one writes nothing.",
+        "In `top -b -n 2`, only the second frame covers a real interval; the first is an average since each process started. The worker that is neither a CPU nor a disk user is the idle one."
+      ],
+      "setup": "exercises/find-the-hogs/setup.sh",
+      "solution": "exercises/find-the-hogs/solution.sh",
+      "check": "exercises/find-the-hogs/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

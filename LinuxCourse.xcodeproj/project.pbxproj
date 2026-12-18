@@ -1,0 +1,335 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D2C94EED303547A08A3831A3 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 381DAFDC57EB3A84D9AA227C /* DesignSystem */; };
+		E9C7860B6E67C974A4FC7E0B /* CourseKit in Frameworks */ = {isa = PBXBuildFile; productRef = C2B68F815B22B5D21C685AB2 /* CourseKit */; };
+		8318CE06E6D142ED8DD69BD8 /* ContainerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 77F800DD5D03916DFB828CBA /* ContainerKit */; };
+		B54AA8AF7D836A2C429E1920 /* ProgressKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3244AC52285974447EB2D48E /* ProgressKit */; };
+		34BEE126CCE41663205CD0B5 /* SwiftTerm in Frameworks */ = {isa = PBXBuildFile; productRef = 832343E76255268F6E09DA97 /* SwiftTerm */; };
+		5FE8FFE07138D6CE365A39E7 /* Content in Resources */ = {isa = PBXBuildFile; fileRef = 0A48711F7E6F8DCFBB3E04BE /* Content */; };
+		8351A83988EFF7E688C398ED /* Docker in Resources */ = {isa = PBXBuildFile; fileRef = 346BB1D9B5A9D0240DBD6567 /* Docker */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		5718BA8B2965F0F686C8E55B /* Linux Course.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Linux Course.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A48711F7E6F8DCFBB3E04BE /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Content; sourceTree = "<group>"; };
+		346BB1D9B5A9D0240DBD6567 /* Docker */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Docker; sourceTree = "<group>"; };
+		65E1F59DD65FDFE3EB128D0A /* LinuxCourseKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = LinuxCourseKit; path = Packages/LinuxCourseKit; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1DF401F405384E02A0BF02D3 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7B8633C7EB6F5CB13673C25D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2C94EED303547A08A3831A3 /* DesignSystem in Frameworks */,
+				E9C7860B6E67C974A4FC7E0B /* CourseKit in Frameworks */,
+				8318CE06E6D142ED8DD69BD8 /* ContainerKit in Frameworks */,
+				B54AA8AF7D836A2C429E1920 /* ProgressKit in Frameworks */,
+				34BEE126CCE41663205CD0B5 /* SwiftTerm in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6CFC827E67DCAE34C72B9CED = {
+			isa = PBXGroup;
+			children = (
+				1DF401F405384E02A0BF02D3 /* App */,
+				0A48711F7E6F8DCFBB3E04BE /* Content */,
+				346BB1D9B5A9D0240DBD6567 /* Docker */,
+				65E1F59DD65FDFE3EB128D0A /* LinuxCourseKit */,
+				021F2B7F3E0C61452C987484 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		021F2B7F3E0C61452C987484 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5718BA8B2965F0F686C8E55B /* Linux Course.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0E8A3AD980EC179856012B7E /* LinuxCourse */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3C9DA08C816717865E481C9C /* Build configuration list for PBXNativeTarget "LinuxCourse" */;
+			buildPhases = (
+				E4F78730D65EE9F55E2BAC2F /* Sources */,
+				7B8633C7EB6F5CB13673C25D /* Frameworks */,
+				C52ABA055DA4D0050382EB56 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				1DF401F405384E02A0BF02D3 /* App */,
+			);
+			name = LinuxCourse;
+			packageProductDependencies = (
+				381DAFDC57EB3A84D9AA227C /* DesignSystem */,
+				C2B68F815B22B5D21C685AB2 /* CourseKit */,
+				77F800DD5D03916DFB828CBA /* ContainerKit */,
+				3244AC52285974447EB2D48E /* ProgressKit */,
+				832343E76255268F6E09DA97 /* SwiftTerm */,
+			);
+			productName = LinuxCourse;
+			productReference = 5718BA8B2965F0F686C8E55B /* Linux Course.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					0E8A3AD980EC179856012B7E = {
+						CreatedOnToolsVersion = 26.0;
+					};
+				};
+			};
+			buildConfigurationList = 66835D9C56A8D0217210E4B9 /* Build configuration list for PBXProject "LinuxCourse" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 6CFC827E67DCAE34C72B9CED;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F74178906B95C9AD3C04A57A /* XCLocalSwiftPackageReference "Packages/LinuxCourseKit" */,
+				796A2D252EB8D66DEF0A958F /* XCRemoteSwiftPackageReference "SwiftTerm" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 021F2B7F3E0C61452C987484 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0E8A3AD980EC179856012B7E /* LinuxCourse */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C52ABA055DA4D0050382EB56 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5FE8FFE07138D6CE365A39E7 /* Content in Resources */,
+				8351A83988EFF7E688C398ED /* Docker in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E4F78730D65EE9F55E2BAC2F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		5E8ACABCCBE1DB5D311988C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F84FD35CA8548076F2B51EDF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+			};
+			name = Release;
+		};
+		96F032C02E8A3FC1B0365FA6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Linux Course";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.linuxcourse.LinuxCourse;
+				PRODUCT_NAME = "Linux Course";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+			};
+			name = Debug;
+		};
+		5BDD486E465E20A146951F86 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Linux Course";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.linuxcourse.LinuxCourse;
+				PRODUCT_NAME = "Linux Course";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		66835D9C56A8D0217210E4B9 /* Build configuration list for PBXProject "LinuxCourse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E8ACABCCBE1DB5D311988C9 /* Debug */,
+				F84FD35CA8548076F2B51EDF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3C9DA08C816717865E481C9C /* Build configuration list for PBXNativeTarget "LinuxCourse" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96F032C02E8A3FC1B0365FA6 /* Debug */,
+				5BDD486E465E20A146951F86 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F74178906B95C9AD3C04A57A /* XCLocalSwiftPackageReference "Packages/LinuxCourseKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LinuxCourseKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		796A2D252EB8D66DEF0A958F /* XCRemoteSwiftPackageReference "SwiftTerm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/migueldeicaza/SwiftTerm";
+			requirement = {
+				kind = exactVersion;
+				version = 1.99.6;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		381DAFDC57EB3A84D9AA227C /* DesignSystem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74178906B95C9AD3C04A57A /* XCLocalSwiftPackageReference "Packages/LinuxCourseKit" */;
+			productName = DesignSystem;
+		};
+		C2B68F815B22B5D21C685AB2 /* CourseKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74178906B95C9AD3C04A57A /* XCLocalSwiftPackageReference "Packages/LinuxCourseKit" */;
+			productName = CourseKit;
+		};
+		77F800DD5D03916DFB828CBA /* ContainerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74178906B95C9AD3C04A57A /* XCLocalSwiftPackageReference "Packages/LinuxCourseKit" */;
+			productName = ContainerKit;
+		};
+		3244AC52285974447EB2D48E /* ProgressKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F74178906B95C9AD3C04A57A /* XCLocalSwiftPackageReference "Packages/LinuxCourseKit" */;
+			productName = ProgressKit;
+		};
+		832343E76255268F6E09DA97 /* SwiftTerm */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 796A2D252EB8D66DEF0A958F /* XCRemoteSwiftPackageReference "SwiftTerm" */;
+			productName = SwiftTerm;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

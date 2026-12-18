@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-networking.traffic-control",
+  "title": "Traffic control",
+  "level": "expert",
+  "module": "advanced-networking",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": {
+    "lab": "net-lab",
+    "capabilities": [
+      "NET_ADMIN",
+      "SYS_ADMIN"
+    ]
+  },
+  "sources": [
+    {
+      "title": "tc(8) — qdiscs, classes, filters, handles, removing a root qdisc",
+      "url": "https://man7.org/linux/man-pages/man8/tc.8.html"
+    },
+    {
+      "title": "tc-netem(8) — network emulator: delay, jitter, loss, duplicate, corrupt, reorder, rate",
+      "url": "https://man7.org/linux/man-pages/man8/tc-netem.8.html"
+    },
+    {
+      "title": "tc-tbf(8) — token bucket filter: rate, burst, latency",
+      "url": "https://man7.org/linux/man-pages/man8/tc-tbf.8.html"
+    },
+    {
+      "title": "tc-htb(8) — hierarchical token bucket",
+      "url": "https://man7.org/linux/man-pages/man8/tc-htb.8.html"
+    },
+    {
+      "title": "ping(8) — iputils: -c, -i, -q and the rtt summary",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/ping.8.html"
+    },
+    {
+      "title": "curl(1) — --write-out variables time_total and speed_download",
+      "url": "https://curl.se/docs/manpage.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "add-delay",
+      "title": "A slow link",
+      "prompt": "Read `~/lessons/traffic-control/add-delay.txt`. It names two namespaces joined by a veth pair and a target round-trip time. Use `netem` so that a ping from the first namespace to the second takes about that long.",
+      "hints": [
+        "`ip netns exec NAMESPACE tc qdisc add dev INTERFACE root netem delay 50ms` adds a fixed delay of 50 ms to everything that leaves INTERFACE.",
+        "A ping crosses the link twice, but only the packets *leaving* an interface with netem are delayed. Put the whole target delay on **one** end.",
+        "Run `sudo ip netns exec FIRST-NAMESPACE tc qdisc add dev an-tda root netem delay TARGETms`, then check with `sudo ip netns exec FIRST-NAMESPACE ping -c3 -q ADDRESS`."
+      ],
+      "setup": "exercises/add-delay/setup.sh",
+      "solution": "exercises/add-delay/solution.sh",
+      "check": "exercises/add-delay/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "add-loss",
+      "title": "A lossy link",
+      "prompt": "Read `~/lessons/traffic-control/add-loss.txt`. It names two namespaces joined by a veth pair and a target packet loss. Use `netem` so that the link loses about that share of the packets.",
+      "hints": [
+        "netem has a `loss` option that takes a percentage, like `loss 10%`.",
+        "Pings in one direction go through the first interface, replies through the other. Put the whole loss on **one** end, so the effective loss equals the target.",
+        "Run `sudo ip netns exec FIRST-NAMESPACE tc qdisc add dev an-tla root netem loss TARGET%`, then try `sudo ip netns exec FIRST-NAMESPACE ping -c 100 -i 0.01 -q ADDRESS`."
+      ],
+      "setup": "exercises/add-loss/setup.sh",
+      "solution": "exercises/add-loss/solution.sh",
+      "check": "exercises/add-loss/check.sh",
+      "timeoutSeconds": 50
+    },
+    {
+      "id": "rate-limit",
+      "title": "A speed limit",
+      "prompt": "Read `~/lessons/traffic-control/rate-limit.txt`. A web server in one namespace serves a 1.5 MB file to a client in another. Limit the download speed to the target in the file with a **token bucket filter** (`tbf`) on the right interface.",
+      "hints": [
+        "A qdisc only shapes the packets that leave its interface. The file's data leaves the **server**.",
+        "`tc qdisc add dev INTERFACE root tbf rate 4mbit burst 32kb latency 400ms` caps an interface at 4 megabit per second. `burst` must be big enough, or packets get dropped.",
+        "Run `sudo ip netns exec SERVER-NAMESPACE tc qdisc add dev an-trs root tbf rate TARGETmbit burst 32kb latency 400ms`, then time `sudo ip netns exec CLIENT-NAMESPACE curl -s -o /dev/null -w '%{speed_download}\\n' http://SERVER-ADDRESS:8000/big.bin` (bytes per second)."
+      ],
+      "setup": "exercises/rate-limit/setup.sh",
+      "solution": "exercises/rate-limit/solution.sh",
+      "check": "exercises/rate-limit/check.sh",
+      "timeoutSeconds": 60
+    }
+  ]
+}

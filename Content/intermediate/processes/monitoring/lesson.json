@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "processes.monitoring",
+  "title": "Watching processes",
+  "level": "intermediate",
+  "module": "processes",
+  "prerequisites": [],
+  "estimatedMinutes": 16,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "top(1), procps-ng 4.0.4 — SUMMARY Display, FIELDS/Columns, INTERACTIVE Commands",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/top.1.html"
+    },
+    {
+      "title": "htop(1), htop 3.3.0 — INTERACTIVE COMMANDS",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/htop.1.html"
+    },
+    {
+      "title": "proc_loadavg(5), Linux man-pages 6.7",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/proc_loadavg.5.html"
+    },
+    {
+      "title": "proc_pid_status(5), proc_pid_cwd(5), proc_pid_fd(5), proc_pid_environ(5), proc_pid_exe(5) — contents and ptrace access checks",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/proc_pid_fd.5.html"
+    },
+    {
+      "title": "lsof(8), lsof 4.95 — options -p, -u, -t, +D and the FD column",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/lsof.8.html"
+    },
+    {
+      "title": "pwdx(1), procps-ng",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/pwdx.1.html"
+    },
+    {
+      "title": "LPIC-1 v5.0, objective 103.5 Create, monitor and kill processes",
+      "url": "https://www.lpi.org/our-certifications/exam-101-objectives/"
+    },
+    {
+      "title": "Docker documentation — Runtime privilege and Linux capabilities (default set keeps KILL; drops SYS_NICE, SYS_RESOURCE, SYS_PTRACE)",
+      "url": "https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "follow-the-wanderer",
+      "title": "Follow the wanderer",
+      "prompt": "A process called `wanderer` is working in one of the many folders under `~/lessons/monitoring/town`. Find out which one from `/proc`, then make that folder your terminal's current directory.",
+      "hints": [
+        "First get the PID: `pgrep wanderer` prints it, or look for it in `ps aux`.",
+        "`/proc/<pid>/cwd` is a symbolic link to the process's working directory. Read it with `ls -l` or `readlink`, or use `pwdx <pid>`.",
+        "Run `cd \"$(readlink /proc/$(pgrep wanderer)/cwd)\"`, then `pwd` to confirm."
+      ],
+      "setup": "exercises/follow-the-wanderer/setup.sh",
+      "solution": "exercises/follow-the-wanderer/solution.sh",
+      "check": "exercises/follow-the-wanderer/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "free-the-file",
+      "title": "Free the file",
+      "prompt": "Three identical `worker` processes are running, and one of them is holding `~/lessons/monitoring/report.csv` open. Find out which one and stop **only that one**, leaving the other two running.",
+      "hints": [
+        "The three workers look the same in `ps`, so ask about the file instead.",
+        "`lsof` followed by a file name lists the processes that have it open. Run it as yourself, not with `sudo`.",
+        "Run `lsof ~/lessons/monitoring/report.csv`, then `kill` the PID it shows."
+      ],
+      "setup": "exercises/free-the-file/setup.sh",
+      "solution": "exercises/free-the-file/solution.sh",
+      "check": "exercises/free-the-file/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

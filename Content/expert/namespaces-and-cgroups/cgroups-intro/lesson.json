@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "namespaces-and-cgroups.cgroups-intro",
+  "title": "cgroup v2 hierarchy",
+  "level": "expert",
+  "module": "namespaces-and-cgroups",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "limits",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "Linux kernel documentation: Control Group v2 (admin-guide/cgroup-v2.rst)",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html"
+    },
+    {
+      "title": "cgroups(7)",
+      "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html"
+    },
+    {
+      "title": "cgroup_namespaces(7)",
+      "url": "https://man7.org/linux/man-pages/man7/cgroup_namespaces.7.html"
+    },
+    {
+      "title": "Docker docs: Resource constraints (--memory, --memory-swap, --cpus, --cpu-shares)",
+      "url": "https://docs.docker.com/engine/containers/resource_constraints/"
+    },
+    {
+      "title": "Docker docs: docker container run (--pids-limit, --cgroupns, --device-read-bps)",
+      "url": "https://docs.docker.com/reference/cli/docker/container/run/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "decode-cpu-max",
+      "title": "Decode a cpu.max",
+      "prompt": "The file `~/lessons/cgroups-intro/sample-cpu-max.txt` holds the `cpu.max` of some other cgroup: a quota and a period, in microseconds. Work out what share of **one CPU** that cgroup may use at most, and write the percentage into `~/lessons/cgroups-intro/percent.txt` (for example `25` or `62.5`).",
+      "hints": [
+        "`cpu.max` has the form `$MAX $PERIOD`: the group may run for up to `$MAX` microseconds in every `$PERIOD` microseconds.",
+        "The share of one CPU is `$MAX / $PERIOD`. Multiply by 100 for a percentage.",
+        "`awk '{print $1/$2*100}' ~/lessons/cgroups-intro/sample-cpu-max.txt` does the arithmetic. Redirect it into `percent.txt`."
+      ],
+      "setup": "exercises/decode-cpu-max/setup.sh",
+      "solution": "exercises/decode-cpu-max/solution.sh",
+      "check": "exercises/decode-cpu-max/check.sh",
+      "timeoutSeconds": 20
+    },
+    {
+      "id": "container-limits",
+      "title": "Read your container's limits",
+      "prompt": "Docker translated the container's start options into cgroup files. Read them, and write the limits into `~/lessons/cgroups-intro/limits.txt` as three lines in this form (with the real values):\n\n```text\nmemory-mib=<memory limit in MiB>\npids=<process limit>\ncpus=<CPU limit as a decimal number of CPUs>\n```",
+      "hints": [
+        "The files are in `/sys/fs/cgroup`: `memory.max`, `pids.max` and `cpu.max`.",
+        "`memory.max` is in bytes: divide by 1024 twice to get MiB. `cpu.max` has two numbers, quota and period, and the number of CPUs is quota divided by period.",
+        "`echo $(( $(cat /sys/fs/cgroup/memory.max) / 1024 / 1024 ))` prints the MiB. `awk '{print $1/$2}' /sys/fs/cgroup/cpu.max` prints the CPUs."
+      ],
+      "setup": "exercises/container-limits/setup.sh",
+      "solution": "exercises/container-limits/solution.sh",
+      "check": "exercises/container-limits/check.sh",
+      "timeoutSeconds": 20
+    }
+  ]
+}

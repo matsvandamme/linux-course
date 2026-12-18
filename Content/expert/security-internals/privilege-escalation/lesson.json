@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "security-internals.privilege-escalation",
+  "title": "Privilege escalation pitfalls",
+  "level": "expert",
+  "module": "security-internals",
+  "prerequisites": [],
+  "estimatedMinutes": 26,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    {
+      "title": "execve(2): set-user-ID and set-group-ID bits are ignored on scripts (read inside the course container)",
+      "url": "https://man7.org/linux/man-pages/man2/execve.2.html"
+    },
+    {
+      "title": "sudoers(5): Preventing shell escapes (restrict, intercept, noexec), sudoedit, the limits of the ! operator, wildcards in command arguments, secure_path",
+      "url": "https://www.sudo.ws/docs/man/sudoers.man/"
+    },
+    {
+      "title": "sudo(8): -l, -U and -e (sudoedit)",
+      "url": "https://www.sudo.ws/docs/man/sudo.man/"
+    },
+    {
+      "title": "cron(8), Debian and Ubuntu: /etc/crontab and /etc/cron.d files must be owned by root and not group- or other-writable (read inside the course container)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/cron.8.html"
+    },
+    {
+      "title": "namei(1), util-linux: follow a path and show the owner and mode of every component",
+      "url": "https://man7.org/linux/man-pages/man1/namei.1.html"
+    },
+    {
+      "title": "find(1), GNU findutils: -perm, -xdev, -print0",
+      "url": "https://www.gnu.org/software/findutils/manual/html_mono/find.html"
+    },
+    {
+      "title": "dpkg(1): -S, --search (which package owns a file)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html"
+    },
+    {
+      "title": "GTFOBins: curated list of Unix binaries that can be abused when they have the SUID bit, sudo rights or capabilities (the catalogue defenders check their rules against)",
+      "url": "https://gtfobins.org/"
+    },
+    {
+      "title": "GTFOBins: find (Shell, File read and File write with sudo and SUID)",
+      "url": "https://gtfobins.org/gtfobins/find/"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "weak-files",
+      "title": "Remove the dangerous special bits",
+      "prompt": "Somebody planted three weaknesses in this container: a **setuid-root** program and a **setgid** program that no package owns, and a **world-writable file under `/etc`** that every login shell runs. Find all three and fix them **without deleting the system's own setuid programs** (`sudo`, `su`, `passwd`, `mount`…). Keep the `/etc` file, but make it writable by root only.",
+      "hints": [
+        "`sudo find / -xdev -type f \\( -perm -4000 -o -perm -2000 \\)` lists setuid and setgid files. Ask `dpkg -S <file>` about each: a package owns the legitimate ones.",
+        "`sudo chmod u-s,g-s <file>` removes the setuid and setgid bits. `sudo find /etc -xdev -type f -perm -0002` finds world-writable files under `/etc`.",
+        "The planted files are under `/opt/si-tools` and `/var/lib/si-spool`; remove their special bits with `chmod u-s,g-s`. Fix the `/etc` file with `sudo chmod 644 <file>`."
+      ],
+      "setup": "exercises/weak-files/setup.sh",
+      "solution": "exercises/weak-files/solution.sh",
+      "check": "exercises/weak-files/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "root-script",
+      "title": "Secure what a root cron job runs",
+      "prompt": "`/etc/cron.d/si-rotate` runs a script as root. Something in the **path of that job** can be changed by an ordinary user. Audit the script, what it reads and the directories around it, and make sure that only root can modify any of them. Don't change what the job does, and don't change the cron file.",
+      "hints": [
+        "`cat /etc/cron.d/si-rotate` shows the script. `namei -l <path>` prints the owner and mode of every directory on the way to a file.",
+        "Look at the script, at the file it sources (`source …` inside it) and at their directory. One of them is writable by someone who isn't root, or belongs to someone who isn't root.",
+        "Make all three belong to root with no group or other write: `sudo chown root:root` and `sudo chmod go-w` on `/opt/si-jobs`, `rotate.sh` and `rotate.conf`."
+      ],
+      "setup": "exercises/root-script/setup.sh",
+      "solution": "exercises/root-script/solution.sh",
+      "check": "exercises/root-script/check.sh",
+      "timeoutSeconds": 40
+    },
+    {
+      "id": "weak-sudo",
+      "title": "Harden a sudoers drop-in",
+      "prompt": "`/etc/sudoers.d/si-ops` contains two weaknesses: one rule lets a user start a program that can run other programs as root, and another user's `secure_path` begins with a directory that anybody can write to. Remove or fix both, keep `visudo -c` happy, and keep the legitimate rule that lets `si-ops` run `/usr/local/bin/si-report`.",
+      "hints": [
+        "`sudo -l -U si-dev` and `sudo -l -U si-ops` show what each user may run, and the second shows its `secure_path`. Read the drop-in with `sudo cat /etc/sudoers.d/si-ops`.",
+        "Edit the drop-in only with `sudo visudo -f /etc/sudoers.d/si-ops`. Delete the rule for the shell-capable program. For the path, either remove the directory from `secure_path` or make the directory safe with `chown`/`chmod`.",
+        "`sudo sed -i '/^si-dev /d' /etc/sudoers.d/si-ops` removes the rule, and `sudo chmod 755 /opt/si-bin` closes the directory. Check with `sudo visudo -c`."
+      ],
+      "setup": "exercises/weak-sudo/setup.sh",
+      "solution": "exercises/weak-sudo/solution.sh",
+      "check": "exercises/weak-sudo/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

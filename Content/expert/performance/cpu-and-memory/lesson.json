@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "performance.cpu-and-memory",
+  "title": "CPU and memory",
+  "level": "expert",
+  "module": "performance",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "limits",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "stress-ng(1) — Ubuntu 24.04 manual",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/stress-ng.1.html"
+    },
+    {
+      "title": "vmstat(8) — procps-ng",
+      "url": "https://man7.org/linux/man-pages/man8/vmstat.8.html"
+    },
+    {
+      "title": "mpstat(1) — sysstat",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/mpstat.1.html"
+    },
+    {
+      "title": "pidstat(1) — sysstat",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/pidstat.1.html"
+    },
+    {
+      "title": "free(1) — procps-ng (Ubuntu 24.04)",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/free.1.html"
+    },
+    {
+      "title": "proc_meminfo(5)",
+      "url": "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html"
+    },
+    {
+      "title": "proc_pid_status(5)",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    },
+    {
+      "title": "Linux kernel source: kernel/sched/core.c, __schedule() (nvcsw and nivcsw)",
+      "url": "https://github.com/torvalds/linux/blob/master/kernel/sched/core.c"
+    },
+    {
+      "title": "Kernel documentation: Control Group v2 (cpu.max, cpu.stat, memory.stat, memory.events)",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html"
+    },
+    {
+      "title": "Kernel documentation: PSI, Pressure Stall Information",
+      "url": "https://www.kernel.org/doc/html/latest/accounting/psi.html"
+    },
+    {
+      "title": "Brendan Gregg, USE Method: Linux Performance Checklist",
+      "url": "https://www.brendangregg.com/USEmethod/use-linux.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "who-is-chatty",
+      "title": "Who is chatty?",
+      "prompt": "Three `pf-ticker` processes are running. Each sleeps and wakes in a loop, at a different rate. Find the one that makes the most **voluntary context switches** per second, and write its PID to `~/lessons/cpu-and-memory/chatty.txt`.",
+      "hints": [
+        "`pgrep -a pf-ticker` lists the three processes and their PIDs.",
+        "`pidstat -w 1 3 -C pf-ticker` prints `cswch/s` (voluntary) for each one.",
+        "Without sysstat: `grep voluntary_ctxt_switches /proc/PID/status` for each PID. The counters accumulate, so the ticker that wakes most often is far ahead."
+      ],
+      "setup": "exercises/who-is-chatty/setup.sh",
+      "solution": "exercises/who-is-chatty/solution.sh",
+      "check": "exercises/who-is-chatty/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "throttle-it",
+      "title": "Get throttled",
+      "prompt": "Run `stress-ng --cpu 2 --timeout 10s` and wait for it to finish. Then read the `nr_throttled` value from `/sys/fs/cgroup/cpu.stat` and write that number (nothing else) to `~/lessons/cpu-and-memory/throttled.txt`.",
+      "hints": [
+        "The container may use half a CPU, and you're asking for two. Let `stress-ng` finish before you read the counter.",
+        "`grep nr_throttled /sys/fs/cgroup/cpu.stat` prints the line; you want only the number.",
+        "`awk '$1 == \"nr_throttled\" { print $2 }' /sys/fs/cgroup/cpu.stat > ~/lessons/cpu-and-memory/throttled.txt`"
+      ],
+      "setup": "exercises/throttle-it/setup.sh",
+      "solution": "exercises/throttle-it/solution.sh",
+      "check": "exercises/throttle-it/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "decode-meminfo",
+      "title": "Do what free does",
+      "prompt": "`~/lessons/cpu-and-memory/meminfo.txt` is a snapshot of `/proc/meminfo` (all values in kB). Work out the three numbers that `free -k` would print for it: **used**, **buff/cache** and **swap used**. Write them to `~/lessons/cpu-and-memory/meminfo-answer.txt` like this:\n\n```text\nused=1234567\nbuffcache=765432\nswapused=0\n```",
+      "hints": [
+        "`man free` says what each column is made of.",
+        "`used` is `MemTotal` minus `MemAvailable`. `buff/cache` is `Buffers` plus `Cached` plus `SReclaimable`.",
+        "Swap used is `SwapTotal` minus `SwapFree`. `SwapCached`, `Shmem` and `Dirty` are decoys here."
+      ],
+      "setup": "exercises/decode-meminfo/setup.sh",
+      "solution": "exercises/decode-meminfo/solution.sh",
+      "check": "exercises/decode-meminfo/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

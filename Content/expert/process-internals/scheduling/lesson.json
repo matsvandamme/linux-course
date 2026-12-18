@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "process-internals.scheduling",
+  "title": "Scheduling and CPU affinity",
+  "level": "expert",
+  "module": "process-internals",
+  "prerequisites": [
+    "processes.priorities-and-limits"
+  ],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "sched(7), Linux man-pages 6.7 — policies, nice value (factor 1.25), privileges and resource limits, autogroup",
+      "url": "https://man7.org/linux/man-pages/man7/sched.7.html"
+    },
+    {
+      "title": "Linux kernel documentation — EEVDF Scheduler (transition from CFS began in 6.6; lag, eligibility, virtual deadline)",
+      "url": "https://docs.kernel.org/scheduler/sched-eevdf.html"
+    },
+    {
+      "title": "Linux kernel documentation — CFS Scheduler (ideal multi-tasking CPU, vruntime, rbtree, SCHED_BATCH, SCHED_IDLE)",
+      "url": "https://docs.kernel.org/scheduler/sched-design-CFS.html"
+    },
+    {
+      "title": "LWN: Jonathan Corbet, An EEVDF CPU scheduler for Linux (March 2023)",
+      "url": "https://lwn.net/Articles/925371/"
+    },
+    {
+      "title": "LWN: Jonathan Corbet, Completing the EEVDF scheduler (April 2024)",
+      "url": "https://lwn.net/Articles/969062/"
+    },
+    {
+      "title": "sched_setaffinity(2) — EPERM and CAP_SYS_NICE for other users' processes",
+      "url": "https://man7.org/linux/man-pages/man2/sched_setaffinity.2.html"
+    },
+    {
+      "title": "chrt(1), util-linux — policy options",
+      "url": "https://man7.org/linux/man-pages/man1/chrt.1.html"
+    },
+    {
+      "title": "taskset(1), util-linux",
+      "url": "https://man7.org/linux/man-pages/man1/taskset.1.html"
+    },
+    {
+      "title": "capabilities(7) — CAP_SYS_NICE",
+      "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html"
+    },
+    {
+      "title": "proc_pid_status(5) — Cpus_allowed_list",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "background-policies",
+      "title": "Give the CPU away",
+      "prompt": "`pi-nightjob` is a long-running batch job. Read `~/lessons/scheduling/assignment.txt`, which says which low-priority scheduling policy to put it under, and set exactly that policy on the **running** process. You don't need any special privileges for either policy.",
+      "hints": [
+        "`chrt -p PID` shows a process's current policy; `chrt -p` with a policy option changes it. `pgrep -x pi-nightjob` gives the PID.",
+        "The options are `-b` for SCHED_BATCH and `-i` for SCHED_IDLE, followed by priority 0: `chrt -b -p 0 PID`. Careful with SCHED_IDLE: an ordinary user can't leave it again.",
+        "For SCHED_BATCH run `chrt -b -p 0 $(pgrep -x pi-nightjob)`; for SCHED_IDLE run `chrt -i -p 0 $(pgrep -x pi-nightjob)`."
+      ],
+      "setup": "exercises/background-policies/setup.sh",
+      "solution": "exercises/background-policies/solution.sh",
+      "check": "exercises/background-policies/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "pin-to-cpu-zero",
+      "title": "Pin it to CPU 0",
+      "prompt": "`pi-roamer` is a long-running process that may run on any CPU. Without restarting it, restrict it to **CPU 0 only**.",
+      "hints": [
+        "`taskset -cp PID` prints a process's current CPU list; `pgrep -x pi-roamer` gives the PID.",
+        "Give `taskset -cp` the new list before the PID: `taskset -cp 0 PID`.",
+        "Run `taskset -cp 0 $(pgrep -x pi-roamer)`, then check `grep Cpus_allowed_list /proc/$(pgrep -x pi-roamer)/status`."
+      ],
+      "setup": "exercises/pin-to-cpu-zero/setup.sh",
+      "solution": "exercises/pin-to-cpu-zero/solution.sh",
+      "check": "exercises/pin-to-cpu-zero/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}

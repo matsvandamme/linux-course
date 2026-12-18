@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "security.least-privilege",
+  "title": "Least privilege",
+  "level": "advanced",
+  "module": "security",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "passwd(5) and shadow(5) — account and password fields (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man5/shadow.5.html" },
+    { "title": "userdel(8) — -f, --force (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man8/userdel.8.html" },
+    { "title": "passwd(1) — -S status, -l lock, -d delete (Ubuntu 24.04)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/passwd.1.html" },
+    { "title": "find(1) — -perm mode, -perm -mode, -perm /mode, -xdev", "url": "https://manpages.ubuntu.com/manpages/noble/man1/find.1.html" },
+    { "title": "inode(7) — set-user-ID, set-group-ID and sticky bits", "url": "https://man7.org/linux/man-pages/man7/inode.7.html" },
+    { "title": "sudoers(5) — user specifications, @includedir and file-name rules", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sudoers.5.html" },
+    { "title": "sudo(8) — -l and -U", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sudo.8.html" },
+    { "title": "visudo(8) — -c and -f", "url": "https://manpages.ubuntu.com/manpages/noble/man8/visudo.8.html" },
+    { "title": "pam_unix(8) — the nullok option", "url": "https://manpages.ubuntu.com/manpages/noble/man8/pam_unix.8.html" },
+    { "title": "GTFOBins — find (why setuid or sudo find gives a root shell)", "url": "https://gtfobins.github.io/gtfobins/find/" }
+  ],
+  "exercises": [
+    {
+      "id": "fix-accounts",
+      "title": "Two account backdoors",
+      "prompt": "Audit the accounts. Remove the account other than `root` that has **UID 0**, and **lock** the account whose password field in `/etc/shadow` is **empty**. Keep the ordinary `sec-` accounts.",
+      "hints": [
+        "`awk -F: '$3 == 0' /etc/passwd` and `sudo awk -F: '$2 == \"\"' /etc/shadow` find the two accounts.",
+        "`userdel` refuses the UID 0 account because root's processes share its UID. It has an option to force it.",
+        "Run `sudo userdel -f <impostor>` and `sudo passwd -l <account-without-password>`."
+      ],
+      "setup": "exercises/fix-accounts/setup.sh",
+      "solution": "exercises/fix-accounts/solution.sh",
+      "check": "exercises/fix-accounts/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "risky-files",
+      "title": "A setuid tool and an open directory",
+      "prompt": "Someone left a **setuid-root program** under `/usr/local/bin`. Find it and remove its setuid bit (or delete it). Then make `/srv/sec-dropbox` safe: it may stay writable for everyone, but nobody should be able to delete other people's files in it. Don't touch the setuid programs that Ubuntu ships.",
+      "hints": [
+        "`sudo find / -xdev -perm -4000 -type f` lists setuid files; `dpkg -S` tells you whether a package owns one.",
+        "`chmod u-s` removes the setuid bit. The sticky bit is what `/tmp` uses to protect files from other users.",
+        "Run `sudo chmod u-s /usr/local/bin/<name>` and `sudo chmod +t /srv/sec-dropbox`."
+      ],
+      "setup": "exercises/risky-files/setup.sh",
+      "solution": "exercises/risky-files/solution.sh",
+      "check": "exercises/risky-files/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "drop-sudo-rule",
+      "title": "Retire a sudo rule",
+      "prompt": "`/etc/sudoers.d/sec-team` still gives `sec-intern` full root rights, although the work that needed them is long finished. Remove **that rule only**: `sec-web` must keep its rule, both accounts must keep existing, and the sudoers files must still pass `visudo -c`.",
+      "hints": [
+        "`sudo -l -U sec-intern` shows what the rule grants. Edit the file with `sudo visudo -f /etc/sudoers.d/sec-team`.",
+        "Delete the `sec-intern ALL=…` line (and its comment), save, and let visudo check the syntax.",
+        "Confirm with `sudo -l -U sec-intern`: it should say sec-intern is not allowed to run sudo."
+      ],
+      "setup": "exercises/drop-sudo-rule/setup.sh",
+      "solution": "exercises/drop-sudo-rule/solution.sh",
+      "check": "exercises/drop-sudo-rule/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

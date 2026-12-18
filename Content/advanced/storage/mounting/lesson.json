@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "storage.mounting",
+  "title": "Mounting and fstab",
+  "level": "advanced",
+  "module": "storage",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "sys-admin", "capabilities": ["SYS_ADMIN"] },
+  "sources": [
+    { "title": "mount(8), util-linux 2.39 (Ubuntu 24.04): options, bind mounts, remount,bind,ro, --fstab", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/mount.8.html" },
+    { "title": "fstab(5), util-linux 2.39 (Ubuntu 24.04): the six fields, LABEL=/UUID= and why", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/fstab.5.html" },
+    { "title": "findmnt(8): --verify, --tab-file, --verbose", "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/findmnt.8.html" },
+    { "title": "Linux kernel documentation — Tmpfs (size, nr_inodes, mode, remount)", "url": "https://docs.kernel.org/filesystems/tmpfs.html" },
+    { "title": "mount_namespaces(7): propagation types; systemd remounts mounts as shared", "url": "https://man7.org/linux/man-pages/man7/mount_namespaces.7.html" },
+    { "title": "systemd.mount(5): nofail, x-systemd options, fstab generator", "url": "https://manpages.ubuntu.com/manpages/noble/en/man5/systemd.mount.5.html" },
+    { "title": "lsof(8) and fuser(1): finding what keeps a filesystem busy", "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/fuser.1.html" },
+    { "title": "LPIC-1 v5.0, objective 104.3 Control mounting and unmounting of filesystems", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.3/" }
+  ],
+  "exercises": [
+    {
+      "id": "tmpfs-scratch",
+      "title": "A scratch area in memory",
+      "prompt": "Mount a **tmpfs** at `~/lessons/mounting/scratch` with a size limit of **16 MiB**, and the options `noexec` and `nosuid`.",
+      "hints": [
+        "`mount -t tmpfs` needs a source name (any word), options after `-o`, and the target directory. Mounting needs `sudo`.",
+        "The options go in one comma-separated list: `size=16m,noexec,nosuid`.",
+        "Run `sudo mount -t tmpfs -o size=16m,noexec,nosuid scratch ~/lessons/mounting/scratch`, then check with `findmnt ~/lessons/mounting/scratch`."
+      ],
+      "setup": "exercises/tmpfs-scratch/setup.sh",
+      "solution": "exercises/tmpfs-scratch/solution.sh",
+      "check": "exercises/tmpfs-scratch/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "readonly-bind",
+      "title": "A read-only window",
+      "prompt": "Make the directory `~/lessons/mounting/library` appear at `~/lessons/mounting/readonly` as a **read-only bind mount**. The original `library` directory must stay writable.",
+      "hints": [
+        "`mount --bind SOURCE TARGET` shows one directory at a second place.",
+        "Add `-o ro` to the bind mount, or follow it with `sudo mount -o remount,bind,ro TARGET`.",
+        "Run `sudo mount --bind -o ro ~/lessons/mounting/library ~/lessons/mounting/readonly`."
+      ],
+      "setup": "exercises/readonly-bind/setup.sh",
+      "solution": "exercises/readonly-bind/solution.sh",
+      "check": "exercises/readonly-bind/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "fstab-file",
+      "title": "Write fstab entries",
+      "prompt": "Create `~/lessons/mounting/fstab`, a file in fstab format (nothing needs to be mounted), with two entries:\n\n1. a **tmpfs** on `/home/learner/lessons/mounting/cache`, 32 MiB, with `noexec`, `nosuid` and `nodev`;\n2. a **read-only bind mount** of `/home/learner/lessons/mounting/library` on `/home/learner/lessons/mounting/mirror`.\n\nThe file must pass `findmnt --verify --tab-file ~/lessons/mounting/fstab`.",
+      "hints": [
+        "Each line has six fields: source, mount point, type, options, dump and pass. Use full paths: fstab doesn't understand `~`.",
+        "A tmpfs line can use `tmpfs` (or any name) as its source. A bind line has the source directory first, type `none`, and `bind` among its options. Use `0 0` for the last two fields.",
+        "The lines are `tmpfs /home/learner/lessons/mounting/cache tmpfs size=32m,noexec,nosuid,nodev 0 0` and `/home/learner/lessons/mounting/library /home/learner/lessons/mounting/mirror none bind,ro 0 0`."
+      ],
+      "setup": "exercises/fstab-file/setup.sh",
+      "solution": "exercises/fstab-file/solution.sh",
+      "check": "exercises/fstab-file/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

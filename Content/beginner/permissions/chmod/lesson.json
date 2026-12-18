@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "permissions.chmod",
+  "title": "Changing permissions with chmod",
+  "level": "beginner",
+  "module": "permissions",
+  "prerequisites": [],
+  "estimatedMinutes": 15,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "GNU Coreutils manual — chmod invocation; Symbolic Modes; Numeric Modes; Conditional Executability", "url": "https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html" },
+    { "title": "chmod(1), Ubuntu 24.04 (GNU coreutils 9.4)", "url": "https://manpages.ubuntu.com/manpages/noble/man1/chmod.1.html" },
+    { "title": "chmod(2) — only the owner or a privileged process may change the mode", "url": "https://man7.org/linux/man-pages/man2/chmod.2.html" },
+    { "title": "path_resolution(7) — CAP_DAC_OVERRIDE grants execute only when at least one execute bit is set", "url": "https://man7.org/linux/man-pages/man7/path_resolution.7.html" },
+    { "title": "GNU Bash Reference Manual — Exit Status (126: found but not executable)", "url": "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
+    { "title": "LPIC-1 Learning Materials, 104.5 Manage file permissions and ownership", "url": "https://learning.lpi.org/en/learning-materials/101-500/104/104.5/104.5_01/" }
+  ],
+  "exercises": [
+    {
+      "id": "private-diary",
+      "title": "Lock the diary",
+      "prompt": "`~/lessons/chmod/diary.txt` is currently readable and writable by everyone (`rw-rw-rw-`). Make it private: **you** can read and write it, and nobody else can do anything with it.",
+      "hints": [
+        "The owner needs `r` and `w`, which is 4 + 2. The group and others need nothing, which is 0.",
+        "That's the octal mode `600`. The symbolic way is `u=rw,go=`.",
+        "Run `chmod 600 ~/lessons/chmod/diary.txt`, then check with `stat -c '%a %A' ~/lessons/chmod/diary.txt`."
+      ],
+      "setup": "exercises/private-diary/setup.sh",
+      "solution": "exercises/private-diary/solution.sh",
+      "check": "exercises/private-diary/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "make-it-run",
+      "title": "Make the script runnable",
+      "prompt": "`~/lessons/chmod/hello.sh` is a script, but nobody can run it yet. Change its permissions so that **everyone** can read and run it, and only **you** can change it. Then run it with `./hello.sh` from its folder.",
+      "hints": [
+        "Everyone needs `r` and `x`. Only the owner gets `w` as well.",
+        "In octal that's `7` for the owner (`rwx`) and `5` (`r-x`) for the group and others.",
+        "Run `chmod 755 ~/lessons/chmod/hello.sh`, then `cd ~/lessons/chmod` and `./hello.sh`."
+      ],
+      "setup": "exercises/make-it-run/setup.sh",
+      "solution": "exercises/make-it-run/solution.sh",
+      "check": "exercises/make-it-run/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "tidy-website",
+      "title": "Tidy up a website",
+      "prompt": "The folders and files under `~/lessons/chmod/website` have a messy mix of permissions. Fix the whole tree so that **every directory** (including `website` itself) is `755` and **every file** is `644`.",
+      "hints": [
+        "`chmod -R` works through a whole tree. A single octal number would give directories and files the same bits, though.",
+        "Capital `X` adds execute permission to directories but not to plain files: `u=rwX,go=rX`.",
+        "Run `chmod -R u=rwX,go=rX ~/lessons/chmod/website`, then check with `find ~/lessons/chmod/website -printf '%m %p\\n'`."
+      ],
+      "setup": "exercises/tidy-website/setup.sh",
+      "solution": "exercises/tidy-website/solution.sh",
+      "check": "exercises/tidy-website/check.sh",
+      "timeoutSeconds": 10
+    }
+  ]
+}

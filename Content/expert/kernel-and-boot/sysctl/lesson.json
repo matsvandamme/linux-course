@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "kernel-and-boot.sysctl",
+  "title": "sysctl and /proc/sys",
+  "level": "expert",
+  "module": "kernel-and-boot",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": { "lab": "standard", "capabilities": [] },
+  "sources": [
+    { "title": "sysctl(8) (procps-ng 4.0.4, Ubuntu 24.04) — -n, -N, -a, -r, -w, -p, --system and SYSTEM FILE PRECEDENCE", "url": "https://manpages.ubuntu.com/manpages/noble/man8/sysctl.8.html" },
+    { "title": "sysctl.conf(5) (procps-ng) — file syntax, comments, leading -", "url": "https://manpages.ubuntu.com/manpages/noble/man5/sysctl.conf.5.html" },
+    { "title": "sysctl.d(5), systemd — configuration format, directories and precedence, symlink to /dev/null", "url": "https://www.freedesktop.org/software/systemd/man/latest/sysctl.d.html" },
+    { "title": "Documentation for /proc/sys, Linux kernel documentation — the sysctl directories", "url": "https://docs.kernel.org/admin-guide/sysctl/index.html" },
+    { "title": "ipc_namespaces(7), Linux man-pages — System V IPC and POSIX message queue sysctls", "url": "https://man7.org/linux/man-pages/man7/ipc_namespaces.7.html" },
+    { "title": "network_namespaces(7), Linux man-pages — files under /proc/sys/net", "url": "https://man7.org/linux/man-pages/man7/network_namespaces.7.html" },
+    { "title": "uts_namespaces(7), Linux man-pages — host name and NIS domain name", "url": "https://man7.org/linux/man-pages/man7/uts_namespaces.7.html" },
+    { "title": "docker run reference — --sysctl and the supported namespaced sysctls", "url": "https://docs.docker.com/reference/cli/docker/container/run/" },
+    { "title": "OCI Runtime Specification, Linux container configuration — readonlyPaths, maskedPaths and sysctl", "url": "https://github.com/opencontainers/runtime-spec/blob/main/config-linux.md" }
+  ],
+  "exercises": [
+    {
+      "id": "read-values",
+      "title": "Read three parameters",
+      "prompt": "`~/lessons/sysctl/params.txt` lists three kernel parameters (one of them spelled with slashes). Use `sysctl` to read them and save its output, one `name = value` line per parameter, in `~/lessons/sysctl/values.txt`.",
+      "hints": [
+        "`sysctl` accepts several names at once, and accepts the slash spelling too. Don't use `-n`: you want the names in the output as well.",
+        "`sysctl $(cat ~/lessons/sysctl/params.txt)` prints all three. Redirect that output into the file with `>`.",
+        "Run `sysctl $(cat ~/lessons/sysctl/params.txt) > ~/lessons/sysctl/values.txt`, then `cat` the file to check it."
+      ],
+      "setup": "exercises/read-values/setup.sh",
+      "solution": "exercises/read-values/solution.sh",
+      "check": "exercises/read-values/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "scope-sort",
+      "title": "Namespaced or global?",
+      "prompt": "`~/lessons/sysctl/sort-me.txt` lists six kernel parameters. Three of them are **namespaced** (a container can have its own value); the other three are global. Write the three namespaced ones into `~/lessons/sysctl/namespaced.txt`, one per line.",
+      "hints": [
+        "A parameter is namespaced when it belongs to the UTS, IPC or network namespace. The lesson's table names them.",
+        "Host and domain names, the System V IPC limits (`shm…`, `msg…`, `sem`), `fs.mqueue.*` and everything under `net.` are namespaced. `vm.*`, `kernel.sysrq`, `kernel.panic`, `fs.file-max` and similar are global.",
+        "Copy the matching lines with `grep`, for example `grep -E '^(net\\.|kernel\\.hostname)' sort-me.txt`, and add the other patterns you need."
+      ],
+      "setup": "exercises/scope-sort/setup.sh",
+      "solution": "exercises/scope-sort/solution.sh",
+      "check": "exercises/scope-sort/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "persist-and-win",
+      "title": "Make settings survive a boot",
+      "prompt": "`~/lessons/sysctl/wanted.txt` lists two parameters and the values they must have after the next boot. A vendor file in `/usr/lib/sysctl.d` already sets one of them to something else, and you mustn't edit it. Create a file named `/etc/sysctl.d/NN-kb-local.conf` (pick `NN` yourself) so that both wanted values end up in force when `sysctl --system` applies everything in order.",
+      "hints": [
+        "Find the vendor file: `grep -r vfs_cache_pressure /usr/lib/sysctl.d`. Its two-digit prefix decides where it sorts.",
+        "Files are applied in name order and the last one wins, so your file's name must sort after the vendor's. Writing to `/etc/sysctl.d` needs `sudo`, for example with `sudo tee`.",
+        "Use a high prefix such as 99: `printf 'vm.vfs_cache_pressure = N\\nvm.swappiness = M\\n' | sudo tee /etc/sysctl.d/99-kb-local.conf`, with the values from `wanted.txt`. Check with `sudo sysctl --system 2>/dev/null | grep -A3 kb-local`."
+      ],
+      "setup": "exercises/persist-and-win/setup.sh",
+      "solution": "exercises/persist-and-win/solution.sh",
+      "check": "exercises/persist-and-win/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

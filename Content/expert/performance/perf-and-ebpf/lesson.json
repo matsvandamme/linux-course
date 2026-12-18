@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "performance.perf-and-ebpf",
+  "title": "perf and eBPF",
+  "level": "expert",
+  "module": "performance",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "perf_event_open(2) — event sources, counting vs sampling, call chains",
+      "url": "https://man7.org/linux/man-pages/man2/perf_event_open.2.html"
+    },
+    {
+      "title": "Kernel documentation: Perf events and tool security (perf_event_paranoid, CAP_PERFMON)",
+      "url": "https://www.kernel.org/doc/html/latest/admin-guide/perf-security.html"
+    },
+    {
+      "title": "bpf(2) — the bpf() system call, verifier, EPERM",
+      "url": "https://man7.org/linux/man-pages/man2/bpf.2.html"
+    },
+    {
+      "title": "ebpf.io: What is eBPF? (verifier, JIT, hooks, maps, helpers, bcc, bpftrace)",
+      "url": "https://ebpf.io/what-is-ebpf/"
+    },
+    {
+      "title": "Brendan Gregg, perf Examples",
+      "url": "https://www.brendangregg.com/perf.html"
+    },
+    {
+      "title": "Brendan Gregg, Flame Graphs",
+      "url": "https://www.brendangregg.com/flamegraphs.html"
+    },
+    {
+      "title": "Brendan Gregg, CPU Flame Graphs (the perf recipe)",
+      "url": "https://www.brendangregg.com/FlameGraphs/cpuflamegraphs.html"
+    },
+    {
+      "title": "Linux perf wiki: Tutorial (counting, sampling, perf stat, perf record, perf report)",
+      "url": "https://perfwiki.github.io/main/tutorial/"
+    },
+    {
+      "title": "bpftrace: One-Liner Tutorial",
+      "url": "https://github.com/bpftrace/bpftrace/blob/master/docs/tutorial_one_liners.md"
+    },
+    {
+      "title": "BCC (BPF Compiler Collection): tools such as opensnoop, execsnoop, biolatency, profile",
+      "url": "https://github.com/iovisor/bcc"
+    },
+    {
+      "title": "Docker's default seccomp profile (perf_event_open, bpf and ptrace rules)",
+      "url": "https://github.com/moby/profiles/blob/main/seccomp/default.json"
+    },
+    {
+      "title": "proc_pid_status(5) — the Seccomp field",
+      "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "hot-function",
+      "title": "A profiler by hand",
+      "prompt": "`pf-spin` is running in your container. It has four functions, `parse_input`, `hash_blocks`, `sort_records` and `render_page`, and one of them does most of the work (it changes each time). Take at least 20 samples of where its program counter points, and write the name of the **busiest function** to `~/lessons/perf-and-ebpf/hot.txt`.",
+      "hints": [
+        "`gdb -p PID -batch -ex 'info symbol $pc'` prints the function the process is in right now, then lets it continue. Find the PID with `pgrep -x pf-spin`.",
+        "Put it in a loop and count: `for i in $(seq 25); do gdb -p $PID -batch -ex 'info symbol $pc' 2>/dev/null | grep ' in section'; done | awk '{print $1}' | sort | uniq -c | sort -rn`",
+        "The function at the top of the counted list is the answer: write just its name to `~/lessons/perf-and-ebpf/hot.txt`."
+      ],
+      "setup": "exercises/hot-function/setup.sh",
+      "solution": "exercises/hot-function/solution.sh",
+      "check": "exercises/hot-function/check.sh",
+      "timeoutSeconds": 15
+    },
+    {
+      "id": "blocked-calls",
+      "title": "Which calls are blocked?",
+      "prompt": "Compile and run `~/lessons/perf-and-ebpf/probe.c` (for example `gcc -o ~/probe ~/lessons/perf-and-ebpf/probe.c`). It prints a `run:` id and one line per system call, saying whether the call was `allowed` or `blocked`. Write the run id and the names of the **blocked** calls to `~/lessons/perf-and-ebpf/blocked.txt`, like this (the real names and id come from your run):\n\n```text\nrun: 1a2b3c\nsome_call\nanother_call\n```",
+      "hints": [
+        "`gcc -o ~/probe ~/lessons/perf-and-ebpf/probe.c && ~/probe` prints seven lines: the run id and six calls.",
+        "Write one line `run: ID` and then one line per call that says `blocked`. Don't list the ones that say `allowed`.",
+        "`~/probe | awk '$1 == \"run:\" { print \"run: \" $2 } $2 == \"blocked\" { print $1 }' > ~/lessons/perf-and-ebpf/blocked.txt` does it in one go."
+      ],
+      "setup": "exercises/blocked-calls/setup.sh",
+      "solution": "exercises/blocked-calls/solution.sh",
+      "check": "exercises/blocked-calls/check.sh",
+      "timeoutSeconds": 40
+    }
+  ]
+}

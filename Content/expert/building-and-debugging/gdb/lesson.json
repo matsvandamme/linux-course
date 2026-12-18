@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "building-and-debugging.gdb",
+  "title": "Debugging with gdb",
+  "level": "expert",
+  "module": "building-and-debugging",
+  "prerequisites": [],
+  "estimatedMinutes": 22,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "gdb(1), Ubuntu 24.04 (GDB 15.1, read inside the container): -batch, -q, -ex, -iex, -x, --args",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man1/gdb.1.html"
+    },
+    {
+      "title": "ptrace(2), Ubuntu 24.04: the Yama ptrace_scope values and CAP_SYS_PTRACE",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man2/ptrace.2.html"
+    },
+    {
+      "title": "personality(2), Ubuntu 24.04: ADDR_NO_RANDOMIZE, which gdb uses to disable ASLR",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man2/personality.2.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "inspect-at-breakpoint",
+      "title": "Catch a value in the middle of a run",
+      "prompt": "`~/lessons/gdb/mixer/mixer` (source `mixer.c`, built with `-g`) calls `mix()` nine times. `task.txt` in the same folder names a call number *N*. Without editing the program, use gdb to find the value of `state` that `mix()` receives on call *N*, and the value that call returns. Write them to `~/lessons/gdb/mixer/answer.txt` as two lines: `state: …` and `returns: …`.",
+      "hints": [
+        "Put a breakpoint on `mix`. It stops on every call, so tell gdb to skip the first calls: `ignore 1 COUNT` skips the next COUNT times breakpoint 1 is hit.",
+        "To stop at call N, skip N-1 calls. Then `print state` shows the argument, and `finish` runs until the function returns and prints `Value returned`.",
+        "Run `gdb ./mixer`, then `break mix`, `ignore 1 N-1` (with the number calculated), `run`, `print state`, `finish`. `gdb -batch -ex …` does the same non-interactively."
+      ],
+      "setup": "exercises/inspect-at-breakpoint/setup.sh",
+      "solution": "exercises/inspect-at-breakpoint/solution.sh",
+      "check": "exercises/inspect-at-breakpoint/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "find-the-crash",
+      "title": "Find the crash, then fix it",
+      "prompt": "In `~/lessons/gdb/ledger`, `./ledger orders.txt` crashes with a segmentation fault. Run it under gdb and find which function crashed and which name it was looking up. Write both to `~/lessons/gdb/ledger/diagnosis.txt` as `function: …` and `key: …`. Then fix `ledger.c` so that the program handles that case as its comments describe, no memory errors are left, and the output is right for every input.",
+      "hints": [
+        "`gdb --args ./ledger orders.txt` and `run`. When it stops with `SIGSEGV`, use `bt` to see the function, and `info args` or `print` to see the values it was given.",
+        "A lookup function returns a pointer, and `NULL` when it finds nothing. One caller uses the result without checking. The comment above each function says what an unknown name should do.",
+        "Add the missing `if (r == NULL) return 0;`-style check after the lookup in the function gdb showed (the variable is `r`, `c` or `k`). Rebuild with `gcc -g -O0 -o ledger ledger.c` and run it again."
+      ],
+      "setup": "exercises/find-the-crash/setup.sh",
+      "solution": "exercises/find-the-crash/solution.sh",
+      "check": "exercises/find-the-crash/check.sh",
+      "timeoutSeconds": 120
+    }
+  ]
+}

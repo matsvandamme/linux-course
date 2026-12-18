@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "logs.logrotate",
+  "title": "Log rotation",
+  "level": "advanced",
+  "module": "logs",
+  "prerequisites": [],
+  "estimatedMinutes": 18,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "logrotate(8), logrotate 3.21, Ubuntu 24.04 — options (-d, -f, -s, -v) and configuration directives",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/logrotate.8.html"
+    },
+    {
+      "title": "rsyslogd(8), Ubuntu 24.04 — SIGHUP closes and reopens files",
+      "url": "https://manpages.ubuntu.com/manpages/noble/en/man8/rsyslogd.8.html"
+    },
+    {
+      "title": "nginx documentation — Controlling nginx: USR1 reopens log files",
+      "url": "https://nginx.org/en/docs/control.html"
+    },
+    {
+      "title": "Ubuntu 24.04 package files read in the course container: /etc/logrotate.conf, /etc/logrotate.d/{rsyslog,nginx}, /usr/lib/rsyslog/rsyslog-rotate, logrotate.timer, /etc/cron.daily/logrotate",
+      "url": "https://packages.ubuntu.com/noble/logrotate"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "rotate-app-log",
+      "title": "Rotate an application log",
+      "prompt": "Write `~/lessons/logrotate/app.conf` for the log `/home/learner/lessons/logrotate/app/app.log` (use that absolute path) so that logrotate:\n\n- keeps **3** rotated copies;\n- compresses them, except the newest one;\n- doesn't complain when the log is missing;\n- skips the log when it's empty;\n- creates a new, empty `app.log` with mode `0640` after rotating.\n\nTry it with `logrotate -d`, then force a rotation with your own state file. The check tests your rules on a copy of the log.",
+      "hints": [
+        "Start from a block: the path, then `{`, one directive per line, then `}`. You need `rotate`, `compress`, `delaycompress`, `missingok`, `notifempty` and `create`.",
+        "`create` takes the mode as its first argument. Run `logrotate -d -s ~/lessons/logrotate/state ~/lessons/logrotate/app.conf` to see what logrotate would do.",
+        "Inside the block: `rotate 3`, `compress`, `delaycompress`, `missingok`, `notifempty`, `create 0640`. Then run `logrotate -f -s ~/lessons/logrotate/state ~/lessons/logrotate/app.conf`."
+      ],
+      "setup": "exercises/rotate-app-log/setup.sh",
+      "solution": "exercises/rotate-app-log/solution.sh",
+      "check": "exercises/rotate-app-log/check.sh",
+      "timeoutSeconds": 30
+    },
+    {
+      "id": "busy-writer",
+      "title": "Rotate under a running program",
+      "prompt": "A worker process is writing to `~/lessons/logrotate/worker/worker.log` and keeps the file open the whole time. It can't be told to reopen its log. Write `~/lessons/logrotate/worker.conf` for `/home/learner/lessons/logrotate/worker/worker.log` so that after a rotation the worker's new lines **still land in `worker.log`**. The check forces a rotation and watches where the lines go.",
+      "hints": [
+        "With the default behaviour, logrotate renames the file. The worker's open descriptor follows the renamed file, not the name.",
+        "One directive copies the log and then empties the original in place, so the inode the worker writes to stays `worker.log`.",
+        "Use `copytruncate` (with `rotate 2`, `missingok` and `notifempty` if you like). If you rotated with `create` before, use Reset Lesson to restart the worker first."
+      ],
+      "setup": "exercises/busy-writer/setup.sh",
+      "solution": "exercises/busy-writer/solution.sh",
+      "check": "exercises/busy-writer/check.sh",
+      "timeoutSeconds": 30
+    }
+  ]
+}

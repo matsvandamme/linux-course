@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "id": "beginner",
+      "modules": [
+        {
+          "id": "shell-basics",
+          "title": "Shell basics",
+          "symbol": "terminal",
+          "summary": "Meet the shell, read commands, get help and move around.",
+          "lessons": [
+            "meet-the-shell",
+            "command-anatomy",
+            "getting-help",
+            "navigation",
+            "working-faster"
+          ]
+        },
+        {
+          "id": "system-tour",
+          "title": "Getting to know your system",
+          "symbol": "info.circle",
+          "summary": "Which Linux is this, who is logged in, and what hardware and resources does it have?",
+          "lessons": [
+            "os-and-kernel",
+            "users-and-uptime",
+            "resources",
+            "proc-and-sys"
+          ]
+        },
+        {
+          "id": "filesystem",
+          "title": "The filesystem",
+          "symbol": "folder",
+          "summary": "The directory tree, listing, managing files, links and finding things.",
+          "lessons": [
+            "hierarchy",
+            "listing",
+            "manipulating-files",
+            "links",
+            "finding-files"
+          ]
+        },
+        {
+          "id": "files-and-text",
+          "title": "Files and text",
+          "symbol": "doc.text",
+          "summary": "Read, edit, search, slice and compare text files.",
+          "lessons": [
+            "reading-files",
+            "editing",
+            "vim-essentials",
+            "grep",
+            "text-tools",
+            "comparing-files"
+          ]
+        },
+        {
+          "id": "permissions",
+          "title": "Permissions",
+          "symbol": "lock",
+          "summary": "Owners, groups, permission bits, chmod, sudo and special bits.",
+          "lessons": [
+            "ownership",
+            "permission-bits",
+            "chmod",
+            "chown-and-sudo",
+            "special-bits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "modules": [
+        {
+          "id": "processes",
+          "title": "Processes",
+          "symbol": "cpu",
+          "summary": "PIDs, monitoring, signals, job control, priorities and limits.",
+          "lessons": [
+            "what-is-a-process",
+            "monitoring",
+            "signals",
+            "job-control",
+            "priorities-and-limits"
+          ]
+        },
+        {
+          "id": "pipes-and-redirection",
+          "title": "Pipes and redirection",
+          "symbol": "arrow.triangle.branch",
+          "summary": "Streams, pipelines, substitution, here-docs and command lists.",
+          "lessons": [
+            "streams",
+            "pipes",
+            "substitution-and-xargs",
+            "heredocs",
+            "command-lists"
+          ]
+        },
+        {
+          "id": "text-processing",
+          "title": "Regular expressions and text processing",
+          "symbol": "textformat",
+          "summary": "Regular expressions, sed, awk and tools for structured data.",
+          "lessons": [
+            "regex-basics",
+            "extended-regex",
+            "sed",
+            "awk",
+            "structured-data"
+          ]
+        },
+        {
+          "id": "archives-and-backups",
+          "title": "Archives, compression and backups",
+          "symbol": "archivebox",
+          "summary": "tar, compression, rsync backups and disk images.",
+          "lessons": [
+            "tar",
+            "compression",
+            "rsync-backups",
+            "disk-images"
+          ]
+        },
+        {
+          "id": "package-management",
+          "title": "Package management",
+          "symbol": "shippingbox",
+          "summary": "apt, dpkg, repositories, software outside apt and shared libraries.",
+          "lessons": [
+            "apt-basics",
+            "dpkg-queries",
+            "repositories",
+            "beyond-apt",
+            "shared-libraries"
+          ]
+        },
+        {
+          "id": "users-and-groups",
+          "title": "Users and groups",
+          "symbol": "person.2",
+          "summary": "Account databases, users, groups, sudo, su, password policy and ACLs.",
+          "lessons": [
+            "account-files",
+            "managing-users",
+            "managing-groups",
+            "sudoers",
+            "switching-users",
+            "password-policy",
+            "acls"
+          ]
+        },
+        {
+          "id": "shell-environment",
+          "title": "Shell environment",
+          "symbol": "slider.horizontal.3",
+          "summary": "Variables, startup files, aliases, functions, prompts and tmux.",
+          "lessons": [
+            "environment-variables",
+            "startup-files",
+            "aliases-and-functions",
+            "prompt-and-readline",
+            "tmux"
+          ]
+        },
+        {
+          "id": "shell-scripting",
+          "title": "Shell scripting",
+          "symbol": "scroll",
+          "summary": "Scripts, expansion, conditions, loops, functions and robust scripts.",
+          "lessons": [
+            "first-script",
+            "expansion",
+            "conditions",
+            "loops",
+            "functions",
+            "robust-scripts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "modules": [
+        {
+          "id": "systemd",
+          "title": "systemd and services",
+          "symbol": "gearshape.2",
+          "summary": "Units, services, timers, targets, time and locales.",
+          "lessons": [
+            "units",
+            "managing-services",
+            "writing-units",
+            "timers",
+            "targets",
+            "time-and-locale"
+          ]
+        },
+        {
+          "id": "logs",
+          "title": "Logs",
+          "symbol": "list.bullet.rectangle",
+          "summary": "syslog, the journal, rotation and log analysis.",
+          "lessons": [
+            "syslog",
+            "journalctl",
+            "logrotate",
+            "analysis"
+          ]
+        },
+        {
+          "id": "hardware",
+          "title": "Linux and hardware",
+          "symbol": "memorychip",
+          "summary": "How the kernel talks to devices: buses, device files, sysfs, interrupts, udev, drivers and firmware.",
+          "lessons": [
+            "how-hardware-talks",
+            "device-files",
+            "sysfs",
+            "interrupts-and-dma",
+            "udev",
+            "drivers-and-modules",
+            "storage-and-power"
+          ]
+        },
+        {
+          "id": "storage",
+          "title": "Storage",
+          "symbol": "externaldrive",
+          "summary": "Disks, usage, partitions, filesystems, mounting and internals.",
+          "lessons": [
+            "overview",
+            "disk-usage",
+            "partitions",
+            "mkfs",
+            "mounting",
+            "filesystem-internals"
+          ]
+        },
+        {
+          "id": "networking-fundamentals",
+          "title": "Networking fundamentals",
+          "symbol": "network",
+          "summary": "IP addressing, interfaces, routes, DNS, sockets and configuration.",
+          "lessons": [
+            "ip-addressing",
+            "addresses-and-routes",
+            "dns",
+            "sockets",
+            "network-configuration"
+          ]
+        },
+        {
+          "id": "network-tools",
+          "title": "Network tools and troubleshooting",
+          "symbol": "antenna.radiowaves.left.and.right",
+          "summary": "curl, SSH, file transfer, troubleshooting and packet capture.",
+          "lessons": [
+            "http",
+            "ssh",
+            "file-transfer",
+            "troubleshooting",
+            "packet-capture"
+          ]
+        },
+        {
+          "id": "network-services",
+          "title": "Network services",
+          "symbol": "server.rack",
+          "summary": "Web server, reverse proxy, DNS server, TLS certificates and mail.",
+          "lessons": [
+            "web-server",
+            "reverse-proxy",
+            "dns-server",
+            "tls-certificates",
+            "mail"
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Security hardening",
+          "symbol": "lock.shield",
+          "summary": "Least privilege, SSH, firewalls, integrity, auditing and updates.",
+          "lessons": [
+            "least-privilege",
+            "ssh-hardening",
+            "firewall",
+            "integrity",
+            "auditing-logins",
+            "updates-and-mac"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expert",
+      "modules": [
+        {
+          "id": "process-internals",
+          "title": "Processes and memory internals",
+          "symbol": "cpu.fill",
+          "summary": "fork and exec, signals, virtual memory, memory pressure and scheduling.",
+          "lessons": [
+            "fork-and-exec",
+            "signals-in-depth",
+            "virtual-memory",
+            "memory-pressure",
+            "scheduling"
+          ]
+        },
+        {
+          "id": "namespaces-and-cgroups",
+          "title": "Namespaces and cgroups",
+          "symbol": "square.stack.3d.up",
+          "summary": "The isolation and resource-control building blocks of containers.",
+          "lessons": [
+            "namespaces-intro",
+            "unshare",
+            "cgroups-intro",
+            "cgroup-limits",
+            "cgroup-create"
+          ]
+        },
+        {
+          "id": "performance",
+          "title": "Performance and tracing",
+          "symbol": "speedometer",
+          "summary": "A method for performance work, CPU, memory, I/O and tracing.",
+          "lessons": [
+            "method",
+            "cpu-and-memory",
+            "io",
+            "strace",
+            "perf-and-ebpf"
+          ]
+        },
+        {
+          "id": "building-and-debugging",
+          "title": "Building and debugging software",
+          "symbol": "hammer",
+          "summary": "Compiling, make, ELF and linking, gdb, core dumps and valgrind.",
+          "lessons": [
+            "compiling-c",
+            "make",
+            "elf-and-linking",
+            "gdb",
+            "core-dumps-and-valgrind"
+          ]
+        },
+        {
+          "id": "kernel-and-boot",
+          "title": "Kernel and boot basics",
+          "symbol": "power",
+          "summary": "Kernel and user space, sysctl, the boot process and initramfs.",
+          "lessons": [
+            "kernel-and-userspace",
+            "sysctl",
+            "boot-process",
+            "initramfs"
+          ]
+        },
+        {
+          "id": "advanced-networking",
+          "title": "Advanced networking",
+          "symbol": "point.3.connected.trianglepath.dotted",
+          "summary": "Network namespaces, veth, bridges, routing, NAT and traffic control.",
+          "lessons": [
+            "network-namespaces",
+            "bridges",
+            "routing-and-nat",
+            "traffic-control"
+          ]
+        },
+        {
+          "id": "security-internals",
+          "title": "Security internals",
+          "symbol": "checkmark.shield",
+          "summary": "Capabilities, seccomp, Linux security modules and privilege escalation.",
+          "lessons": [
+            "capabilities",
+            "seccomp",
+            "lsm",
+            "privilege-escalation"
+          ]
+        },
+        {
+          "id": "containers",
+          "title": "Containers from first principles",
+          "symbol": "cube",
+          "summary": "Build a container by hand from rootfs, namespaces and layers.",
+          "lessons": [
+            "container-is-a-process",
+            "rootfs",
+            "by-hand",
+            "images-and-layers",
+            "container-runtimes"
+          ]
+        }
+      ]
+    }
+  ]
+}

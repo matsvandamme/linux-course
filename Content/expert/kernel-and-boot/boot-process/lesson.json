@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "kernel-and-boot.boot-process",
+  "title": "How Linux boots",
+  "level": "expert",
+  "module": "kernel-and-boot",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "environment": {
+    "lab": "standard",
+    "capabilities": []
+  },
+  "sources": [
+    {
+      "title": "bootup(7), systemd — firmware to boot loader to kernel to initrd to system manager; targets; bootup in the initrd",
+      "url": "https://man7.org/linux/man-pages/man7/bootup.7.html"
+    },
+    {
+      "title": "bootparam(7), Linux man-pages — the kernel command line, root=, init=, ro and rw, boot loaders",
+      "url": "https://man7.org/linux/man-pages/man7/bootparam.7.html"
+    },
+    {
+      "title": "The kernel's command-line parameters, Linux kernel documentation — init=, rdinit=, root=, ro, rw, quiet, console=, how unknown parameters reach init",
+      "url": "https://docs.kernel.org/admin-guide/kernel-parameters.html"
+    },
+    {
+      "title": "kernel-parameters.txt (raw text of the same kernel documentation)",
+      "url": "https://www.kernel.org/doc/Documentation/admin-guide/kernel-parameters.txt"
+    },
+    {
+      "title": "systemd(1), KERNEL COMMAND LINE — systemd.unit=, rescue, emergency, single, 1",
+      "url": "https://man7.org/linux/man-pages/man1/systemd.1.html"
+    },
+    {
+      "title": "systemd.special(7) — rescue.target and emergency.target",
+      "url": "https://man7.org/linux/man-pages/man7/systemd.special.7.html"
+    },
+    {
+      "title": "GNU GRUB manual 2.12 (docs/grub.texi from grub-2.12.tar.xz) — Simple configuration handling (GRUB_DEFAULT, GRUB_TIMEOUT, GRUB_TIMEOUT_STYLE, GRUB_CMDLINE_LINUX*), the linux and initrd commands, the menu interface",
+      "url": "https://www.gnu.org/software/grub/manual/grub/grub.html"
+    },
+    {
+      "title": "Debian grub2 package, debian/default/grub — header comment: run update-grub afterwards",
+      "url": "https://sources.debian.org/data/main/g/grub2/2.12-9+deb13u4/debian/default/grub"
+    },
+    {
+      "title": "initramfs-tools(7), Ubuntu 24.04 — root=, init=, ro, rw, quiet, break= phases",
+      "url": "https://manpages.ubuntu.com/manpages/noble/man7/initramfs-tools.7.html"
+    },
+    {
+      "title": "dracut.cmdline(7) — rd.break",
+      "url": "https://man7.org/linux/man-pages/man7/dracut.cmdline.7.html"
+    },
+    {
+      "title": "UEFI Specification, section 3 Boot Manager (pointer: boot entries; removable-media default path \\EFI\\BOOT\\BOOT<arch>.EFI)",
+      "url": "https://uefi.org/specifications"
+    },
+    {
+      "title": "proc_uptime(5), Linux man-pages — the two numbers in /proc/uptime",
+      "url": "https://man7.org/linux/man-pages/man5/proc_uptime.5.html"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "boot-order",
+      "title": "Put the boot stages in order",
+      "prompt": "`~/lessons/boot-process/stages.txt` lists the seven stages of the boot chain in random order. Write them in the order they happen, one per line, into `~/lessons/boot-process/order.txt`.",
+      "hints": [
+        "Think of a relay race: each stage's only job is to find and start the next one. What has to run before anything can be loaded from disk?",
+        "The firmware starts the boot loader, which loads the kernel and the initramfs. The kernel runs the initramfs, which finally hands over to the real init.",
+        "Order: firmware, bootloader, kernel, initramfs, switch-root, systemd, default-target. Write them with `printf '%s\\n' ...` or an editor."
+      ],
+      "setup": "exercises/boot-order/setup.sh",
+      "solution": "exercises/boot-order/solution.sh",
+      "check": "exercises/boot-order/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "read-cmdline",
+      "title": "Read a kernel command line",
+      "prompt": "`~/lessons/boot-process/cmdline.txt` holds a kernel command line, as an Ubuntu machine might have received it from GRUB. Read it and write `~/lessons/boot-process/answers.txt` with these five lines:\n\n```text\nkernel: RELEASE\nroot: VALUE\nroot-mode: ro or rw\ninit: PROGRAM\nunit: TARGET\n```\n\n`kernel` is the release in the `BOOT_IMAGE` path (without `/boot/vmlinuz-`), `root` is the value of `root=`, `init` is the value of `init=` or `none` if there's no such word, and `unit` is the value of `systemd.unit=` or `default` if there's none.",
+      "hints": [
+        "A command line is words separated by spaces. `tr ' ' '\\n' < cmdline.txt` puts one word on each line.",
+        "Read the words that have an `=`: `BOOT_IMAGE=`, `root=`, perhaps `init=` and `systemd.unit=`. `ro` or `rw` stands alone.",
+        "For `root: …`, write what comes after `root=`, so the line looks like `root: UUID=…`. Missing parameters mean the defaults: `none` for init and `default` for the unit."
+      ],
+      "setup": "exercises/read-cmdline/setup.sh",
+      "solution": "exercises/read-cmdline/solution.sh",
+      "check": "exercises/read-cmdline/check.sh",
+      "timeoutSeconds": 10
+    },
+    {
+      "id": "grub-default",
+      "title": "Edit a GRUB defaults file",
+      "prompt": "`~/lessons/boot-process/grub` is a copy of an `/etc/default/grub` file, and `~/lessons/boot-process/task.txt` says what it must achieve (a menu timeout, and changes to the default entry's kernel command line). Edit `grub` so it does, and keep it valid shell syntax.",
+      "hints": [
+        "Read task.txt first. Three variables matter: `GRUB_TIMEOUT_STYLE`, `GRUB_TIMEOUT` and `GRUB_CMDLINE_LINUX_DEFAULT`.",
+        "`GRUB_TIMEOUT_STYLE=hidden` hides the menu; `menu` shows it. The command-line value is one double-quoted string of space-separated words.",
+        "For example: `GRUB_TIMEOUT_STYLE=menu`, `GRUB_TIMEOUT=5` and `GRUB_CMDLINE_LINUX_DEFAULT=\"console=ttyS0,115200 systemd.unit=rescue.target\"`, with the numbers and target from task.txt."
+      ],
+      "setup": "exercises/grub-default/setup.sh",
+      "solution": "exercises/grub-default/solution.sh",
+      "check": "exercises/grub-default/check.sh",
+      "timeoutSeconds": 15
+    }
+  ]
+}
